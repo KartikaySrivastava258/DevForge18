@@ -1,0 +1,8 @@
+figure: registry-aliases.svg
+title: 'Versions and a movable alias'
+steps:
+  - caption: 'log_model(…, signature=…, registered_model_name=…) stores the model files with the run and registers them as the next version of a named model: version 1 of diabetes-ridge, from run ridge-1.0. The signature lists the model''s input columns, their types and its output.'
+  - caption: 'Logging the model of run ridge-0.1 the same way registers version 2.'
+  - caption: 'An alias is a movable, named reference to one version. Here @champion points at version 1.'
+  - caption: 'Promoting version 2 moves the alias. Versions never change; only @champion now points somewhere else.'
+  - caption: 'predict.py loads models:/diabetes-ridge@champion, so it gets whichever version the alias points to now: version 2.'

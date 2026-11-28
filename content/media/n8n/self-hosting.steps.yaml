@@ -1,0 +1,7 @@
+figure: self-hosting.svg
+title: 'A self-hosted n8n and what protects it'
+steps:
+  - caption: 'Users and webhooks reach n8n through a reverse proxy such as Nginx, which provides HTTPS (TLS) and authentication.'
+  - caption: 'Inside n8n, NODES_EXCLUDE stops n8n loading nodes at all (Execute Command is blocked by default), n8n audit reports risks such as unused credentials and risky nodes, and task runners are isolated from the main process.'
+  - caption: 'Credentials are encrypted with the encryption key before they are written to the database, kept on a volume (or in PostgreSQL, with backups).'
+  - caption: 'n8n generates the key into its config file unless you set N8N_ENCRYPTION_KEY. Back it up separately from the database: lose the key and every stored credential is unreadable.'

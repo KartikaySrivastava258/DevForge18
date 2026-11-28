@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official ghcr.io/mlflow/mlflow:v3.18.0 image (pinned by digest); the output shown was recorded from that run. Facts about runs, experiments and the tracking server were checked against the MLflow documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Training a model means trying many settings. Without a record, results live in t
 
 ## How it works
 
-![](media:mlflow/tracking-parts.svg)
+```diagram steps=mlflow/tracking-parts
+```
 
 - Your training code calls MLflow's Python API: `mlflow.log_param`, `mlflow.log_metric`, and functions that log files and models.
 - The calls go to a **tracking server** (or straight to a local folder). The server keeps run metadata — parameters, metrics, times — in its **backend store**, a database, and larger files in its **artifact store**.

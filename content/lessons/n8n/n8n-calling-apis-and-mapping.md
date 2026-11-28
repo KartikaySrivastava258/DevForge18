@@ -59,7 +59,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official n8nio/n8n:2.49.6 image (pinned by digest), starting from nothing, and its output is compared with this lesson. The "partner API" is a 25-line Node.js stand-in running inside the n8n container, so the lab needs no internet access and gives the same answers every time. Checked against the n8n documentation and the node definitions in n8n 2.49.6 on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ APIs rarely hand over exactly what the next step needs: results come in pages, r
 
 ## How it works
 
-![](media:n8n/api-mapping.svg)
+```diagram steps=n8n/api-mapping
+```
 
 - **HTTP Request** with **Pagination**: "update a parameter in each request" sets `page` to `{{ $pageCount + 1 }}`; "complete when" an expression on `$response.body` is true. Each page becomes one output item.
 - **Split Out** turns the `data` list in each page item into one item per customer.

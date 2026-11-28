@@ -1,0 +1,6 @@
+figure: catchup.svg
+title: 'Catchup on and off for the same five days'
+steps:
+  - caption: 'schedule="@daily" asks for a run at midnight each day, from start_date to end_date. Here that is 1 to 5 January; end_date is 5 January, so no schedule times are left after it, and now is November.'
+  - caption: 'With catchup=True, Airflow creates a run for every schedule time between start_date and now that has not run yet: five scheduled runs. Each run''s logical date is its trigger time.'
+  - caption: 'Without catchup — the default in Airflow 3 — Airflow runs only the most recent schedule time and skips the earlier ones. Here the most recent one is after end_date, so the five days get no runs.'

@@ -51,7 +51,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official n8nio/n8n:2.49.6 image (pinned by digest), starting from nothing, and its output is compared with this lesson. The "ledger" that records outcomes is a small Node.js stand-in inside the n8n container. Approvals are sent with curl to stand in for an approver clicking a link. Checked against the n8n documentation and the Wait node definition in n8n 2.49.6 on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -68,7 +68,8 @@ Approvals guard money, access and irreversible actions. The happy path — "ask,
 
 ## How it works
 
-![](media:n8n/approval-steps.svg)
+```diagram steps=n8n/approval-steps
+```
 
 - **Wait node, resume "On Webhook Call"**: the execution pauses; `$execution.resumeUrl` is a signed URL that wakes *this* execution. A **Respond to Webhook** node before it answers the requester immediately (`202`).
 - **Limit Wait Time**: with an interval set, the execution resumes on its own when it runs out, passing on the item it was given — with no decision in it, which is how the next step knows it timed out.

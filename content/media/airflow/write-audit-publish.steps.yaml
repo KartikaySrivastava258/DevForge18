@@ -1,0 +1,9 @@
+figure: write-audit-publish.svg
+title: 'Write, audit, publish — then backfill'
+steps:
+  - caption: 'Write: the raw file for ds replaces the day in a staging table, idempotently.'
+  - caption: 'Audit: query staging for the day — row count, duplicate keys, impossible values, totals against a control figure.'
+  - caption: 'Publish: if the audit succeeded, replace the day in the table everyone reads (sales) from staging.'
+  - caption: 'If a check fails, audit raises AirflowFailException saying what is wrong. Publish becomes upstream_failed, so the bad day stays out of sales.'
+  - caption: 'A backfill (POST /api/v2/backfills with dag_id, from_date and to_date) creates a run for each schedule date in the range. From 1 to 4 January with reprocess behaviour none, 3 January fails.'
+  - caption: 'After the 3 January file is fixed, a second backfill with reprocess behaviour failed re-runs only 3 January, which succeeds. none skips dates that have runs; completed re-runs all.'

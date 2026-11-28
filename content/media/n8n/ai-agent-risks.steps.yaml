@@ -1,0 +1,9 @@
+figure: ai-agent-risks.svg
+title: 'One ticket through an AI Agent'
+steps:
+  - caption: 'An untrusted support ticket asking for a refund of 1200 reaches the AI Agent node as its input text.'
+  - caption: 'The agent sends the system message, the input text and the tool descriptions to its chat model. Everything in the conversation, including tool results, is sent to the model provider.'
+  - caption: 'When the model asks for a tool, n8n runs it — here the refund tool — and sends the result back. This repeats until the model answers.'
+  - caption: 'Tools are the enforcement point. The refund tool checks that the order exists and that the amount is at most the order total, and routes amounts above 200 to a person for approval.'
+  - caption: 'Max Iterations caps the loop, here at 3; Return Intermediate Steps keeps every tool call and result in the output for auditing.'
+  - caption: 'The system message only asks; the tool enforces: 1200 is refused, 300 is held for approval, 80 is refunded.'

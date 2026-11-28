@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with apache/airflow:slim-3.4.0-python3.12 (pinned by digest), after the previous lesson; the output shown was recorded from that run. Facts about logical dates, timetables and catchup were checked against the Airflow 3.4 documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Daily jobs must process each day exactly once, even when they run late, are re-r
 
 ## How it works
 
-![](media:airflow/catchup.svg)
+```diagram steps=airflow/catchup
+```
 
 - `schedule="@daily"` asks for a run at midnight each day, from `start_date` to `end_date` (if one is set).
 - In Airflow 3 the default timetable for such a schedule triggers at those times, and each run's **logical date** is its trigger time (its data interval starts and ends there).

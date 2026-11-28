@@ -1,0 +1,7 @@
+figure: idempotent-load.svg
+title: 'Re-running the 2 January load'
+steps:
+  - caption: 'The run for 2 January uses the run''s date, ds = 2026-01-02, never datetime.now(). Its first run loads 3 rows, revenue 669, whether the load appends or replaces the day.'
+  - caption: 'Re-running the run processes the same date again. The append load (INSERT) now holds 6 rows and 1338; the load that replaces the day still holds 3 rows and 669.'
+  - caption: 'After the source file is corrected, another re-run leaves the append load with 8 rows and 1897. The load that replaces the day holds 2 rows and 559, matching the corrected source.'
+  - caption: 'Replace, don''t append: in one transaction, delete the target partition (WHERE day = ds) and insert the fresh rows. Same input, same result, every time.'

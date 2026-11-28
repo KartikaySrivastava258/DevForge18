@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/airflow:slim-3.4.0-python3.12 image (pinned by digest) running airflow standalone; the output shown was recorded from that run. Facts about DAG runs, XComs, the REST API and standalone mode were checked against the Airflow 3.4 documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ Data jobs are chains of steps — fetch yesterday's orders, clean them, load the
 
 ## How it works
 
-![](media:airflow/airflow-parts.svg)
+```diagram steps=airflow/airflow-parts
+```
 
 - A **DAG file** is Python. The **DAG processor**, a separate process, parses it and stores the DAG in Airflow's **metadata database**.
 - The **scheduler** reads the database, creates **DAG runs** (from the schedule, or when triggered), decides which tasks are ready and hands them to its **executor**.

@@ -1,0 +1,9 @@
+figure: approval-steps.svg
+title: 'An approval with a time limit and a four-eyes rule'
+steps:
+  - caption: 'A webhook receives the request. A Respond to Webhook node answers the requester immediately: 202 and the execution''s resume URL.'
+  - caption: 'The Wait node, resuming "On Webhook Call", pauses the execution. $execution.resumeUrl is a signed URL that wakes this execution.'
+  - caption: 'While waiting, the execution is stored in n8n''s database, so a restarted n8n resumes it when its URL is called or its time runs out — as long as the database is kept on a volume.'
+  - caption: 'When the URL is called, the execution resumes and a Code node checks the decision with rules in code.'
+  - caption: 'The rules produce one outcome: approved or declined by someone other than the requester, or refused because the approver is the requester.'
+  - caption: 'With Limit Wait Time set, the execution resumes on its own when the interval runs out, passing on the item it was given with no decision in it. That is how the next step knows it timed out: escalated.'

@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/airflow:slim-3.4.0-python3.12 image (pinned by digest) running airflow standalone, starting from nothing, and its output is compared with this lesson. A SQLite file stands in for the warehouse. Checked against the Airflow 3.4.0 documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ New pipelines need history ("load all of last month"), and fixed pipelines need 
 
 ## How it works
 
-![](media:airflow/write-audit-publish.svg)
+```diagram steps=airflow/write-audit-publish
+```
 
 - **Write**: replace the day in a **staging** table (idempotent, as in the previous lesson).
 - **Audit**: query staging for the day — row count, duplicate keys, impossible values, totals against a control figure — and raise `AirflowFailException("…what is wrong…")` on any problem.

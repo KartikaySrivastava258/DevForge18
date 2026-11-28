@@ -1,0 +1,8 @@
+figure: pipeline-lineage.svg
+title: 'One Airflow run, traced in MLflow'
+steps:
+  - caption: 'In the Airflow run for ds = 2026-01-15, the prepare task splits the data with a fixed random_state and writes it under the run''s date. It returns the folder and a SHA-256 hash of the training file.'
+  - caption: 'The train task reads that folder and trains with fixed hyperparameters. Both run in the Airflow image extended with exact versions of MLflow''s client, scikit-learn and their needs.'
+  - caption: 'train logs to MLflow (MLFLOW_TRACKING_URI): the parameters, the metric, the model, registered as a new version, and tags — the Airflow DAG and run IDs, the data hash and the hash of the DAG file''s code.'
+  - caption: 'Re-running the same Airflow run (clearing it) must reproduce the metric exactly: same inputs, same rmse, same hashes.'
+  - caption: 'A change in code or data shows up as a different hash: changing alpha gives a new code hash, a new rmse and a new model version.'

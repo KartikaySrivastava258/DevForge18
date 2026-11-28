@@ -59,7 +59,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/airflow:slim-3.4.0-python3.12 image (pinned by digest) running airflow standalone, starting from nothing, and its output is compared with this lesson. Callbacks write to a mounted folder so their effect can be checked. Checked against the Airflow 3.4.0 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ A task that hangs is worse than one that fails: it holds a worker slot, blocks d
 
 ## How it works
 
-![](media:airflow/timeouts-and-callbacks.svg)
+```diagram steps=airflow/timeouts-and-callbacks
+```
 
 - **`execution_timeout`** (a `timedelta`, per task): each attempt that runs longer raises `AirflowTaskTimeout`. The task then follows its retry rules like any other failure. The task supervisor also enforces it from outside the task process, so even code stuck in native libraries is stopped.
 - **`dagrun_timeout`** (per DAG): a run still going after this long is marked **failed**; its unfinished tasks are stopped.

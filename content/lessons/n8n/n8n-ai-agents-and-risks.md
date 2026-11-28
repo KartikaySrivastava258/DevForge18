@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official n8nio/n8n:2.49.6 image (pinned by digest), starting from nothing, and its output is compared with this lesson. The chat model is a scripted stand-in — a small Node.js server speaking the OpenAI chat-completions format, reached through n8n's OpenAI credential with a custom base URL — so no real model or API key is used and every run behaves the same. The lab pins the AI Agent node at version 2.2; with version 3.1 run from the command line, the tool's result reached the model empty in n8n 2.49.6 (observed while building this lesson). Checked against the n8n and OWASP documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Agents are attractive for support, triage and operations: they read messy text a
 
 ## How it works
 
-![](media:n8n/ai-agent-risks.svg)
+```diagram steps=n8n/ai-agent-risks
+```
 
 - The **AI Agent** node has sub-nodes: a **chat model** (OpenAI, Anthropic, local models…) and **tools** (Code Tool, HTTP Request Tool, other workflows…). It sends the system message, the input text and the tool descriptions to the model; when the model asks for a tool, n8n runs it and sends the result back; this repeats until the model answers.
 - **Max Iterations** caps the loop; **Return Intermediate Steps** keeps every tool call and result in the output for auditing.

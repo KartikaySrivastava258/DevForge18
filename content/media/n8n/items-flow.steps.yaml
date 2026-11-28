@@ -1,0 +1,7 @@
+figure: items-flow.svg
+title: 'Items flowing through the Big orders workflow'
+steps:
+  - caption: 'The trigger node starts an execution — here by hand. The manual trigger Start produces one empty item and passes it to the Code node Orders.'
+  - caption: 'Orders produces three items: asha with total 120, ravi with 40 and meera with 300. Data passes between nodes as an array of items, each wrapping its data in a json key.'
+  - caption: 'The Filter node Over 100 processes every item it receives and checks total > 100: asha and meera are kept, ravi is dropped.'
+  - caption: 'n8n records each execution: which nodes ran and the items each one produced.'

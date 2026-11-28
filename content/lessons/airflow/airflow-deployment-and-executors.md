@@ -75,7 +75,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with an image built FROM apache/airflow:slim-3.4.0-python3.12 (pinned by digest) plus apache-airflow-providers-postgres 7.1.1 from the image's own constraints file, and postgres 16.15-alpine3.23 (pinned by digest), started with Docker Compose from nothing; output is compared with this lesson. CeleryExecutor and KubernetesExecutor are described, not run. Checked against the Airflow 3.4.0 documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -92,7 +92,8 @@ One process on one laptop is fine for writing DAGs. Production needs restarts wi
 
 ## How it works
 
-![](media:airflow/components.svg)
+```diagram steps=airflow/components
+```
 
 - **Metadata database** (PostgreSQL or MySQL in production): DAG runs, task states, serialised DAGs, connections. Every component uses it except workers, which talk to the API server's **task execution API** in Airflow 3.
 - **API server**: the REST API and web UI, and the execution API that tasks use.

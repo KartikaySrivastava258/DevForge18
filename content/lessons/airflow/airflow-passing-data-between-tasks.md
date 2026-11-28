@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/airflow:slim-3.4.0-python3.12 image (pinned by digest, which includes apache-airflow-providers-common-io 1.11.0) running airflow standalone, starting from nothing, and its output is compared with this lesson. The order data is generated with a fixed random seed. Checked against the Airflow 3.4.0 and common-io provider documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Each task may run in a different process, container or machine, so tasks cannot 
 
 ## How it works
 
-![](media:airflow/xcom-and-storage.svg)
+```diagram steps=airflow/xcom-and-storage
+```
 
 - A `@task` function's **return value** is pushed as an XCom with key `return_value`; passing it to another task (`summarize(extract())`) pulls it. `multiple_outputs=True` pushes each key of a returned dictionary as its own XCom too.
 - XComs must be serialisable; they are stored in the metadata database by the default backend.

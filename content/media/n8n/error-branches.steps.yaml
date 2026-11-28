@@ -1,0 +1,8 @@
+figure: error-branches.svg
+title: 'Every outcome on its own branch'
+steps:
+  - caption: 'A sign-up reaches the Webhook node and goes to the If node Valid?, which checks conditions and has two outputs: true and false.'
+  - caption: 'Invalid input takes the false branch to Rejected, which answers 400 with what was wrong.'
+  - caption: 'Valid input takes the true branch to the HTTP Request node Check seats. On success it goes on to Accepted, which answers 200.'
+  - caption: 'Check seats'' On Error setting is Continue (using error output), which gives it a second output for errors: a failure becomes an item routed to Seat service down, a 502 answer.'
+  - caption: 'If an execution fails anyway, the error workflow chosen in the workflow''s settings runs. It starts with an Error Trigger node and typically alerts someone.'

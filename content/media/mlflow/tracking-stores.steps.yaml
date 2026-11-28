@@ -1,0 +1,7 @@
+figure: tracking-stores.svg
+title: 'The tracking server and its two stores'
+steps:
+  - caption: 'Clients — training jobs, CI, notebooks — know only the tracking server''s URL. The server serves the REST API and UI and keeps no state of its own.'
+  - caption: 'Run metadata, parameters and metrics go to the backend store, set with --backend-store-uri as a SQLAlchemy URL. Teams use PostgreSQL or MySQL; the model registry uses the same database unless --registry-store-uri says otherwise.'
+  - caption: 'With --serve-artifacts (the default), clients upload and download files through the server (mlflow-artifacts:/… URIs), and the server writes them to --artifacts-destination: a folder, or a bucket such as s3://….'
+  - caption: 'With no options, both stores live inside the server — sqlite:///mlflow.db in its working directory and ./mlartifacts — and are lost with its container.'
