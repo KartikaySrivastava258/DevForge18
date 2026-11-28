@@ -1,0 +1,71 @@
+# Git & GitHub glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Git & GitHub lessons only, unless also_in names more tracks.
+- id: git-repository
+  term: repository
+  aliases: [repositories]
+  definition: "Where Git stores every commit of a project: the hidden .git folder. Every copy of a repository (a clone) contains the complete history."
+  source:
+    lesson: git-what-and-why
+    quote: "Repository — the hidden .git folder, which stores every commit."
+- id: git-working-tree
+  term: working tree
+  aliases: [working folder]
+  definition: "The ordinary files in your project folder, which you edit with any editor. It is one of the three areas Git manages work in, with the staging area and the repository."
+  source:
+    lesson: git-what-and-why
+    quote: "Working tree — the ordinary files in your project folder. You edit them with any editor."
+- id: git-staging-area
+  term: staging area
+  definition: "Where you place the changes you want in the next commit, using git add, so you can commit some edits and leave others for later. Also called the index."
+  source:
+    lesson: git-what-and-why
+    quote: "Staging area (also called the index) — where you place the changes you want in the next commit, using git add."
+- id: git-commit
+  term: commit
+  aliases: [commits]
+  definition: "A recorded snapshot of the staged files, with the author's name and email, a timestamp, a message and a link to the previous commit. Git identifies it by a hash calculated from its contents."
+  source:
+    lesson: git-what-and-why
+    quote: "Each commit records a snapshot of the staged files, the author's name and email, a timestamp, a message, and a link to the previous commit."
+- id: git-branch
+  term: branch
+  aliases: [branches]
+  definition: "A movable pointer to a commit, so you can develop a change on its own line of history. Committing moves the branch you are on forward; other branches stay where they were."
+  source:
+    lesson: git-branches-and-merging
+    quote: "A branch is a movable pointer to a commit, so you can develop a change on its own line of history"
+- id: git-fast-forward
+  term: fast-forward
+  aliases: [fast-forwarded]
+  definition: "A merge in which Git just moves the current branch forward, because it has no commits of its own since the other branch started."
+  source:
+    lesson: git-branches-and-merging
+    quote: "If the current branch has no commits of its own since other started, Git just moves it forward (fast-forward)."
+- id: git-merge-commit
+  term: merge commit
+  aliases: [merge commits]
+  definition: "A commit with two parents that Git records when both branches have new commits, joining the two lines of work."
+  source:
+    lesson: git-branches-and-merging
+    quote: "If both have new commits, Git combines them and records a merge commit with two parents."
+- id: git-remote
+  term: remote
+  aliases: [remotes]
+  definition: "Another copy of your repository, usually on a server such as GitHub. git push sends your commits to it and git pull brings other people's commits back; origin is the conventional name for your main remote."
+  source:
+    lesson: git-remotes-push-pull
+    quote: "A remote is another copy of your repository, usually on a server such as GitHub; git push sends your commits to it and git pull brings other people's commits back."
+- id: git-pull-request
+  term: pull request
+  aliases: [pull requests]
+  definition: "A proposal to merge a branch, shown as exactly what that branch changed, so teammates and automated checks can review it. Further pushes to the branch update it until it is merged."
+  source:
+    lesson: git-pull-requests-and-review
+    quote: "A pull request is a proposal to merge a branch, shown as exactly what that branch changed — the three-dot diff — so teammates and automated checks can review it, and further pushes update it until it is merged."
+- id: git-rebase
+  term: rebase
+  aliases: [rebasing, rebased]
+  definition: "Replaying your branch's commits on top of another commit, which gives a straight history. Because it makes new commits, it must never be used on history others already share."
+  source:
+    lesson: git-rebasing-and-history
+    quote: "git rebase replays your branch's commits on top of another commit — giving a straight history and a chance to tidy commits before review — but because it makes new commits, it must never be used on history others already share."

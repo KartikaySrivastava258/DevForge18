@@ -1,0 +1,72 @@
+# Prometheus & Grafana glossary. Every definition restates its source lesson; `quote` must appear word for word in that
+# lesson (the build checks it). Terms are marked in Prometheus & Grafana lessons only, unless also_in names more tracks.
+- id: prom-metric
+  term: metric
+  aliases: [metrics]
+  definition: "A number an application keeps up to date, such as how many requests it has handled, and publishes as plain text at /metrics so a monitoring system can read it again and again."
+  source:
+    lesson: prometheus-metrics-and-labels
+    quote: "A metric is a number that an application keeps up to date"
+- id: prom-label
+  term: label
+  aliases: [labels]
+  definition: "A name and value in braces after a metric name, such as status=\"200\". Prometheus stores each unique combination of name and labels as its own time series."
+  source:
+    lesson: prometheus-metrics-and-labels
+    quote: "Prometheus stores each unique combination of name and labels as its own time series."
+- id: prom-time-series
+  term: time series
+  aliases: [series]
+  definition: "What Prometheus stores for each unique combination of metric name and label values: status=\"200\" and status=\"404\" are two series of the same metric."
+  source:
+    lesson: prometheus-metrics-and-labels
+    quote: "status=\"200\" and status=\"404\" are two series of the same metric."
+- id: prom-counter
+  term: counter
+  aliases: [counters]
+  definition: "A metric that only goes up, or resets to zero when the process restarts, such as requests handled. By convention its name ends in _total; use rate() or increase() on it."
+  source:
+    lesson: prometheus-metrics-and-labels
+    quote: "Counter — only goes up (or resets to zero when the process restarts)."
+- id: prom-gauge
+  term: gauge
+  aliases: [gauges]
+  definition: "A metric that goes up and down, such as memory in use or queue length."
+  source:
+    lesson: prometheus-metrics-and-labels
+    quote: "Gauge — goes up and down. Memory in use, queue length, temperature."
+- id: prom-histogram
+  term: histogram
+  aliases: [histograms]
+  definition: "A metric that counts observations into buckets (how many requests took at most 5 ms, at most 10 ms…) plus their sum and count, so percentiles can be worked out later."
+  source:
+    lesson: prometheus-metrics-and-labels
+    quote: "Histogram — counts observations into buckets"
+- id: prom-scrape
+  term: scrape
+  aliases: [scrapes, scraping, scraped]
+  definition: "Prometheus visiting an application on a schedule, reading its /metrics page and storing every number with the time it was read."
+  source:
+    lesson: prometheus-scraping-and-promql
+    quote: "Prometheus visits each application on a schedule, reads its /metrics page, stores every number with the time it was read"
+- id: prom-alerting-rule
+  term: alerting rule
+  aliases: [alerting rules]
+  definition: "A rule Prometheus evaluates: its expr fires while it returns results, optionally after a for duration, with labels such as severity. Prometheus sends firing alerts to Alertmanager."
+  source:
+    lesson: prometheus-alerting-and-alertmanager
+    quote: "An alerting rule has an expr (firing while it returns results), optionally for (how long before it fires)"
+- id: prom-slo
+  term: SLO
+  aliases: [SLOs]
+  definition: "How reliable a service must be: a target for the SLI (good events ÷ all events) over a period, such as 99.9% over 30 days."
+  source:
+    lesson: prometheus-slos-and-error-budgets
+    quote: "SLO: a target for the SLI over a period, such as 99.9% over 30 days."
+- id: prom-error-budget
+  term: error budget
+  aliases: [error budgets]
+  definition: "The failures an SLO allows, treated as a budget: for a 99.9% SLO, 0.1% of requests. The burn rate says how fast it is being spent."
+  source:
+    lesson: prometheus-slos-and-error-budgets
+    quote: "treat the allowed failures as a budget"

@@ -1,0 +1,70 @@
+# Redis glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Redis lessons only, unless also_in names more tracks.
+- id: redis-ttl
+  term: TTL
+  aliases: [TTLs, time to live]
+  definition: "A key's time to live: when it is over, Redis deletes the key automatically. In a cache, it bounds how stale a cached value can become."
+  source:
+    lesson: redis-data-structures
+    quote: "Any key can be given an expiry: after its time to live (TTL), Redis deletes it automatically."
+- id: redis-cache-aside
+  term: cache-aside
+  definition: "A caching pattern: the application reads Redis first and loads from the source, such as PostgreSQL, only on a miss; writes go to the source and then delete the cached copy."
+  source:
+    lesson: redis-cache-aside-with-postgresql
+    quote: "With cache-aside, the application reads Redis first and falls back to PostgreSQL on a miss"
+- id: redis-invalidation
+  term: invalidation
+  aliases: [invalidations]
+  definition: "Deleting a cached key when the source changes, so the next read reloads it."
+  source:
+    lesson: redis-caching-and-rate-limiting
+    quote: "Invalidation: when the source changes, delete the cached key so the next read reloads it."
+- id: redis-rate-limiter
+  term: rate limiter
+  aliases: [rate limiters, limiter]
+  definition: "Uses a shared Redis counter to cap how often each client can act. Its window starts with the first request and ends when the key expires."
+  source:
+    lesson: redis-caching-and-rate-limiting
+    quote: "a rate limiter uses a shared Redis counter to cap how often each client can act"
+- id: redis-eviction
+  term: eviction
+  aliases: [evict, evicts, evicted]
+  definition: "Redis removing keys to make room when its memory limit (maxmemory) is reached: the least recently used, the least frequently used, or only keys that have an expiry. The eviction policy decides; it can instead refuse new writes."
+  source:
+    lesson: redis-memory-and-eviction
+    quote: "an eviction policy that decides what happens when the limit is reached: refuse new writes, or evict keys — the least recently used, the least frequently used, or only keys that have an expiry"
+- id: redis-cache-stampede
+  term: cache stampede
+  aliases: [stampede, stampedes, dog-piling]
+  definition: "Many requests missing the same hot key at the same moment and all querying the database. One fix is a short lock, so one request recomputes while the others wait."
+  source:
+    lesson: redis-cache-stampede-and-failures
+    quote: "Stampede (dog-piling): many requests miss the same key at the same moment and all query the database."
+- id: redis-append-only-file
+  term: append-only file
+  aliases: [AOF]
+  definition: "A form of Redis persistence: every write is appended to a log and replayed at start-up."
+  source:
+    lesson: redis-persistence-and-replication
+    quote: "AOF: every write is appended to a log and replayed at start-up."
+- id: redis-pubsub
+  term: Pub/Sub
+  definition: "Pushes each message to whoever is listening on a channel at that moment and stores nothing, so delivery is at most once."
+  source:
+    lesson: redis-pubsub-and-streams
+    quote: "Pub/Sub pushes each message to whoever is listening at that moment and stores nothing"
+- id: redis-consumer-group
+  term: consumer group
+  aliases: [consumer groups]
+  definition: "A group of consumers reading a stream that remembers what the group has read and what is still unacknowledged, so work survives disconnects and crashes."
+  source:
+    lesson: redis-pubsub-and-streams
+    quote: "a stream is an append-only log whose consumer groups remember what each group has read and what is still unacknowledged"
+- id: redis-lua-script
+  term: Lua script
+  aliases: [Lua scripts]
+  definition: "A script Redis runs atomically, so a whole read-decide-write happens inside Redis as one step."
+  source:
+    lesson: redis-transactions-and-lua
+    quote: "a Lua script moves the whole read-decide-write into Redis as one atomic step"

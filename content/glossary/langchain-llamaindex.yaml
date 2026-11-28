@@ -1,0 +1,69 @@
+# LangChain & LlamaIndex glossary. Every definition restates its source lesson; `quote` must appear word for word in
+# that lesson (the build checks it). Terms are marked in this track's lessons only, unless also_in names more tracks.
+- id: rag-embedding
+  term: embedding
+  aliases: [embeddings]
+  definition: "A list of numbers (a vector) that an embedding model turns a text into, so that texts with similar meaning end up close together."
+  source:
+    lesson: langchain-embeddings-and-similarity
+    quote: "An embedding turns a text into a list of numbers — a vector — so that texts with similar meaning end up close together"
+- id: rag-cosine-similarity
+  term: cosine similarity
+  definition: "The cosine of the angle between two vectors, used to measure how close two embeddings are: 1 means the same direction, 0 means unrelated."
+  source:
+    lesson: langchain-embeddings-and-similarity
+    quote: "Cosine similarity is the cosine of the angle between two vectors: 1 means the same direction, 0 means unrelated (at right angles)."
+- id: rag-vector-store
+  term: vector store
+  aliases: [vector stores]
+  definition: "Keeps the vectors of your texts and returns the ones closest to a question's vector."
+  source:
+    lesson: langchain-embeddings-and-similarity
+    quote: "A vector store keeps the vectors of your texts and returns the ones closest to the question's vector."
+- id: rag-prompt-template
+  term: prompt template
+  aliases: [prompt templates]
+  definition: "Turns variables into a list of messages (system, human…) that is sent to a chat model."
+  source:
+    lesson: langchain-prompts-models-and-parsers
+    quote: "A prompt template turns variables into a list of messages"
+- id: rag-retrieval-augmented-generation
+  term: retrieval-augmented generation
+  aliases: [RAG]
+  definition: "Answering a question from your own documents: split them into chunks, find the chunks closest to the question, and put those chunks into the prompt."
+  source:
+    lesson: llamaindex-chunking-and-retrieval
+    quote: "answers a question from your own documents: split them into chunks, find the chunks closest to the question, and put those chunks into the prompt"
+- id: rag-chunk
+  term: chunk
+  aliases: [chunks]
+  definition: "A piece of a document. A node parser such as SentenceSplitter cuts documents into chunks (nodes) of at most chunk_size tokens, keeping sentences whole where it can."
+  source:
+    lesson: llamaindex-chunking-and-retrieval
+    quote: "cuts it into nodes (chunks) of at most chunk_size tokens, keeping sentences whole where it can"
+- id: rag-tool-calling
+  term: tool calling
+  definition: "A model replying with a request to call a named tool with given arguments instead of text. Your code runs the tool and returns the result to the model."
+  source:
+    lesson: langchain-tool-calling-and-agents
+    quote: "A model that supports tool calling returns an AIMessage whose tool_calls list names a tool and arguments. Your code runs it and returns a ToolMessage with the result."
+- id: rag-agent
+  term: agent
+  aliases: [agents]
+  definition: "A loop that runs the tools a model requests and feeds the results back, until the model answers in text or a step limit stops it."
+  source:
+    lesson: langchain-tool-calling-and-agents
+    quote: "an agent is a loop that runs the requested tools and feeds the results back"
+- id: rag-prompt-injection
+  term: prompt injection
+  definition: "Text that reaches the prompt and acts as an instruction: typed by the user (direct) or hidden in content the system retrieves, such as a document (indirect)."
+  source:
+    lesson: llm-prompt-injection-and-permissions
+    quote: "Anything that reaches the prompt can act as an instruction — including text hidden in a retrieved document (indirect prompt injection)"
+- id: rag-hallucination
+  term: hallucination
+  aliases: [hallucinations]
+  definition: "A sentence in an answer that is not supported by the passage it cites, even inside an otherwise correct answer."
+  source:
+    lesson: llm-evaluation-and-hallucination-checks
+    quote: "Unsupported sentences are hallucinations, even inside a correct answer."
