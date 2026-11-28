@@ -1,30 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 284">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 328">
   <!-- Anatomy of an HTTP exchange, from HTTP requests and responses. -->
-  <rect class="f-box-faint" x="16" y="12" width="296" height="262" rx="8"/>
-  <text class="f-strong" x="164" y="34" text-anchor="middle">Request</text>
-  <rect class="f-box-accent" x="28" y="46" width="272" height="50" rx="4"/>
-  <text class="f-small f-muted" x="40" y="63">request line: method, path, HTTP version</text>
-  <text class="f-mono" x="40" y="83">POST /api/auth/login HTTP/1.1</text>
-  <rect class="f-box" x="28" y="104" width="272" height="90" rx="4"/>
-  <text class="f-small f-muted" x="40" y="121">headers</text>
-  <text class="f-mono" x="40" y="141">Host: localhost:8080</text>
-  <text class="f-mono" x="40" y="160">Content-Type: application/json</text>
-  <text class="f-mono" x="40" y="179">X-DevForge-CSRF: 1</text>
-  <rect class="f-box" x="28" y="202" width="272" height="62" rx="4"/>
-  <text class="f-small f-muted" x="40" y="219">body</text>
-  <text class="f-mono" x="40" y="239">{"email":"asha@example.edu",</text>
-  <text class="f-mono" x="40" y="258"> "password":"…"}</text>
-  <rect class="f-box-faint" x="328" y="12" width="296" height="262" rx="8"/>
-  <text class="f-strong" x="476" y="34" text-anchor="middle">Response</text>
-  <rect class="f-box-warn" x="340" y="46" width="272" height="50" rx="4"/>
-  <text class="f-small f-muted" x="352" y="63">status line: version, status code</text>
-  <text class="f-mono" x="352" y="83">HTTP/1.1 401 Unauthorized</text>
-  <rect class="f-box" x="340" y="104" width="272" height="90" rx="4"/>
-  <text class="f-small f-muted" x="352" y="121">headers</text>
-  <text class="f-mono" x="352" y="141">Content-Type: application/json</text>
-  <text class="f-mono" x="352" y="160">X-Request-Id: 75a0fe9a-…</text>
-  <rect class="f-box" x="340" y="202" width="272" height="62" rx="4"/>
-  <text class="f-small f-muted" x="352" y="219">body</text>
-  <text class="f-mono" x="352" y="239">{"error":{"code":</text>
-  <text class="f-mono" x="352" y="258"> "invalid_credentials",…}}</text>
+  <g data-step="1">
+    <rect class="f-box-faint" x="16" y="56" width="296" height="262" rx="8"/>
+    <text class="f-strong" x="164" y="78" text-anchor="middle">Request</text>
+    <rect class="f-box-accent" x="28" y="90" width="272" height="50" rx="4"/>
+    <text class="f-small f-muted" x="40" y="107">request line: method, path, HTTP version</text>
+    <text class="f-mono" x="40" y="127">POST /api/auth/login HTTP/1.1</text>
+  </g>
+  <g data-step="2">
+    <rect class="f-box" x="28" y="148" width="272" height="90" rx="4"/>
+    <text class="f-small f-muted" x="40" y="165">headers</text>
+    <text class="f-mono" x="40" y="185">Host: localhost:8080</text>
+    <text class="f-mono" x="40" y="204">Content-Type: application/json</text>
+    <text class="f-mono" x="40" y="223">X-DevForge-CSRF: 1</text>
+  </g>
+  <g data-step="3">
+    <rect class="f-box" x="28" y="246" width="272" height="62" rx="4"/>
+    <text class="f-small f-muted" x="40" y="263">body</text>
+    <text class="f-mono" x="40" y="283">{"email":"asha@example.edu",</text>
+    <text class="f-mono" x="40" y="302"> "password":"…"}</text>
+  </g>
+  <g data-step="4">
+    <text class="f-small f-strong" x="16" y="27">client</text>
+    <text class="f-small f-strong" x="624" y="27" text-anchor="end">server</text>
+    <g>
+      <path class="f-arrow" d="M66 18 L560 18"/>
+      <polygon class="f-head" points="568,18 560,22.5 560,13.5"/>
+    </g>
+  </g>
+  <!-- The request travels to the server; the response travels back. -->
+  <g data-step="4" data-until="4" data-move="-460,0">
+    <circle class="f-dot-accent" cx="540" cy="18" r="6"/>
+  </g>
+  <g data-step="5">
+    <g>
+      <path class="f-arrow f-dashed" d="M568 34 L74 34"/>
+      <polygon class="f-head" points="66,34 74,29.5 74,38.5"/>
+    </g>
+    <rect class="f-box-faint" x="328" y="56" width="296" height="262" rx="8"/>
+    <text class="f-strong" x="476" y="78" text-anchor="middle">Response</text>
+    <rect class="f-box-warn" x="340" y="90" width="272" height="50" rx="4"/>
+    <text class="f-small f-muted" x="352" y="107">status line: version, status code</text>
+    <text class="f-mono" x="352" y="127">HTTP/1.1 401 Unauthorized</text>
+  </g>
+  <g data-step="5" data-until="5" data-move="460,0">
+    <circle class="f-dot-accent" cx="96" cy="34" r="6"/>
+  </g>
+  <g data-step="6">
+    <rect class="f-box" x="340" y="148" width="272" height="90" rx="4"/>
+    <text class="f-small f-muted" x="352" y="165">headers</text>
+    <text class="f-mono" x="352" y="185">Content-Type: application/json</text>
+    <text class="f-mono" x="352" y="204">X-Request-Id: 75a0fe9a-…</text>
+    <rect class="f-box" x="340" y="246" width="272" height="62" rx="4"/>
+    <text class="f-small f-muted" x="352" y="263">body</text>
+    <text class="f-mono" x="352" y="283">{"error":{"code":</text>
+    <text class="f-mono" x="352" y="302"> "invalid_credentials",…}}</text>
+  </g>
 </svg>

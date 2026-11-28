@@ -1,0 +1,9 @@
+figure: http-anatomy.svg
+title: 'A request and its response'
+steps:
+  - caption: 'A request starts with its request line: the method, the path and the HTTP version. Here POST — which creates something or performs an action — to /api/auth/login.'
+  - caption: 'Headers carry metadata: the host and port (localhost:8080), the body''s format (Content-Type: application/json), and the header X-DevForge-CSRF: 1, which DevForge requires on every request that changes something.'
+  - caption: 'The body is JSON: an object with an email and a password.'
+  - caption: 'The client sends the request to the server.'
+  - caption: 'The server answers with a status line: the version and a status code. 401 Unauthorized is in the 4xx family, a problem with the request: the server does not know who you are.'
+  - caption: 'The response has headers and a body too. Content-Type says the body is JSON; X-Request-Id is a unique ID that DevForge also writes to its logs; the body names the error code, invalid_credentials.'

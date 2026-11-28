@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite with Prism 5.16.0 as a validating proxy in front of a real DevForge server, after the previous lessons, and its output is compared with this lesson. Pact was checked against its documentation (2026-11-26), not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ APIs change: a field is renamed, a number becomes a string, an error format move
 
 ## How it works
 
-![](media:postman/contract-proxy.svg)
+```diagram steps=postman/contract-proxy
+```
 
 - The **contract** is an OpenAPI document listing, for each path, the required fields, their types and the possible status codes.
 - A **validating proxy** — here Prism in proxy mode — forwards every request to the real API and checks request and response against the contract. With `--errors`, a mismatch replaces the response with an error describing the violation.

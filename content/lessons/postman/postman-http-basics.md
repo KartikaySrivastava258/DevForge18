@@ -66,7 +66,7 @@ verification:
   details: Every curl command is run by the test suite against a real DevForge server, and its output is compared with what this lesson shows; values that change on every request are shown as "…". The Postman interface steps were written from Postman's documentation and are not executed, because Postman is a desktop application.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Frontends, mobile apps, scripts and other services all talk to backends over HTT
 
 ## How it works
 
-![](media:postman/http-anatomy.svg)
+```diagram steps=postman/http-anatomy
+```
 
 
 - **Method**: `GET` reads, `POST` creates or performs an action, `PUT` replaces or sets, `PATCH` changes part of something, `DELETE` removes.
