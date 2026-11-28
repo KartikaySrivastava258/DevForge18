@@ -99,6 +99,12 @@ export function registerContentRoutes(router: Router, { content }: AppDeps): voi
     return ok({ lesson: content.publicLesson(lesson), track: track ? content.summarise(track) : null });
   });
 
+  router.get("/api/lessons/:id/cheat-sheet", (ctx) => {
+    const lesson = content.getLesson(ctx.params.id ?? "");
+    if (!lesson) throw notFound("Lesson");
+    return ok({ cheatSheet: content.publicCheatSheet(lesson) });
+  });
+
   router.get("/api/search", (ctx) => {
     const q = (ctx.query.get("q") ?? "").slice(0, 200);
     const limit = Number(ctx.query.get("limit") ?? "20");

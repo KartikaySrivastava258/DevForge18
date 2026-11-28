@@ -35,6 +35,8 @@ import {
 import { extractRunBlocks, pipesIntoQuietGrep, unpulledDockerRunImages } from "./lesson-runner.ts";
 import { checkGlossarySources, glossaryMatcher, loadGlossary } from "./glossary.ts";
 import { loadMedia, mediaResolver } from "./media.ts";
+import { howItWorks } from "./sections.ts";
+import { cheatSheetCommands, cheatSheetSections } from "./cheat-sheet.ts";
 import { loadSimulations } from "./simulations.ts";
 import { parseYaml } from "./yaml.ts";
 import { renderMarkdown, splitFrontMatter } from "./markdown.ts";
@@ -253,9 +255,21 @@ export function loadContent(root: string, now: Date = new Date()): LoadResult {
       // REMAINING_WORK.md §4.2: every explanation of how something works comes with a picture.
       if (rendered.toc.some((t) => t.text === "How it works") && rendered.figures === 0) {
         errors.push(`${rel}: the "How it works" section needs a figure (media:…) or a step-through (\`\`\`diagram steps=…)`);
+      } else if (rendered.toc.some((t) => t.text === "How it works") && !/^```diagram\s+steps=/m.test(howItWorks(split.body))) {
+        // v1.1 (owner, 2026-11-28): every process can be followed step by step, not only looked at.
+        errors.push(`${rel}: the "How it works" section needs a step-through (\`\`\`diagram steps=<track>/<name>) of the process it explains, not only a static figure`);
       }
       if (rendered.toc.length < 2) warnings.push(`${rel}: fewer than two "##" sections — consider structuring the lesson`);
-      lessons.push({ ...meta, html: rendered.html, toc: rendered.toc, word_count: rendered.wordCount, glossary_terms: rendered.terms });
+      const sheet = cheatSheetSections(split.body);
+      const sheetCommands = cheatSheetCommands(lessonBlocks);
+      lessons.push({
+        ...meta,
+        html: rendered.html,
+        toc: rendered.toc,
+        word_count: rendered.wordCount,
+        glossary_terms: rendered.terms,
+        cheat_sheet: { idea_html: renderMarkdown(sheet.idea).html, mistakes_html: renderMarkdown(sheet.mistakes).html, commands: sheetCommands.groups, omitted: sheetCommands.omitted },
+      });
     }
   }
   checkGlossarySources(glossary, lessonBodies, errors);

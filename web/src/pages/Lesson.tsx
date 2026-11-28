@@ -89,6 +89,9 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
               <span className="tag">{lesson.estimatedMinutes} min</span>
               <span className="small faint">Reviewed {formatDate(lesson.lastReviewed)}</span>
               <BookmarkButton type="lesson" id={lesson.id} />
+              <Link className="btn btn--small btn--ghost" to={`/tracks/${lesson.track}/lessons/${lesson.id}/cheat-sheet`}>
+                Cheat sheet
+              </Link>
             </div>
           </header>
 

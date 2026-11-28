@@ -146,6 +146,23 @@ export interface GlossaryTerm {
   lesson: { id: string; title: string; track: string } | null;
 }
 
+export interface CheatSheet {
+  id: string;
+  title: string;
+  track: string;
+  trackTitle: string;
+  level: Level;
+  learningObjectives: string[];
+  ideaHtml: string;
+  mistakesHtml: string;
+  commands: { kind: "bash" | "sql" | "redis"; lines: string[] }[];
+  omittedCommands: number;
+  glossary: GlossaryTerm[];
+  verification: "executed" | "pending" | "docs-checked";
+  lastReviewed: string;
+  contentVersion: number;
+}
+
 export interface LessonVideo {
   youtubeId: string;
   title: string;

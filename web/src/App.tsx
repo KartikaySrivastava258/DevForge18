@@ -19,6 +19,7 @@ import { ProjectPage } from "./pages/Project.tsx";
 import { QuizPage } from "./pages/Quiz.tsx";
 import { SearchPage } from "./pages/Search.tsx";
 import { GlossaryPage } from "./pages/Glossary.tsx";
+import { CheatSheetPage } from "./pages/CheatSheet.tsx";
 import { SimulationPage } from "./pages/Simulation.tsx";
 import { TrackPage } from "./pages/Track.tsx";
 import { TracksPage } from "./pages/Tracks.tsx";
@@ -40,6 +41,7 @@ function Routes({ pathname }: { pathname: string }) {
   if (pathname === "/tracks") return <TracksPage />;
   if ((m = matchPath("/tracks/:slug", pathname))) return <TrackPage key={m.slug} slug={m.slug ?? ""} />;
   if ((m = matchPath("/tracks/:slug/lessons/:id", pathname))) return <LessonPage key={m.id} trackSlug={m.slug ?? ""} lessonId={m.id ?? ""} />;
+  if ((m = matchPath("/tracks/:slug/lessons/:id/cheat-sheet", pathname))) return <CheatSheetPage key={m.id} trackSlug={m.slug ?? ""} lessonId={m.id ?? ""} />;
   if ((m = matchPath("/tracks/:slug/labs/:id", pathname))) return <LabPage key={m.id} trackSlug={m.slug ?? ""} labId={m.id ?? ""} />;
   if ((m = matchPath("/tracks/:slug/simulations/:id", pathname))) return <SimulationPage key={m.id} trackSlug={m.slug ?? ""} id={m.id ?? ""} />;
   if ((m = matchPath("/tracks/:slug/quiz", pathname))) return <QuizPage key={m.slug} trackSlug={m.slug ?? ""} />;

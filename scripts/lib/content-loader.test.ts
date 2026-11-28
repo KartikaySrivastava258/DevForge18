@@ -209,6 +209,13 @@ describe("figures and step-throughs", () => {
     assert.ok(errors.some((e) => e.startsWith('lessons/docker/docker-volumes-and-bind-mounts.md: the "How it works" section needs a figure')), errors.join("\n"));
     assert.ok(warnings.includes("media/docker/mounts.steps.yaml is not used by any lesson, quiz or project"), warnings.join("\n"));
   });
+  it("must include a step-through of the process, not only a static figure (v1.1)", () => {
+    const dir = copyContent();
+    const file = join(dir, "lessons", "docker", "docker-volumes-and-bind-mounts.md");
+    writeFileSync(file, readFileSync(file, "utf8").replace("```diagram steps=docker/mounts\n```", "![](media:redis/data-types.svg)"));
+    const { errors } = loadContent(dir);
+    assert.ok(errors.some((e) => e.startsWith('lessons/docker/docker-volumes-and-bind-mounts.md: the "How it works" section needs a step-through')), errors.join("\n"));
+  });
   it("reject third-party media without a source", () => {
     const dir = copyContent();
     const file = join(dir, "media", "git-github", "commit-cycle.yaml");

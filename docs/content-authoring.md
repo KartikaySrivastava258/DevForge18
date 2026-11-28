@@ -109,7 +109,7 @@ content/media/<track>/<name>.steps.yaml   optional: a step-through over one figu
 - **Static figure:** put `![](media:<track>/<name>.svg)` on a line of its own. The alt text and caption come from the sidecar; Markdown alt text and a quoted title override them for one lesson.
 - **Step-through:** write an empty fence ```` ```diagram steps=<track>/<name> ````. In the SVG, `data-step="N"` makes an element appear at step N (and highlights it while N is current); `data-until="M"` hides it after step M. Every step after the first must change the picture, and each step's caption is a full sentence, because the captions are also the text alternative ("All steps as text"). A figure that uses `data-until` can only be shown as a step-through.
 - **Animation:** `data-move="dx,dy dx,dy"` on an element that also has `data-step` makes it travel through those offsets (in the figure's units, relative to where it is drawn) into place when the learner moves to its step: a request travelling to a server, a message entering a partition, a Pod being replaced. Up to six offsets. Never combined with `transform` on the same element (wrap it in a `<g>`). Movement is always started by the learner (Next, arrow keys or Play) and lasts about a second. Under reduced motion the element simply appears, so the step-through is the fallback and the captions stay the text alternative. Pause shows the final positions. Use `data-until` to remove a moving marker once its step is over.
-- **Every "How it works" section has a step-through** (v1.1): the process it explains, step by step, with full-sentence captions that restate what the lesson says. `npm run media:coverage` reports figures, step-throughs and animations per track. `node scripts/step-screenshots.ts <track>/<lesson>` (after `npm run build`) captures every step in both themes for checking by eye.
+- **Every "How it works" section has a step-through** (v1.1, enforced by the build): the process it explains, step by step, with full-sentence captions that restate what the lesson says. `npm run media:coverage` reports figures, step-throughs and animations per track. `node scripts/step-screenshots.ts <track>/<lesson>` (after `npm run build`) captures every step in both themes for checking by eye.
 - **Drawing rules** (the build rejects anything else): `svg`, `g`, `defs`, `marker`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon`, `text`, `tspan`; no `style` attributes, scripts, links or images; colours only through the classes listed in `docs/design-system.md`; ids only `a-z0-9-`. Draw arrow heads as `polygon` elements inside the same `g` as their line, so they highlight with it.
 - **Size:** design at a `viewBox` about 640 units wide with 12–14 px text. Figures never shrink below 30rem; on phones they scroll sideways inside their frame.
 - Keep text in the SVG short (labels, not sentences); explanations belong in the caption and the lesson.
@@ -133,6 +133,16 @@ content/media/<track>/<name>.steps.yaml   optional: a step-through over one figu
 - In lessons of the term's track (and `also_in`), the **first** use of the term or an alias in ordinary prose becomes a button that shows the definition (a toggletip: click, Enter or hover; Escape closes). Headings, links, bold text and code are never marked. Bold is where a lesson defines a term itself, so a popup there would repeat the sentence next to it.
 - A word can belong to one term per track only (the build checks it). That is why terms are limited to their track: a Kafka "commit" is not a Git commit.
 - `/glossary` lists every term with its source lesson.
+
+## Cheat sheets
+
+Every lesson has a printable cheat sheet at `/tracks/<track>/lessons/<id>/cheat-sheet` (linked from the lesson header). It is **generated from the lesson** at build time (`scripts/lib/cheat-sheet.ts`), so it never says anything the lesson does not:
+
+- "The idea": the lesson's "The idea in one sentence" section; "You should be able to": `learning_objectives`.
+- "Commands from the lesson": the commands its run blocks execute, unchanged, in order, de-duplicated, at most 20. A bash line or a whole SQL statement counts as one command. Setup lines (`cd`, `mkdir`, `echo`/`cat` into files, loops, waits), variable assignments, the lesson's own helper functions, heredoc bodies, inline scripts spanning several lines and lab check scripts are left out. The sheet says how many lines that was.
+- "Common mistakes": the lesson's section of that name; "Terms": the glossary terms the lesson marks.
+
+To improve a sheet, improve the lesson: give the "Common mistakes" items a bold first sentence, and keep the commands you want learners to remember in the run blocks rather than inside helper functions. Signed-in learners can add their private note; it is fetched into their own browser only.
 
 ## Videos
 

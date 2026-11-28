@@ -12,6 +12,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { splitFrontMatter } from "./lib/front-matter.ts";
 import { loadMedia } from "./lib/media.ts";
+import { howItWorks } from "./lib/sections.ts";
+
+export { howItWorks };
 
 const root = join(import.meta.dirname, "..");
 const content = join(root, "content");
@@ -22,23 +25,6 @@ export interface LessonMedia {
   figures: number;
   stepThroughs: string[];
   animated: string[];
-}
-
-/** The "## How it works" section of a lesson body, up to the next "## " heading outside code fences. */
-export function howItWorks(body: string): string {
-  const lines = body.split("\n");
-  let inFence = false;
-  let start = -1;
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i] as string;
-    if (/^(```|~~~)/.test(line)) inFence = !inFence;
-    if (inFence) continue;
-    if (/^## /.test(line)) {
-      if (start >= 0) return lines.slice(start, i).join("\n");
-      if (/^## How it works\b/.test(line)) start = i + 1;
-    }
-  }
-  return start >= 0 ? lines.slice(start).join("\n") : "";
 }
 
 export function lessonMedia(track: string, lesson: string, body: string, animatedFigures: Set<string>): LessonMedia {

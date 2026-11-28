@@ -111,6 +111,27 @@ export class ContentStore {
   getPath(slug: string): LearningPath | undefined { return this.paths.get(slug); }
   getLesson(id: string): CompiledLesson | undefined { return this.lessons.get(id); }
 
+  /** The lesson's printable cheat sheet: everything on it comes from the lesson. */
+  publicCheatSheet(l: CompiledLesson) {
+    const track = this.tracks.get(l.track);
+    return {
+      id: l.id,
+      title: l.title,
+      track: l.track,
+      trackTitle: track?.short_title ?? l.track,
+      level: l.level,
+      learningObjectives: l.learning_objectives,
+      ideaHtml: l.cheat_sheet.idea_html,
+      mistakesHtml: l.cheat_sheet.mistakes_html,
+      commands: l.cheat_sheet.commands,
+      omittedCommands: l.cheat_sheet.omitted,
+      glossary: (l.glossary_terms ?? []).map((id) => this.publicGlossaryEntry(id)).filter((e) => e !== undefined),
+      verification: l.verification.method,
+      lastReviewed: l.last_reviewed,
+      contentVersion: l.content_version,
+    };
+  }
+
   /** A glossary entry as sent to browsers, with the lesson its definition comes from. */
   publicGlossaryEntry(id: string) {
     const e = (this.bundle.glossary ?? []).find((g) => g.id === id);

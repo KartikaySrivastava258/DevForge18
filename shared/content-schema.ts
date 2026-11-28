@@ -680,6 +680,13 @@ export interface CompiledLesson extends LessonMeta {
   word_count: number;
   /** Glossary entries marked in this lesson's prose (their first occurrence). */
   glossary_terms: string[];
+  /** The printable cheat sheet, generated from the lesson alone (scripts/lib/cheat-sheet.ts). */
+  cheat_sheet: {
+    idea_html: string;
+    mistakes_html: string;
+    commands: { kind: "bash" | "sql" | "redis"; lines: string[] }[];
+    omitted: number;
+  };
 }
 
 export interface CompiledGlossaryEntry extends GlossaryEntry {
