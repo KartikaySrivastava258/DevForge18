@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with an image built FROM apache/airflow:slim-3.4.0-python3.12 (pinned by digest) plus mlflow-skinny 3.18.0, scikit-learn 1.9.1, pandas 3.1.0 and skops 0.16.0, and the official ghcr.io/mlflow/mlflow:v3.18.0 image (pinned by digest), starting from nothing; output is compared with this lesson. The dataset is scikit-learn's bundled diabetes data. Checked against the MLflow and Airflow 3.4.0 documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ A science-fair experiment counts only if someone else can repeat it and get the 
 
 ## How it works
 
-![](media:mlflow/pipeline-lineage.svg)
+```diagram steps=mlflow/pipeline-lineage
+```
 
 - **Image**: the Airflow image extended with exact versions of MLflow's client, scikit-learn and their needs, so training code behaves the same everywhere.
 - **prepare** task: splits the data with a fixed `random_state` and writes it under the run's date (`ds`); returns the folder and a SHA-256 hash of the training file.

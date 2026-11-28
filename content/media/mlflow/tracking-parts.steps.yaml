@@ -1,0 +1,7 @@
+figure: tracking-parts.svg
+title: 'Where a run''s records go'
+steps:
+  - caption: 'Your training code calls MLflow''s Python API — log_param, log_metric and functions that log files and models. The calls go to a tracking server.'
+  - caption: 'The server keeps run metadata — parameters, metrics, times — in its backend store, a database.'
+  - caption: 'Larger files, such as models and plots, go to its artifact store.'
+  - caption: 'The server also serves the MLflow web interface and a REST API, so you search and compare runs with a browser or curl — for example the two runs of the experiment diabetes: alpha 1.0 with RMSE 55.73, alpha 0.1 with RMSE 53.01.'

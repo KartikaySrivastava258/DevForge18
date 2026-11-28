@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official ghcr.io/mlflow/mlflow:v3.18.0 image (pinned by digest), starting from nothing; output is compared with this lesson. The "live" traffic is the held-out test set, and the shifted traffic is the same rows with one feature increased on purpose — a labelled simulation, not real data. The PSI alert threshold is this lab's choice. Checked against the MLflow documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ A model in a notebook helps nobody; a model behind an API can be used by an app.
 
 ## How it works
 
-![](media:mlflow/serving-and-monitoring.svg)
+```diagram steps=mlflow/serving-and-monitoring
+```
 
 - `mlflow models serve` loads a model (here from the registry by alias) as a *pyfunc* and starts a REST server: `/ping` and `/health` for health checks, `/version` for the MLflow version, `/invocations` for predictions (JSON such as `{"dataframe_split": {"columns": […], "data": […]}}`).
 - The **signature** logged with the model is enforced on every request: missing columns or wrong types are rejected with HTTP 400.

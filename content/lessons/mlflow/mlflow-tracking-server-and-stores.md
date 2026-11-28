@@ -59,7 +59,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official ghcr.io/mlflow/mlflow:v3.18.0 image (pinned by digest) — extended with psycopg[binary] 3.3.7 for PostgreSQL — and postgres 16.15-alpine3.23 (pinned by digest), starting from nothing, and its output is compared with this lesson. Checked against the MLflow documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ Experiment history is valuable: it shows which data and settings produced the mo
 
 ## How it works
 
-![](media:mlflow/tracking-stores.svg)
+```diagram steps=mlflow/tracking-stores
+```
 
 - **Backend store** (`--backend-store-uri`): a SQLAlchemy URL. With no option, MLflow uses `sqlite:///mlflow.db` in the server's working directory. Teams use PostgreSQL or MySQL. The model registry uses the same database unless `--registry-store-uri` says otherwise.
 - **Artifact store**: with `--serve-artifacts` (the default), clients upload and download through the server (`mlflow-artifacts:/…` URIs) and the server writes to `--artifacts-destination` — a folder, or a bucket such as `s3://…`. With `--no-serve-artifacts` and `--default-artifact-root s3://…`, clients write to the bucket directly and need credentials themselves.

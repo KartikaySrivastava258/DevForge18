@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with ghcr.io/mlflow/mlflow:v3.18.0 (pinned by digest), after the previous lessons; the output shown was recorded from that run. Facts about the registry, aliases and signatures were checked against the MLflow documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ A good run is not useful until something can load its model. Without a registry,
 
 ## How it works
 
-![](media:mlflow/registry-aliases.svg)
+```diagram steps=mlflow/registry-aliases
+```
 
 - `mlflow.sklearn.log_model(model, name="model", signature=…, registered_model_name=…)` stores the model files with the run and registers them as the next version of a named model.
 - A **signature** lists the model's input columns and their types and its output; `infer_signature` builds one from example data.

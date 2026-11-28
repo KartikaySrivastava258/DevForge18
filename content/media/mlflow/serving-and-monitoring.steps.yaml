@@ -1,0 +1,9 @@
+figure: serving-and-monitoring.svg
+title: 'Serving a model and watching it'
+steps:
+  - caption: 'mlflow models serve loads a model — here from the registry by the alias champion, which points at v1 — as a pyfunc and starts a REST server: /ping and /health for health checks, /version, and /invocations for predictions.'
+  - caption: 'Clients send prediction requests to /invocations as JSON. The signature logged with the model is enforced on every request: missing columns or wrong types are rejected with HTTP 400.'
+  - caption: 'Monitoring is mostly yours to add. Start by logging requests and predictions: inputs and outputs.'
+  - caption: 'A drift check compares the logged inputs with the training data, for example with the population stability index (PSI).'
+  - caption: 'Aliases are resolved when the model is loaded, so moving an alias changes what the next load gets: promote or roll back by moving the alias, then reload the server.'
+  - caption: 'Track latency, error rates and drift now — and accuracy once the true outcomes arrive.'
