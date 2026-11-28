@@ -58,7 +58,7 @@ verification:
   details: Every Redis command block is run by the test suite with redis-cli against a throwaway Redis server and its output is compared with this lesson. Confirmed in CI against Redis 7.4.12 (redis-cli 7.0.15) on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -78,6 +78,9 @@ Some data is read far more often than it changes, or must be updated by many ser
 ## How it works
 
 ![](media:redis/data-types.svg)
+
+```diagram steps=redis/commands-and-expiry
+```
 
 
 - Every value lives under a **key**. A naming convention such as `object:id:field` (`course:CS101:students`) keeps keys readable.

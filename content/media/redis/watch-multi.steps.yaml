@@ -1,0 +1,7 @@
+figure: watch-multi.svg
+title: 'Two clients and the last seat'
+steps:
+  - caption: 'Client A wants the last seat. It runs WATCH seats:NW301 before MULTI, then reads the count: 1.'
+  - caption: 'Meanwhile client B takes the seat with DECR seats:NW301, which returns 0. The watched key has changed since A''s WATCH.'
+  - caption: 'Client A runs MULTI, which starts queueing: DECR seats:NW301 answers QUEUED instead of running.'
+  - caption: 'When A runs EXEC, Redis sees that the watched key changed and returns a null reply, (nil): A''s DECR never runs, and the count does not go to -1. A real client now reads again, sees 0, and tells its user the course is full.'

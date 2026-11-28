@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 214">
+  <!-- Commands on keys, types and expiry, from Keys, values and Redis data structures (lab steps 2 and 3). -->
+  <rect class="f-box" x="16" y="50" width="270" height="146" rx="8"/>
+  <text class="f-small f-strong" x="30" y="72">redis-cli</text>
+  <g>
+    <path class="f-arrow" d="M288 120 L330 120"/>
+    <polygon class="f-head" points="338,120 330,124.5 330,115.5"/>
+  </g>
+  <rect class="f-box-faint" x="340" y="16" width="284" height="182" rx="8"/>
+  <text class="f-small f-strong" x="482" y="38" text-anchor="middle">Redis</text>
+  <g>
+    <rect class="f-box" x="356" y="109" width="258" height="30" rx="4"/>
+    <text class="f-small f-mono" x="368" y="129">greeting</text>
+    <text class="f-small f-mono" x="604" y="129" text-anchor="end">"Hello, Redis"</text>
+  </g>
+  <g data-step="1" data-until="1">
+    <text class="f-small f-mono" x="30" y="98">SET page:views 0</text>
+    <text class="f-small f-mono" x="30" y="116">INCR page:views</text>
+    <text class="f-small f-mono" x="30" y="134">INCR page:views</text>
+    <text class="f-small f-mono" x="30" y="152">INCRBY page:views 10</text>
+    <text class="f-small f-muted" x="30" y="178">→ … (integer) 12</text>
+  </g>
+  <g data-step="1">
+    <rect class="f-box" x="356" y="69" width="258" height="30" rx="4"/>
+    <text class="f-small f-mono" x="368" y="89">page:views</text>
+    <text class="f-small f-mono" x="604" y="89" text-anchor="end">12</text>
+  </g>
+  <!-- Each command travels to Redis and changes one key. -->
+  <g data-step="1" data-until="1" data-move="-75,36">
+    <circle class="f-dot-accent" cx="347" cy="84" r="6"/>
+  </g>
+  <g data-step="2" data-until="2">
+    <text class="f-small f-mono" x="30" y="98">INCR greeting</text>
+    <text class="f-small f-danger" x="30" y="178">→ (error) ERR value is not an integer …</text>
+  </g>
+  <g data-step="2" data-until="2" data-move="-75,-4">
+    <circle class="f-dot-accent" cx="347" cy="124" r="6"/>
+  </g>
+  <g data-step="3" data-until="3">
+    <text class="f-small f-mono" x="30" y="98">SET otp:asha 482913 EX 3</text>
+    <text class="f-small f-muted" x="30" y="178">→ OK</text>
+  </g>
+  <g data-step="3" data-until="3">
+    <rect class="f-box" x="356" y="149" width="258" height="30" rx="4"/>
+    <text class="f-small f-mono" x="368" y="169">otp:asha</text>
+    <text class="f-small f-mono" x="604" y="169" text-anchor="end">482913</text>
+    <text class="f-small f-muted" x="482" y="192" text-anchor="middle">TTL 3 s</text>
+  </g>
+  <g data-step="3" data-until="3" data-move="-75,-44">
+    <circle class="f-dot-accent" cx="347" cy="164" r="6"/>
+  </g>
+  <g data-step="4">
+    <text class="f-small f-mono" x="30" y="98">GET otp:asha</text>
+    <text class="f-small f-mono" x="30" y="116">TTL otp:asha</text>
+    <text class="f-small f-muted" x="30" y="178">→ (nil), then (integer) -2</text>
+  </g>
+  <g data-step="4">
+    <text class="f-small f-muted" x="368" y="169">otp:asha: deleted after its TTL</text>
+  </g>
+  <g data-step="4" data-move="-75,-44">
+    <circle class="f-dot-accent" cx="347" cy="164" r="6"/>
+  </g>
+</svg>

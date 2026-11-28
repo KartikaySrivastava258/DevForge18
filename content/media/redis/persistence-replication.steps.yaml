@@ -1,0 +1,8 @@
+figure: persistence-replication.svg
+title: 'Keeping Redis data: on disk and on a second server'
+steps:
+  - caption: 'RDB writes a point-in-time snapshot to dump.rdb at intervals (save rules) or on BGSAVE. It is compact and fast to load, but loses the changes since the last snapshot.'
+  - caption: 'AOF appends every write to a log, which is replayed at start-up. With appendfsync everysec, the default, a crash may lose about one second of writes.'
+  - caption: 'With neither, the data lives only in memory, and a restart starts empty.'
+  - caption: 'replicaof host port makes a server copy another. The replica is read-only by default, and replication is asynchronous.'
+  - caption: 'WAIT n timeout makes a client wait until n replicas have acknowledged its writes.'

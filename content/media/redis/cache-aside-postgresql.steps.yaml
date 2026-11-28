@@ -1,0 +1,8 @@
+figure: cache-aside-postgresql.svg
+title: 'Cache-aside with PostgreSQL: read, write, failure'
+steps:
+  - caption: 'A read starts with GET course:<code> in Redis. On a hit, the application answers from Redis; here the key is not there, so it is a miss.'
+  - caption: 'On a miss, the application selects the course from PostgreSQL, the source of truth.'
+  - caption: 'It then stores a copy in Redis with SET course:<code> <json> EX 60, a 60-second TTL, and answers.'
+  - caption: 'A write changes PostgreSQL in a transaction; after the commit, DEL course:<code> removes the copy, so the next read misses and loads the new value. Every copy also expires anyway, which bounds how long a missed invalidation can serve stale data.'
+  - caption: 'If Redis does not answer within the client''s short socket timeout, the read goes straight to PostgreSQL.'

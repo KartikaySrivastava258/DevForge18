@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite against a throwaway Redis 7 server (the CI service container); the output shown was recorded from that run. Exact key counts depend on Redis's memory overhead, so they are shown as … where they could differ. Facts about memory limits and eviction were checked against the Redis documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Without a limit, a cache grows until the machine runs out of memory and the oper
 
 ## How it works
 
-![](media:redis/eviction.svg)
+```diagram steps=redis/eviction
+```
 
 - `maxmemory` sets the limit (0 means no limit on 64-bit systems). `CONFIG SET` changes it while Redis runs, from the next command on.
 - `noeviction` keeps every key and returns an error for commands that would store new data; reads still work.

@@ -50,7 +50,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with PostgreSQL 16.15, Redis 7.4.11 and Python 3.12 (psycopg 3.3.7, redis-py 8.1.0), all pinned by digest or version, and its output is compared with this lesson. First recorded on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -69,7 +69,8 @@ Earlier lessons cached a pretend database. With a real one you meet the question
 
 ## How it works
 
-![](media:redis/cache-aside-postgresql.svg)
+```diagram steps=redis/cache-aside-postgresql
+```
 
 - **Read**: `GET course:<code>`. On a hit, answer from Redis. On a miss, `SELECT` from PostgreSQL, then `SET course:<code> <json> EX 60` and answer.
 - **Write**: change PostgreSQL in a transaction; after the commit, `DEL course:<code>`. The next read misses and loads the new value. (Deleting is simpler and safer than writing the new value into the cache yourself: two concurrent writers cannot leave an older value behind.)
