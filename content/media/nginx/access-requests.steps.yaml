@@ -1,0 +1,8 @@
+figure: access-requests.svg
+title: 'Four requests, four access checks'
+steps:
+  - caption: 'curl asks for /admin/ from 127.0.0.1. The rules are checked in order until the first match: 127.0.0.1 is not in 10.0.0.0/8, so the request falls through to deny all and gets 403 Forbidden.'
+  - caption: '/staff/ uses auth_basic with the htpasswd file. A request without valid credentials gets 401 Unauthorized and a WWW-Authenticate header — what makes a browser show its login box.'
+  - caption: 'With the right user name and password, checked against the hashed entry in htpasswd, the same request gets 200.'
+  - caption: '/reports/ says satisfy any: passing either the IP rule or the password is enough. From 127.0.0.1 the IP rule passes, so the answer is 200 without a password prompt.'
+  - caption: '/downloads/ has limit_conn perip 1: one open connection per client address. While a first download is still running, a second connection from the same address is refused with 503.'

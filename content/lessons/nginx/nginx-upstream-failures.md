@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite with Nginx 1.24 and small Node.js backends, and its output is compared with this lesson. Default retry rules, max_fails and fail_timeout were checked against the nginx.org documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ Backends are restarted, crash and get overloaded. Without failure handling, ever
 
 ## How it works
 
-![](media:nginx/upstream-failures.svg)
+```diagram steps=nginx/upstream-failures
+```
 
 - `proxy_next_upstream` lists failures that send the request to the next server. The default is `error timeout`: connection failures and timeouts — not HTTP error statuses.
 - Non-idempotent requests (`POST`, `LOCK`, `PATCH`) are not passed on once they were sent to a backend, unless `non_idempotent` is added.

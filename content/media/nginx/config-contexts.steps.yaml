@@ -1,0 +1,8 @@
+figure: config-contexts.svg
+title: 'From nginx.conf to the block that answers'
+steps:
+  - caption: 'One master process reads nginx.conf and manages worker processes, which handle connections without blocking each other. The outermost level, the main context, holds settings for the whole process, such as pid and error_log.'
+  - caption: 'A block, or context, groups directives in braces. events { } holds the settings for connection handling.'
+  - caption: 'http { } holds types, logs and defaults. Inner blocks inherit settings from the outer ones.'
+  - caption: 'A server block is one virtual server. A request is given to the server block chosen by address, port and host name — set with directives such as listen 127.0.0.1:8088; (a name, its values and a semicolon).'
+  - caption: 'Inside that server, location blocks are chosen by the request''s path: location / holds the rules for URLs that start with /, and inherits settings from the blocks around it.'

@@ -11,17 +11,55 @@
   <rect class="f-box" x="360" y="72" width="125" height="46" rx="8"/>
   <text class="f-small f-mono" x="422" y="92" text-anchor="middle">gzip</text>
   <text class="f-small" x="422" y="110" text-anchor="middle">2823 → 260 bytes</text>
-  <text class="f-small f-muted" x="350" y="150" text-anchor="middle">a HIT never reaches the backend</text>
   <rect class="f-box-ok" x="560" y="70" width="150" height="70" rx="8"/>
   <text class="f-small f-strong" x="635" y="98" text-anchor="middle">backend</text>
-  <text class="f-small" x="635" y="120" text-anchor="middle">1 request for 3</text>
-  <g>
-    <path class="f-arrow" d="M142 105 L190 105"/>
-    <polygon class="f-head" points="198,105 190,109.5 190,100.5"/>
+  <g data-step="1">
+    <g>
+      <path class="f-arrow" d="M142 92 L190 92"/>
+      <polygon class="f-head" points="198,92 190,96.5 190,87.5"/>
+    </g>
   </g>
-  <g>
-    <path class="f-arrow" d="M502 105 L550 105"/>
-    <polygon class="f-head" points="558,105 550,109.5 550,100.5"/>
+  <!-- The request reaches the cache. -->
+  <g data-step="1" data-until="1" data-move="-82,-38">
+    <circle class="f-dot-accent" cx="232" cy="130" r="6"/>
   </g>
-  <text class="f-small f-muted" x="360" y="214" text-anchor="middle">the backend's Cache-Control (private, no-store) or a Set-Cookie can keep a response out of the cache</text>
+  <g data-step="2">
+    <g>
+      <path class="f-arrow" d="M502 92 L550 92"/>
+      <polygon class="f-head" points="558,92 550,96.5 550,87.5"/>
+    </g>
+  </g>
+  <g data-step="2" data-until="3">
+    <text class="f-small f-strong" x="282" y="148" text-anchor="middle">MISS</text>
+  </g>
+  <!-- On a MISS the request goes on to the backend. -->
+  <g data-step="2" data-until="2" data-move="-342,38 -64,38 -44,0">
+    <circle class="f-dot-accent" cx="574" cy="92" r="6"/>
+  </g>
+  <g data-step="3">
+    <g>
+      <path class="f-arrow" d="M558 120 L510 120"/>
+      <polygon class="f-head" points="502,120 510,115.5 510,124.5"/>
+    </g>
+    <g>
+      <path class="f-arrow" d="M198 120 L150 120"/>
+      <polygon class="f-head" points="142,120 150,115.5 150,124.5"/>
+    </g>
+  </g>
+  <!-- The response comes back, is stored in the cache and compressed on its way to the browser. -->
+  <g data-step="3" data-until="3" data-move="402,0 338,10 60,10">
+    <circle class="f-dot-accent" cx="172" cy="120" r="6"/>
+  </g>
+  <g data-step="4">
+    <text class="f-small" x="635" y="120" text-anchor="middle">1 request for 3</text>
+    <text class="f-small f-muted" x="350" y="168" text-anchor="middle">a HIT never reaches the backend</text>
+    <text class="f-small f-strong" x="282" y="148" text-anchor="middle">HIT</text>
+  </g>
+  <!-- A HIT is answered from the cache. -->
+  <g data-step="4" data-until="4" data-move="-22,-28 60,10">
+    <circle class="f-dot-accent" cx="172" cy="120" r="6"/>
+  </g>
+  <g data-step="5">
+    <text class="f-small f-muted" x="360" y="214" text-anchor="middle">the backend's Cache-Control (private, no-store) or a Set-Cookie can keep a response out of the cache</text>
+  </g>
 </svg>

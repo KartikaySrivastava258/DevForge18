@@ -58,7 +58,7 @@ verification:
   details: Every command is run by the test suite with Nginx as an unprivileged process in a throwaway folder, and its output is compared with this lesson. First confirmed against a real Nginx installation on Ubuntu on 2026-11-25; it also runs in CI.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -77,7 +77,8 @@ Application servers are good at business logic but poorly suited to everything e
 
 ## How it works
 
-![](media:nginx/config-contexts.svg)
+```diagram steps=nginx/config-contexts
+```
 
 
 - A **directive** is a name, its values and a semicolon: `listen 127.0.0.1:8088;`.

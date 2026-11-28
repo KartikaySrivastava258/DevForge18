@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Nginx 1.24, OpenSSL 3 and curl, and its output is compared with this lesson. The behaviour of each module was checked against the nginx.org documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -90,6 +90,9 @@ Admin pages, staging sites and internal reports should not be open to the intern
 - `auth_basic "realm"` with `auth_basic_user_file` asks for a user name and password, checked against hashed entries (for example made with `openssl passwd -apr1`). A request without valid credentials gets `401 Unauthorized` and a `WWW-Authenticate` header.
 - `satisfy all` (default) requires every access check to pass; `satisfy any` requires at least one.
 - `limit_conn_zone` and `limit_conn` cap how many connections a key — usually the client address — may have open at once; extra ones get `503` unless `limit_conn_status` says otherwise.
+
+```diagram steps=nginx/access-requests
+```
 
 ## Try it yourself
 

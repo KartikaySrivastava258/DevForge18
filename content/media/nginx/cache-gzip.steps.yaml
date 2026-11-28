@@ -1,0 +1,8 @@
+figure: cache-gzip.svg
+title: 'MISS, HIT and gzip'
+steps:
+  - caption: 'A browser that sends Accept-Encoding: gzip asks Nginx for a response. The location uses proxy_cache, with the cache defined by proxy_cache_path.'
+  - caption: 'The first request is a MISS: $upstream_cache_status says the response was fetched from the backend.'
+  - caption: 'proxy_cache_valid 200 30s keeps the successful response in the cache for 30 seconds. On the way back, gzip on compresses it for this client: 2823 bytes of JSON become 260, and gzip_vary on adds Vary: Accept-Encoding.'
+  - caption: 'The next requests are HITs, answered from the cache: a HIT never reaches the backend, which sees one request for three.'
+  - caption: 'The backend''s Cache-Control and Expires headers can set or prevent caching — a response marked private, no-store is never stored — and a response with Set-Cookie is not cached, unless proxy_ignore_headers says otherwise.'

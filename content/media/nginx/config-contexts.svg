@@ -1,19 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300">
   <!-- Nginx configuration contexts, from Nginx configuration and static files. -->
-  <rect class="f-box-faint" x="16" y="12" width="608" height="276" rx="8"/>
-  <text class="f-mono" x="30" y="36">nginx.conf — main context</text>
-  <text class="f-small f-muted" x="610" y="36" text-anchor="end">pid, error_log: the whole process</text>
-  <rect class="f-box" x="32" y="52" width="576" height="40" rx="4"/>
-  <text class="f-mono" x="46" y="77">events { }</text>
-  <text class="f-small f-muted" x="594" y="77" text-anchor="end">connection handling</text>
-  <rect class="f-box" x="32" y="104" width="576" height="172" rx="4"/>
-  <text class="f-mono" x="46" y="128">http {</text>
-  <text class="f-small f-muted" x="594" y="128" text-anchor="end">types, logs, defaults</text>
-  <rect class="f-box-faint" x="48" y="142" width="544" height="120" rx="4"/>
-  <text class="f-mono" x="62" y="166">server {</text>
-  <text class="f-small f-muted" x="578" y="166" text-anchor="end">one virtual server: listen address and port</text>
-  <rect class="f-box-accent" x="64" y="182" width="512" height="64" rx="4"/>
-  <text class="f-mono" x="78" y="210">location / { … }</text>
-  <text class="f-small f-muted" x="562" y="210" text-anchor="end">rules for URLs that start with /</text>
-  <text class="f-small" x="78" y="230">inner blocks inherit settings from outer ones</text>
+  <g data-step="1">
+    <rect class="f-box-faint" x="16" y="12" width="608" height="276" rx="8"/>
+    <text class="f-mono" x="30" y="36">nginx.conf — main context</text>
+    <text class="f-small f-muted" x="610" y="36" text-anchor="end">pid, error_log: the whole process</text>
+  </g>
+  <g data-step="2">
+    <rect class="f-box" x="32" y="52" width="576" height="40" rx="4"/>
+    <text class="f-mono" x="46" y="77">events { }</text>
+    <text class="f-small f-muted" x="594" y="77" text-anchor="end">connection handling</text>
+  </g>
+  <g data-step="3">
+    <rect class="f-box" x="32" y="104" width="576" height="172" rx="4"/>
+    <text class="f-mono" x="46" y="128">http {</text>
+    <text class="f-small f-muted" x="594" y="128" text-anchor="end">types, logs, defaults</text>
+  </g>
+  <g data-step="4">
+    <rect class="f-box-faint" x="48" y="142" width="544" height="120" rx="4"/>
+    <text class="f-mono" x="62" y="166">server {</text>
+    <text class="f-small f-muted" x="578" y="166" text-anchor="end">one virtual server: listen address and port</text>
+  </g>
+  <!-- A request is given to the server block that matches its address and port. -->
+  <g data-step="4" data-until="4" data-move="432,0">
+    <circle class="f-dot-accent" cx="200" cy="160" r="6"/>
+  </g>
+  <g data-step="5">
+    <rect class="f-box-accent" x="64" y="182" width="512" height="64" rx="4"/>
+    <text class="f-mono" x="78" y="210">location / { … }</text>
+    <text class="f-small f-muted" x="562" y="210" text-anchor="end">rules for URLs that start with /</text>
+    <text class="f-small" x="78" y="230">inner blocks inherit settings from outer ones</text>
+  </g>
+  <!-- Inside that server, the request's path selects the location block. -->
+  <g data-step="5" data-move="-60,-32">
+    <circle class="f-dot-accent" cx="260" cy="192" r="6"/>
+  </g>
 </svg>
