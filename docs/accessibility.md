@@ -65,7 +65,7 @@ Automated tools find only part of the WCAG failures: they cannot judge whether a
 
 ## Manual screen-reader pass
 
-**Done 2026-11-28 by the project owner: 19 of 20 items pass, 0 failures; item 20 (certificate page) pending.** Orca 46.1 (Laptop layout) with Mozilla Firefox 161.0 on Linux, on a separate clone with its own database. Results, as the owner recorded them:
+**Done 2026-11-28 by the project owner: 20 of 20 items pass, 0 failures.** Orca 46.1 (Laptop layout) with Mozilla Firefox 161.0 on Linux, on a separate clone with its own database. Results, as the owner recorded them:
 
 | # | Item | Result |
 |---|---|---|
@@ -81,7 +81,7 @@ Automated tools find only part of the WCAG failures: they cannot judge whether a
 | 17 | Sign-in and registration: fields named, errors announced | ✅ |
 | 18 | Dashboard: progress read as text | ✅ |
 | 19 | Cohorts and reviews (admin account): fields named, table headers | ✅ |
-| 20 | Certificate page | Not reached: no certificate had been earned in the test copy. `npm run demo:certificate -- --port 8091` now starts the real app on an in-memory database with a valid, a revoked and a not-yet-issued certificate (`scripts/certificate-demo.ts`); the automated audit covers all three certificate states (valid, revoked, unknown id) |
+| 20 | Certificate page | ✅ Holder, track, issue date and status read in order; the criteria list makes sense. First not reached, because no certificate had been earned in the test copy. Checked afterwards on `npm run demo:certificate` (`scripts/certificate-demo.ts`: the real app on an in-memory database with a valid, a revoked and a not-yet-issued certificate). The automated audit covers all three certificate states (valid, revoked, unknown id) |
 
 No problems were found, so nothing needed fixing.
 

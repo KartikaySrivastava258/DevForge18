@@ -31,11 +31,11 @@ The first release: all 18 tracks complete, with college features. Evidence for e
 
 ### Verification
 
-- Unit, API and browser tests; an automated accessibility audit (axe) of every page type in both colour schemes; a crawler that fails on any dead internal link; an upgrade test from two older versions and a backup-and-restore test; a Compose and Nginx smoke test; a k6 load test (nightly).
+- Unit, API and browser tests; an automated accessibility audit (axe) of every page type in both colour schemes (80 audits) and a manual screen-reader pass with Orca (20 of 20 items); a crawler that fails on any dead internal link; an upgrade test from two older versions and a backup-and-restore test; a Compose and Nginx smoke test; a k6 load test (nightly).
 - An authorization review of every endpoint added since the first version, with tests that another user cannot read or change someone else's data ([docs/security.md](docs/security.md#endpoint-authorization-review-v10-2026-11-28)).
 
 ### Known limitations
 
 - One app instance per database (SQLite); needing more than one app server is the trigger for the PostgreSQL adapter ([ADR 0002](docs/adr/0002-database.md)).
-- The manual screen-reader pass has not been done yet.
+- The manual screen-reader pass (20 of 20 items pass) used Orca 46.1 with Firefox 161 only; NVDA, VoiceOver and TalkBack have not been tried. Orca 46 prints an internal error on some lists, which is an Orca bug, not invalid markup ([docs/accessibility.md](docs/accessibility.md#orcas-internal-errors-an-orca-bug-not-a-devforge-problem)).
 - See [README, "Known limitations"](README.md#known-limitations).

@@ -399,7 +399,7 @@ Each milestone ends with CI green and `IMPLEMENTATION_STATUS.md` updated.
 8. ✅ Done (verified in CI on 2026-11-27, full-suite run 45956974167). **Intermediate and advanced lessons.** Following section 5, track by track, Path 1 first. Status: every lesson list in section 5 is written and executed (or docs-checked for Jira's own screens): 131 lessons.
 9. ✅ Done (verified in CI on 2026-11-27, run 46065905790). **Quizzes and projects.** New question types, per-track quizzes, mini-project pages with rubrics and starter templates. Status: all 18 tracks have a quiz and three mini-projects with executable acceptance checks (54); Docker-based checks run in their own CI job.
 10. ✅ Done (verified in CI on 2026-11-27, run 46065905790). **Capstones A–G and integration lessons.** Including the architecture studio and the full relationship graph. Status: 7 capstones, 17 integrations (two with new executed lessons), 10 reference architectures with learner decision records, graph page with filters; see IMPLEMENTATION_STATUS.md.
-11. ✅ Done (verified in CI on 2026-11-27, run 46065905790). **Institutional features and hardening.** Section 6.3 and 6.4. Status: admin and faculty screens, cohorts, assignments, rubric reviews, portfolio, certificates, privacy controls, PR-opening content editor; OpenTelemetry tracing, shared Redis rate limits, Compose/Nginx smoke test, axe audit, k6 load test. Not done: the manual screen-reader pass (owner), and the PostgreSQL adapter, which the owner decided on 2026-11-28 not to build for v1.0 (ADR 0002).
+11. ✅ Done (verified in CI on 2026-11-27, run 46065905790). **Institutional features and hardening.** Section 6.3 and 6.4. Status: admin and faculty screens, cohorts, assignments, rubric reviews, portfolio, certificates, privacy controls, PR-opening content editor; OpenTelemetry tracing, shared Redis rate limits, Compose/Nginx smoke test, axe audit, k6 load test. The manual screen-reader pass was done by the owner on 2026-11-28 (20 of 20 pass). Not done: the PostgreSQL adapter, which the owner decided on 2026-11-28 not to build for v1.0 (ADR 0002).
 
 ## 8. How to verify every change
 
@@ -459,5 +459,5 @@ For facts: every new external claim has a source URL and a `checked_on` date; ru
 
 ### Waiting on the owner
 
-- The manual screen-reader pass (Orca with Firefox; docs/accessibility.md).
+- ~~The manual screen-reader pass~~ ✅ done on 2026-11-28 with Orca 46.1 and Firefox 161: 20 of 20 items pass (docs/accessibility.md).
 - ~~The content editor's live test~~ ✅ passed on 2026-11-28 (pull request #1 on the owner's scratch repository).
