@@ -1,0 +1,65 @@
+# n8n glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in n8n lessons only, unless also_in names more tracks.
+- id: n8n-workflow
+  term: workflow
+  aliases: [workflows]
+  definition: An n8n automation. A workflow is a set of nodes and the connections between them, stored as JSON, and a trigger node starts it.
+  source:
+    lesson: n8n-workflows-nodes-and-items
+    quote: A workflow is a set of nodes and the connections between them, stored as JSON.
+- id: n8n-node
+  term: node
+  aliases: [nodes]
+  definition: One step of an n8n workflow. A node receives a list of items, does one job with each — transform, filter, call an API — and passes its items on.
+  source:
+    lesson: n8n-workflows-nodes-and-items
+    quote: every following node receives a list of items (records), does one job with each — transform, filter, call an API — and passes its items on
+- id: n8n-item
+  term: item
+  aliases: [items]
+  definition: One record passed between nodes. Each item wraps its data in a json key, and a node processes every item it receives.
+  source:
+    lesson: n8n-workflows-nodes-and-items
+    quote: Data passes between nodes as an array of items; each item wraps its data in a json key. A node processes every item it receives.
+- id: n8n-execution
+  term: execution
+  aliases: [executions]
+  definition: One run of a workflow, started by its trigger node. n8n records which nodes ran and the items each one produced.
+  source:
+    lesson: n8n-workflows-nodes-and-items
+    quote: "n8n records each execution: which nodes ran and the items each one produced."
+- id: n8n-expression
+  term: expression
+  aliases: [expressions]
+  definition: "A value written inside {{ }}, such as {{ $json.body.name }}, that pulls data out of items."
+  source:
+    lesson: n8n-webhooks-and-expressions
+    quote: "expressions such as {{ $json.body.name }} pull values out of items"
+- id: n8n-webhook-node
+  term: Webhook node
+  aliases: [Webhook nodes]
+  definition: A node that gives a workflow its own URL. An HTTP request to it starts an execution with the request as the first item.
+  source:
+    lesson: n8n-webhooks-and-expressions
+    quote: "A Webhook node gives a workflow its own URL: an HTTP request to it starts an execution with the request as the first item"
+- id: n8n-error-output
+  term: error output
+  aliases: [error outputs]
+  definition: A second output for errors that a node gets when its On Error setting is Continue (using error output), so a failure becomes an item you can route.
+  source:
+    lesson: n8n-validation-and-errors
+    quote: A node's On Error setting, Continue (using error output), gives it a second output for errors, so a failure becomes an item you can route
+- id: n8n-error-workflow
+  term: error workflow
+  aliases: [error workflows]
+  definition: A workflow, chosen in another workflow's settings and starting with an Error Trigger node, that runs when an execution fails — typically to alert someone.
+  source:
+    lesson: n8n-validation-and-errors
+    quote: An error workflow, chosen in a workflow's settings and starting with an Error Trigger node, runs when an execution fails — typically to alert someone.
+- id: n8n-ai-agent
+  term: AI Agent
+  aliases: [AI Agents]
+  definition: An n8n node that lets a language model decide which tools to call and with what arguments. n8n runs each tool the model asks for and sends the result back until the model answers.
+  source:
+    lesson: n8n-ai-agents-and-risks
+    quote: An n8n AI Agent lets a language model decide which tools to call and with what arguments

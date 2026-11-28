@@ -1,0 +1,64 @@
+# Postman glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Postman lessons only, unless also_in names more tracks.
+- id: postman-collection
+  term: collection
+  aliases: [collections]
+  definition: A saved set of requests and their tests, so they can be run again. A collection is a JSON file of requests.
+  source:
+    lesson: postman-collections-environments-newman
+    quote: A collection saves requests and their tests so they can be run again
+- id: postman-environment
+  term: environment
+  aliases: [environments]
+  definition: "A set of variables that supplies the values for variables such as {{baseUrl}} in requests, so the details stay out of the requests."
+  source:
+    lesson: postman-collections-environments-newman
+    quote: "variables such as {{baseUrl}} keep the details out of the requests, an environment supplies their values"
+- id: postman-newman
+  term: Newman
+  definition: The open-source command-line runner for Postman collections. It runs a whole collection and its tests the same way on your laptop and in CI.
+  source:
+    lesson: postman-collections-environments-newman
+    quote: Newman runs the whole collection from the command line — the same way on your laptop and in CI
+- id: postman-data-file
+  term: data file
+  aliases: [data files]
+  definition: A file such as data.csv that makes Newman run the collection once per data row. Column names become variables.
+  source:
+    lesson: postman-collections-in-ci
+    quote: newman run collection.json -d data.csv runs the collection once per data row. Column names become variables
+- id: postman-api-key
+  term: API key
+  aliases: [API keys]
+  definition: A long random string, sent in a header, that identifies the calling program. Simple, but it usually grants everything and lasts until revoked.
+  source:
+    lesson: postman-authentication-flows
+    quote: "API key: a long random string, sent in a header (here X-API-Key). Simple, but it usually grants everything and lasts until revoked."
+- id: postman-access-token
+  term: access token
+  aliases: [access tokens]
+  definition: "An OAuth token, usually sent as Authorization: Bearer …, that is short-lived, limited to certain scopes, and obtained through a defined flow."
+  source:
+    lesson: postman-authentication-flows
+    quote: "an OAuth access token — usually sent as Authorization: Bearer … — is short-lived, limited to certain scopes, and obtained through a defined flow"
+- id: postman-status-code
+  term: status code
+  aliases: [status codes]
+  definition: "Part of every HTTP response, alongside headers and a body. Its family says what happened: 2xx success, 3xx go somewhere else, 4xx problem with the request, 5xx problem on the server."
+  source:
+    lesson: postman-http-basics
+    quote: "Status code families: 2xx success, 3xx go somewhere else, 4xx problem with the request, 5xx problem on the server."
+- id: postman-contract-test
+  term: contract test
+  aliases: [contract tests, contract testing]
+  definition: A test that checks that a real API's requests and responses still match the agreed description, so documentation, mocks and clients cannot silently drift.
+  source:
+    lesson: postman-contract-testing
+    quote: A contract test checks that a real API's requests and responses still match the agreed description — so documentation, mocks and every client built against it cannot silently drift
+- id: postman-mock-server
+  term: mock server
+  aliases: [mock servers]
+  definition: A server that answers requests from the examples in an OpenAPI document, so others can build against an API today.
+  source:
+    lesson: postman-mock-servers-and-docs
+    quote: A mock server answers requests from those examples.

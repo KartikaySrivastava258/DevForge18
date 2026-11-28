@@ -1,0 +1,70 @@
+# Kafka glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Kafka lessons only, unless also_in names more tracks.
+- id: kafka-topic
+  term: topic
+  aliases: [topics]
+  definition: A named, append-only log of events in Kafka, split into partitions that keep their events in the order they were written.
+  source:
+    lesson: kafka-topics-and-partitions
+    quote: in named, append-only logs called topics, each split into partitions that keep their events in the order they were written
+- id: kafka-partition
+  term: partition
+  aliases: [partitions]
+  definition: One of the parts a topic is split into. Each partition is an append-only log, and every event in it gets the next offset (0, 1, 2 …).
+  source:
+    lesson: kafka-topics-and-partitions
+    quote: Each partition is an append-only log. Every event gets the next offset (0, 1, 2 …) in its partition.
+- id: kafka-offset
+  term: offset
+  aliases: [offsets]
+  definition: The number (0, 1, 2 …) an event gets in its partition. Each partition is an append-only log, so every new event gets the next offset.
+  source:
+    lesson: kafka-topics-and-partitions
+    quote: Each partition is an append-only log. Every event gets the next offset (0, 1, 2 …) in its partition.
+- id: kafka-consumer-group
+  term: consumer group
+  aliases: [consumer groups]
+  definition: A named set of readers that share a topic's work. Kafka remembers, per group and per partition, the offset of the next event to read, so the group can stop and resume — or go back and read again.
+  source:
+    lesson: kafka-consumer-groups-and-offsets
+    quote: A consumer group is a named set of readers that share a topic's work; Kafka remembers, per group and per partition, the offset of the next event to read, so a group can stop and resume — or go back and read again.
+- id: kafka-broker
+  term: broker
+  aliases: [brokers]
+  definition: A Kafka server. Production clusters run several brokers and copy each partition to more than one of them.
+  source:
+    lesson: kafka-topics-and-partitions
+    quote: A broker is a Kafka server. This lab runs one; production clusters run several and copy each partition to more than one broker.
+- id: kafka-replication-factor
+  term: replication factor
+  definition: How many copies of each partition Kafka keeps, each on a different broker.
+  source:
+    lesson: kafka-replication-and-fault-tolerance
+    quote: "Replicas: replication.factor copies of each partition on different brokers."
+- id: kafka-isr
+  term: in-sync replica
+  aliases: [in-sync replicas, ISR]
+  definition: A copy of a partition that is up to date with its leader. With acks=all and min.insync.replicas, a write is acknowledged only once enough of these copies have it.
+  source:
+    lesson: kafka-replication-and-fault-tolerance
+    quote: the in-sync replicas (ISR) are the copies that are up to date — with acks=all and min.insync.replicas, a write is acknowledged only once enough copies have it
+- id: kafka-idempotent-producer
+  term: idempotent producer
+  aliases: [idempotent producers]
+  definition: A producer that gets a producer ID and sends each batch with a sequence number per partition, so the broker discards duplicates caused by retries.
+  source:
+    lesson: kafka-delivery-guarantees-and-idempotence
+    quote: An idempotent producer gets a producer ID; each batch carries a sequence number per partition, so the broker discards duplicates caused by retries.
+- id: kafka-rebalance
+  term: rebalance
+  aliases: [rebalancing]
+  definition: The reassignment of a topic's partitions among the members of a consumer group, which happens when a member joins or leaves.
+  source:
+    lesson: kafka-scaling-consumers
+    quote: "When a member joins or leaves, partitions are reassigned: a rebalance."
+- id: kafka-schema-registry
+  term: schema registry
+  definition: A service that stores every version of a topic's schema. Records carry the ID of the schema they were written with, and compatibility rules reject changes that would stop existing consumers from reading the data.
+  source:
+    lesson: kafka-schemas-and-evolution
+    quote: a schema registry stores every version of a topic's schema, records carry the ID of the schema they were written with, and compatibility rules reject changes that would stop existing consumers from reading the data

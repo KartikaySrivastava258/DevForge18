@@ -1,0 +1,64 @@
+# OpenTelemetry glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in OpenTelemetry lessons only, unless also_in names more tracks.
+- id: otel-trace
+  term: trace
+  aliases: [traces]
+  definition: The telemetry that follows one request through every service it touches. A trace is made of spans, one per piece of work.
+  source:
+    lesson: otel-traces-spans-and-context
+    quote: A trace follows one request through every service it touches; it is made of spans — one per piece of work, each with a start, an end and a pointer to the span that caused it
+- id: otel-span
+  term: span
+  aliases: [spans]
+  definition: One piece of work within a trace, with a start, an end and a pointer to the span that caused it.
+  source:
+    lesson: otel-traces-spans-and-context
+    quote: A trace follows one request through every service it touches; it is made of spans — one per piece of work, each with a start, an end and a pointer to the span that caused it
+  also_in: [kafka]
+- id: otel-trace-id
+  term: trace ID
+  aliases: [trace IDs]
+  definition: An identifier of 32 hexadecimal characters, shared by every span of a request.
+  source:
+    lesson: otel-traces-spans-and-context
+    quote: a trace ID (32 hexadecimal characters), shared by every span of the request
+- id: otel-trace-context
+  term: trace context
+  aliases: [context]
+  definition: The small piece of information (trace ID and parent span ID) passed along between services so that every service adds its spans to the same trace.
+  source:
+    lesson: otel-traces-spans-and-context
+    quote: context is the small piece of information (trace ID and parent span ID) passed along so that every service adds its spans to the same trace
+- id: otel-traceparent
+  term: traceparent header
+  aliases: [traceparent]
+  definition: The standard HTTP header, defined by the W3C, in which a service sends the trace context when it calls another service.
+  source:
+    lesson: otel-traces-spans-and-context
+    quote: When a service calls another, it sends the context in the standard traceparent HTTP header, defined by the W3C
+- id: otel-propagator
+  term: propagator
+  aliases: [propagators]
+  definition: A component that writes context into a carrier (such as HTTP headers) and reads it back. OpenTelemetry's default propagators handle Trace Context and Baggage.
+  source:
+    lesson: otel-context-propagation
+    quote: A propagator writes context into a carrier (propagation.inject) and reads it back (propagation.extract). OpenTelemetry's default propagators handle Trace Context and Baggage.
+- id: otel-collector
+  term: OpenTelemetry Collector
+  aliases: [Collector, Collectors]
+  definition: A program that services send telemetry to. Its pipeline receives the telemetry, processes it (for example, batches it) and exports it to a back end such as Jaeger.
+  source:
+    lesson: otel-collector-and-jaeger
+    quote: services send telemetry to an OpenTelemetry Collector, whose pipeline receives it, processes it (for example, batches it) and exports it to a back end such as Jaeger
+- id: otel-sampling
+  term: sampling
+  definition: Keeping only a fraction of traces so tracing stays affordable. Done right, it keeps whole traces (every span of a kept request) and decides consistently across services.
+  source:
+    lesson: otel-sampling-and-cost
+    quote: Sampling keeps a fraction of traces so tracing stays affordable — and doing it right means keeping whole traces (every span of a kept request), deciding consistently across services
+- id: otel-tail-sampling
+  term: tail sampling
+  definition: Sampling that waits until a trace is complete, then applies policies such as "status is ERROR" or "latency above 500 ms" to decide whether to keep it.
+  source:
+    lesson: otel-sampling-and-cost
+    quote: Tail sampling (tail_sampling processor, in the contrib distribution) waits until a trace is complete, then applies policies such as "status is ERROR" or "latency above 500 ms".

@@ -1,0 +1,57 @@
+# MLflow glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in MLflow lessons only, unless also_in names more tracks.
+- id: mlflow-run
+  term: MLflow run
+  aliases: [training run, training runs]
+  definition: The record MLflow makes each time you train a model — the parameters you chose, the metrics you measured and the files you produced (artifacts).
+  source:
+    lesson: mlflow-tracking-runs
+    quote: every time you train a model it records a run — the parameters you chose, the metrics you measured and the files you produced (artifacts)
+- id: mlflow-parameter
+  term: parameter
+  aliases: [parameters]
+  definition: A setting you chose for a training run, which MLflow records with the run alongside the metrics you measured.
+  source:
+    lesson: mlflow-tracking-runs
+    quote: the parameters you chose, the metrics you measured and the files you produced (artifacts)
+- id: mlflow-artifact
+  term: artifact
+  aliases: [artifacts]
+  definition: A file you produced in a training run, which MLflow records with the run. A tracking server keeps larger files in its artifact store.
+  source:
+    lesson: mlflow-tracking-runs
+    quote: the files you produced (artifacts)
+- id: mlflow-tracking-server
+  term: tracking server
+  aliases: [tracking servers]
+  definition: The server MLflow's logging calls go to. It keeps run metadata — parameters, metrics, times — in its backend store, and larger files in its artifact store.
+  source:
+    lesson: mlflow-tracking-runs
+    quote: The calls go to a tracking server (or straight to a local folder). The server keeps run metadata — parameters, metrics, times — in its backend store, a database, and larger files in its artifact store.
+- id: mlflow-artifact-store
+  term: artifact store
+  definition: Where an MLflow tracking server keeps files — artifacts and models. A team server needs it to live outside the server's container.
+  source:
+    lesson: mlflow-tracking-server-and-stores
+    quote: files (artifacts and models) in an artifact store — and a team server needs both to live outside the server's container
+- id: mlflow-model-registry
+  term: Model Registry
+  aliases: [registry]
+  definition: The part of MLflow that gives a stored model a name with numbered versions, and aliases such as champion that point at one version.
+  source:
+    lesson: mlflow-models-and-registry
+    quote: the Model Registry gives it a name with numbered versions — and aliases such as champion that point at one version
+- id: mlflow-alias
+  term: alias
+  aliases: [aliases]
+  definition: A movable, named reference to one version of a registered model. models:/diabetes-ridge@champion loads whichever version the alias points to now.
+  source:
+    lesson: mlflow-models-and-registry
+    quote: An alias is a movable, named reference to one version. models:/diabetes-ridge@champion loads whichever version the alias points to now.
+- id: mlflow-signature
+  term: signature
+  aliases: [signatures]
+  definition: The list of a model's input columns and their types and its output, logged with the model; infer_signature builds one from example data.
+  source:
+    lesson: mlflow-models-and-registry
+    quote: A signature lists the model's input columns and their types and its output; infer_signature builds one from example data.
