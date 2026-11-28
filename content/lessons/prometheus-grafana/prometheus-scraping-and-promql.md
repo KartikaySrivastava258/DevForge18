@@ -81,7 +81,7 @@ verification:
   details: Every command is run by the test suite with Prometheus 3.16.0 (checksum-verified official binary) scraping a real DevForge server, after the previous lesson; the output shown was recorded from that run. Values that change with timing are shown as …. Facts about rate(), up and the readiness endpoint were checked against the Prometheus documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence

@@ -73,7 +73,7 @@ verification:
   details: Every command is run by the test suite against a real DevForge server started for the lesson, and the output shown was recorded from that run. Facts about metric types and naming were checked against the Prometheus documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -96,7 +96,8 @@ Logs tell you what happened to one request; they are slow and expensive to add u
 
 An application exposes its metrics over HTTP in a simple text format. Each line is one **sample**: a metric name, optional **labels** in braces, and a value.
 
-![](media:prometheus-grafana/metric-line.svg)
+```diagram steps=prometheus-grafana/metric-line
+```
 
 The labels matter: Prometheus stores each unique combination of name and labels as its own **time series**. `status="200"` and `status="404"` are two series of the same metric.
 

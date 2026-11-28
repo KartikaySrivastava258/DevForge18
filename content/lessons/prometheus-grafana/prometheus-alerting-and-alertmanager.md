@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite with Prometheus 3.16.0, Alertmanager and amtool 0.34.2 and a small Node.js webhook receiver, after the earlier Prometheus lessons, and its output is compared with this lesson. Start times vary and are not printed. Behaviour was checked against the Prometheus alerting documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-28
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Without routing, every alert goes to everyone, which trains people to ignore the
 
 ## How it works
 
-![](media:prometheus-grafana/alertmanager.svg)
+```diagram steps=prometheus-grafana/alertmanager
+```
 
 - An **alerting rule** has an `expr` (firing while it returns results), optionally `for` (how long before it fires), `labels` (such as `severity`) and `annotations` (human text). Prometheus sends firing alerts to the Alertmanagers in its `alerting` section.
 - Alertmanager's **routing tree** matches alerts by label (`matchers`) to **receivers** (webhook, email, chat, paging services). `group_by` bundles alerts into one notification; `group_wait`, `group_interval` and `repeat_interval` control timing.

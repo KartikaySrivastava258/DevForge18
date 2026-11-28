@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite with Prometheus and promtool 3.16.0 and Node.js, after the earlier Prometheus lessons, and its output is compared with this lesson. Request durations are fixed by the lab, so bucket counts and quantiles are exact; timestamps vary and are shown as …. Checked against the Prometheus documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ The wrong type quietly breaks dashboards: a "total" that can go down makes `rate
 
 ## How it works
 
-![](media:prometheus-grafana/metric-types.svg)
+```diagram steps=prometheus-grafana/metric-types
+```
 
 - **Counter**: `shop_requests_total 7`. Use `rate()` or `increase()` on it; a drop means the process restarted (a reset), which those functions handle.
 - **Gauge**: `shop_requests_in_flight 0`. Read it directly, or use `avg_over_time`, `max_over_time`.

@@ -1,0 +1,8 @@
+figure: variables.svg
+title: 'From a variable to every panel'
+steps:
+  - caption: 'A query variable, route, runs label_values(devforge_http_requests_total, route) against the data source.'
+  - caption: 'Grafana asks Prometheus GET /api/v1/label/route/values?match[]=devforge_http_requests_total, and Prometheus answers with the values of the route label: 5 routes.'
+  - caption: 'The 5 routes fill the variable''s dropdown. With multi-value selection several can be picked: here /api/search and /api/tracks.'
+  - caption: 'Panels use $route in their queries. With multi-value selection or All, Grafana substitutes a regular expression, so route=~"$route" becomes route=~"(/api/tracks|/api/search)" — which is why such queries use =~.'
+  - caption: 'The selected values are kept in the URL as var-route=/api/search and var-route=/api/tracks.'

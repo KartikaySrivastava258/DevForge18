@@ -1,0 +1,8 @@
+figure: cardinality.svg
+title: 'From scraped samples to long-term storage'
+steps:
+  - caption: 'A series is a metric name plus one set of label values. shop_cart_items with user_id="u1" … user_id="u500" is 500 series; the aggregated shop_carts_open is 1 series.'
+  - caption: 'Every scrape brings Prometheus 501 samples. scrape_samples_scraped shows what each target sends, and /api/v1/status/tsdb lists the metrics with the most series.'
+  - caption: 'metric_relabel_configs runs after each scrape: action: drop with a regex on __name__ discards shop_cart_items before it is stored, so of 501 scraped samples 1 is kept (scrape_samples_post_metric_relabeling). The lasting fix is to remove the label in the code; relabelling protects Prometheus meanwhile.'
+  - caption: '--storage.tsdb.retention.time (or .size) limits local storage: here the local Prometheus keeps 2 days.'
+  - caption: 'remote_write streams samples to another system that keeps them longer — 400 days here. In the lab it is a second Prometheus started with --web.enable-remote-write-receiver; in production Thanos, Grafana Mimir, VictoriaMetrics or a managed service.'

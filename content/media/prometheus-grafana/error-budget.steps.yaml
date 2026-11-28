@@ -1,0 +1,8 @@
+figure: error-budget.svg
+title: 'From an SLO to a page'
+steps:
+  - caption: 'The SLI is good events ÷ all events: the fraction of requests that did not fail. The SLO sets a target for it, 99.9% over 30 days, which leaves an error budget of 1 − SLO = 0.1% of requests — about 43 minutes of full outage.'
+  - caption: 'The burn rate is the error ratio, rate(errors) / rate(requests) over a window, divided by the budget of 0.001. Burn rate 1 spends exactly the budget in 30 days; 14.4 spends 2% of it in one hour.'
+  - caption: 'An outage with burn rate 20 triggers the page alert: the 1-hour and the 5-minute ratio are both above 14.4 × budget.'
+  - caption: 'A slow leak with burn rate 8 stays below 14.4, but also triggers the page alert, because the 6-hour and the 30-minute ratio are both above 6 × budget.'
+  - caption: 'A healthy service with burn rate 0.5 raises no alert. Recording rules precompute the ratios, so alerts stay cheap and readable, and promtool test rules proves each scenario.'

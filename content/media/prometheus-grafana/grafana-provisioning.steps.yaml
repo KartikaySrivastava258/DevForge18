@@ -1,0 +1,8 @@
+figure: grafana-provisioning.svg
+title: 'From files to a live dashboard'
+steps:
+  - caption: 'At startup Grafana, on port 3000, reads its provisioning folder. The data source file datasources/prometheus.yml lists a data source, and Grafana creates it.'
+  - caption: 'The dashboard provider dashboards/devforge.yml points to a folder of dashboard JSON, so Grafana also creates the dashboard in devforge.json, whose panels hold PromQL queries. It creates or updates everything it finds.'
+  - caption: 'Meanwhile Prometheus, on port 9090, scrapes DevForge''s /metrics.'
+  - caption: 'You open the dashboard in a browser.'
+  - caption: 'Each panel sends its PromQL query to Prometheus, which answers from the data it scraped from DevForge. Grafana stores the dashboard, not the data.'

@@ -1,0 +1,8 @@
+figure: metric-types.svg
+title: 'Three metric types, and what a histogram keeps'
+steps:
+  - caption: 'A counter, such as shop_requests_total 7, only goes up. Use rate() or increase() on it; a drop means the process restarted (a reset), which those functions handle.'
+  - caption: 'A gauge, such as shop_requests_in_flight 0, goes up and down. Read it directly, or use avg_over_time or max_over_time.'
+  - caption: 'A histogram is one counter per bucket, with an le ("less than or equal") label, plus _sum and _count. histogram_quantile() estimates quantiles from the buckets.'
+  - caption: 'The lab''s seven requests: two took 20 ms, three 80 ms, one 300 ms and one 900 ms. The buckets are cumulative, so le="0.1" counts the five requests of 100 ms or less, including the two that are also in le="0.05".'
+  - caption: 'histogram_quantile estimates a quantile by interpolating inside the right bucket — here a median of 0.075 s and a 90th percentile of 0.65 s — and _sum / _count is the average, 0.21 s.'

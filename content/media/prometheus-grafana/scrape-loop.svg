@@ -30,6 +30,10 @@
     </g>
     <text class="f-small f-muted" x="471" y="108" text-anchor="middle">text</text>
   </g>
+  <!-- The scrape request travels to DevForge, and the plain-text answer comes back. -->
+  <g data-step="2" data-until="2" data-move="-8,-32 46,-32 46,0">
+    <circle class="f-dot-accent" cx="452" cy="90" r="6"/>
+  </g>
   <rect class="f-box" x="212" y="118" width="230" height="64" rx="8"/>
   <text class="f-strong" x="327" y="140" text-anchor="middle">time-series database</text>
   <g data-step="3">
@@ -38,7 +42,11 @@
       <polygon class="f-head" points="327,116 322.5,108 331.5,108"/>
     </g>
     <text class="f-small f-muted" x="327" y="160" text-anchor="middle">one series per set of labels:</text>
-    <text class="f-small f-mono" x="327" y="176" text-anchor="middle">(time, 12) (time, 13) (time, 14) …</text>
+    <text class="f-small f-mono" x="327" y="176" text-anchor="middle">(time, 12) (time, 13) …</text>
+  </g>
+  <!-- The scraped values travel into the time-series database. -->
+  <g data-step="3" data-until="3" data-move="0,-56">
+    <circle class="f-dot-accent" cx="228" cy="130" r="6"/>
   </g>
   <rect class="f-box" x="212" y="196" width="230" height="44" rx="8"/>
   <text class="f-strong" x="327" y="223" text-anchor="middle">PromQL engine</text>

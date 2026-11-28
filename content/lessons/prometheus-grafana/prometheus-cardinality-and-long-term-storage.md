@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite with Prometheus 3.16.0 (two instances, one receiving remote writes) and a small Node.js exporter, after the earlier Prometheus lessons, and its output is compared with this lesson. Checked against the Prometheus documentation on 2026-11-26. Thanos, Mimir and VictoriaMetrics are named as examples, not run.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -93,7 +93,8 @@ Cardinality explosions are the most common way to break Prometheus: memory use g
 
 ## How it works
 
-![](media:prometheus-grafana/cardinality.svg)
+```diagram steps=prometheus-grafana/cardinality
+```
 
 - **Series = metric name + one set of label values.** `shop_cart_items{user_id="u1"}` … `{user_id="u500"}` are 500 series.
 - `/api/v1/status/tsdb` lists the metrics with the most series; `scrape_samples_scraped` and `scrape_samples_post_metric_relabeling` show what each target sends and what is kept.
