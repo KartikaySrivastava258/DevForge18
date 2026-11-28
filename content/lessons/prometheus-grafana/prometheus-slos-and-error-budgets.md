@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite with promtool from Prometheus 3.16.0, after the earlier Prometheus lessons, and its output is compared with this lesson. The alerting rules are evaluated by promtool test rules against synthetic series, so the results do not depend on timing. Thresholds follow Google's SRE workbook; rule syntax was checked against the Prometheus documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Alerting on "any error" wakes people for blips; alerting on "error rate above 1%
 
 ## How it works
 
-![](media:prometheus-grafana/error-budget.svg)
+```diagram steps=prometheus-grafana/error-budget
+```
 
 - **SLI**: good events ÷ all events — here, the fraction of requests that did *not* fail. The error ratio is `rate(errors) / rate(requests)` over a window.
 - **SLO**: a target for the SLI over a period, such as 99.9% over 30 days. **Error budget**: 1 − SLO = 0.1% of requests.

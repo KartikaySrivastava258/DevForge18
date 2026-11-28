@@ -1,0 +1,8 @@
+figure: sampling.svg
+title: 'Where sampling decisions are made'
+steps:
+  - caption: 'A new trace starts at the edge service, whose sampler is parentbased_traceidratio 0.25. For a new trace the ratio sampler decides: it keeps the trace when its random trace ID falls below a threshold, and sets the sampled flag to 01 (sampled) or 00 (not).'
+  - caption: 'The flag travels in traceparent, as its last two digits. The next service''s parentbased_… sampler follows the parent''s sampled flag. This is head sampling: decided early, cheap, and it keeps whole traces. Unsampled spans are not recorded, so they cost almost nothing.'
+  - caption: 'A Collector can sample too: probabilistic_sampler hashes the trace ID, so all spans of a trace get the same decision. Every Collector in a tier must use the same hash_seed.'
+  - caption: 'The traces that are kept go on to Jaeger.'
+  - caption: 'Tail sampling, the tail_sampling processor in the contrib distribution, waits until a trace is complete, then applies policies such as "status is ERROR" or "latency above 500 ms" and keeps a few of the rest. It costs memory, and every span of a trace must reach the same Collector instance.'

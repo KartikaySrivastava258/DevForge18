@@ -1,0 +1,8 @@
+figure: tls-termination.svg
+title: 'From http:// to a terminated TLS connection'
+steps:
+  - caption: 'A request for http://…:8089 reaches the plain-HTTP server block, which answers every request with 301 to the HTTPS address.'
+  - caption: 'The browser connects to port 8443. listen … ssl with ssl_certificate and ssl_certificate_key makes Nginx speak TLS there, and ssl_protocols TLSv1.2 TLSv1.3 (also the default) allows only those modern versions.'
+  - caption: 'A certificate binds a public key to a name, here localhost; the matching private key stays on the server. A certificate is only useful when the client can verify who signed it — for public sites, a certificate authority (CA) that browsers trust.'
+  - caption: 'Nginx decrypts the traffic and passes the request to the backend over plain HTTP on a private network: the encryption ends, or terminates, at Nginx, so the applications behind it do not each need to handle TLS.'
+  - caption: 'Nginx adds a Strict-Transport-Security (HSTS) header to its response. It tells browsers to use HTTPS for this host for max-age seconds, even if asked for http://.'

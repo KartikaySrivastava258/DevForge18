@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Nginx 1.24, OpenSSL 3 and curl, and its output is compared with this lesson. TLS settings were checked against the nginx.org documentation and HSTS against RFC 6797 on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Without TLS, anyone on the network path — Wi-Fi, a campus router — can read 
 
 ## How it works
 
-![](media:nginx/tls-termination.svg)
+```diagram steps=nginx/tls-termination
+```
 
 - A **certificate** binds a public key to a name (here `localhost`); the matching **private key** stays on the server. Certificates for public sites are signed by a certificate authority (CA) that browsers trust.
 - `listen … ssl` with `ssl_certificate` and `ssl_certificate_key` makes Nginx speak TLS; `ssl_protocols TLSv1.2 TLSv1.3` (also the default) allows only modern versions.

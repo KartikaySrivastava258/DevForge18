@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Jaeger 2.23.0 and Collector 0.166.0 (official binaries, checksum-verified) and the services from the previous lesson; the output shown was recorded from that run. Viewing traces in the Jaeger web interface is not executed. Jaeger ports and API stability, and the batch processor's placement, were checked against the official documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ If every service sent straight to a back end, changing the back end, adding a se
 
 ## How it works
 
-![](media:opentelemetry/collector-pipeline.svg)
+```diagram steps=opentelemetry/collector-pipeline
+```
 
 - The services send OTLP to the Collector on port 4318, exactly as before.
 - The pipeline's **batch** processor groups spans before sending, so there are fewer, larger requests.

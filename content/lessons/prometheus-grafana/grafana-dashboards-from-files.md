@@ -73,7 +73,7 @@ verification:
   details: Every command is run by the test suite with Grafana 13.3.2 and Prometheus 3.16.0 (checksum-verified official archives) and a real DevForge server, after the previous lessons; the output shown was recorded from that run. Looking at the dashboard in a browser is not executed. Grafana facts were checked against the Grafana documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -92,7 +92,8 @@ PromQL answers are numbers in a terminal. People on call need to see trends at a
 
 ## How it works
 
-![](media:prometheus-grafana/grafana-provisioning.svg)
+```diagram steps=prometheus-grafana/grafana-provisioning
+```
 
 At startup Grafana reads its provisioning folder: YAML files that list data sources, and YAML files that point to folders of dashboard JSON. It creates or updates everything it finds. When you open the dashboard, each panel sends its PromQL query to Prometheus, which answers from the data it scraped from DevForge.
 

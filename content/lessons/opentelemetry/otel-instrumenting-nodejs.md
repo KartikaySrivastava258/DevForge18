@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite with Node.js 22, OpenTelemetry JavaScript SDK 3.1.1 (@opentelemetry/sdk-node 0.301.2) installed from npm, and Collector 0.166.0; the output shown was recorded from that run. IDs that are random on every run are shown as …. SDK setup and Node.js requirements were checked against the OpenTelemetry documentation and release notes on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence

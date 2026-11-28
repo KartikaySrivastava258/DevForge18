@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 268">
+  <!-- Requests from 127.0.0.1 meeting four protected locations, from Access control and connection limits. -->
+  <rect class="f-box" x="16" y="108" width="104" height="52" rx="8"/>
+  <text class="f-strong" x="68" y="130" text-anchor="middle">curl</text>
+  <text class="f-small f-muted" x="68" y="148" text-anchor="middle">from 127.0.0.1</text>
+  <rect class="f-box" x="166" y="12" width="300" height="244" rx="8"/>
+  <text class="f-strong" x="316" y="34" text-anchor="middle">Nginx :8089</text>
+  <rect class="f-box-faint" x="178" y="46" width="276" height="44" rx="4"/>
+  <text class="f-mono" x="190" y="65">location /admin/</text>
+  <text class="f-small f-muted" x="190" y="82">allow 10.0.0.0/8; deny all;</text>
+  <rect class="f-box-faint" x="178" y="98" width="276" height="44" rx="4"/>
+  <text class="f-mono" x="190" y="117">location /staff/</text>
+  <text class="f-small f-muted" x="190" y="134">auth_basic, htpasswd file</text>
+  <rect class="f-box-faint" x="178" y="150" width="276" height="44" rx="4"/>
+  <text class="f-mono" x="190" y="169">location /reports/</text>
+  <text class="f-small f-muted" x="190" y="186">satisfy any: IP or password</text>
+  <rect class="f-box-faint" x="178" y="202" width="276" height="44" rx="4"/>
+  <text class="f-mono" x="190" y="221">location /downloads/</text>
+  <text class="f-small f-muted" x="190" y="238">limit_conn perip 1</text>
+  <g data-step="1">
+    <rect class="f-box-accent" x="178" y="46" width="276" height="44" rx="4"/>
+    <text class="f-mono" x="190" y="65">location /admin/</text>
+    <text class="f-small" x="190" y="82">allow 10.0.0.0/8; deny all;</text>
+    <g>
+      <path class="f-arrow" d="M456 68 L490 68"/>
+      <polygon class="f-head" points="498,68 490,72.5 490,63.5"/>
+    </g>
+    <rect class="f-box-danger" x="500" y="50" width="124" height="36" rx="6"/>
+    <text class="f-small f-strong" x="562" y="73" text-anchor="middle">403 Forbidden</text>
+  </g>
+  <g data-step="1" data-until="1" data-move="-354,66 -292,0">
+    <circle class="f-dot-accent" cx="476" cy="68" r="6"/>
+  </g>
+  <g data-step="2">
+    <rect class="f-box-accent" x="178" y="98" width="276" height="44" rx="4"/>
+    <text class="f-mono" x="190" y="117">location /staff/</text>
+    <text class="f-small" x="190" y="134">auth_basic, htpasswd file</text>
+  </g>
+  <g data-step="2" data-until="2">
+    <g>
+      <path class="f-arrow" d="M456 120 L490 120"/>
+      <polygon class="f-head" points="498,120 490,124.5 490,115.5"/>
+    </g>
+    <rect class="f-box-danger" x="500" y="102" width="124" height="36" rx="6"/>
+    <text class="f-small f-strong" x="562" y="125" text-anchor="middle">401 + login box</text>
+  </g>
+  <g data-step="2" data-until="2" data-move="-354,14 -292,0">
+    <circle class="f-dot-accent" cx="476" cy="120" r="6"/>
+  </g>
+  <g data-step="3">
+    <g>
+      <path class="f-arrow" d="M456 120 L490 120"/>
+      <polygon class="f-head" points="498,120 490,124.5 490,115.5"/>
+    </g>
+    <rect class="f-box-ok" x="500" y="102" width="124" height="36" rx="6"/>
+    <text class="f-small f-strong" x="562" y="125" text-anchor="middle">200 with password</text>
+  </g>
+  <g data-step="3" data-until="3" data-move="-354,14 -292,0">
+    <circle class="f-dot-accent" cx="476" cy="120" r="6"/>
+  </g>
+  <g data-step="4">
+    <rect class="f-box-accent" x="178" y="150" width="276" height="44" rx="4"/>
+    <text class="f-mono" x="190" y="169">location /reports/</text>
+    <text class="f-small" x="190" y="186">satisfy any: IP or password</text>
+    <g>
+      <path class="f-arrow" d="M456 172 L490 172"/>
+      <polygon class="f-head" points="498,172 490,176.5 490,167.5"/>
+    </g>
+    <rect class="f-box-ok" x="500" y="154" width="124" height="36" rx="6"/>
+    <text class="f-small f-strong" x="562" y="177" text-anchor="middle">200, no prompt</text>
+  </g>
+  <g data-step="4" data-until="4" data-move="-354,-38 -292,0">
+    <circle class="f-dot-accent" cx="476" cy="172" r="6"/>
+  </g>
+  <g data-step="5">
+    <rect class="f-box-accent" x="178" y="202" width="276" height="44" rx="4"/>
+    <text class="f-mono" x="190" y="221">location /downloads/</text>
+    <text class="f-small" x="190" y="238">limit_conn perip 1</text>
+    <g>
+      <path class="f-arrow" d="M456 224 L490 224"/>
+      <polygon class="f-head" points="498,224 490,228.5 490,219.5"/>
+    </g>
+    <rect class="f-box-danger" x="500" y="206" width="124" height="36" rx="6"/>
+    <text class="f-small f-strong" x="562" y="229" text-anchor="middle">503: 2nd at once</text>
+  </g>
+  <g data-step="5" data-move="-354,-90 -292,0">
+    <circle class="f-dot-accent" cx="476" cy="224" r="6"/>
+  </g>
+</svg>

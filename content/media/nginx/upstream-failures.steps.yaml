@@ -1,0 +1,8 @@
+figure: upstream-failures.svg
+title: 'What Nginx does when a backend fails'
+steps:
+  - caption: 'The client''s first request goes to the upstream app, and Nginx sends it to server B — which refuses the connection.'
+  - caption: 'A connection failure is in proxy_next_upstream''s default list, error timeout (HTTP error statuses are not), so Nginx passes the request to the next server, A. A answers, and the client sees 200 without noticing.'
+  - caption: 'Passive health check: after max_fails failures (here 1) within fail_timeout (10 s), a server is considered unavailable for fail_timeout. B was tried once; for the next 10 seconds every request goes straight to A.'
+  - caption: 'Non-idempotent requests (POST, LOCK, PATCH) are not passed to the next server once they were sent to a backend, unless non_idempotent is added — the first backend may already have done the work.'
+  - caption: 'A separate upstream with a slow backend: proxy_read_timeout 1s limits the wait between reads of the response. When it expires, the client gets 504 Gateway Timeout after about a second, instead of after the default 60 seconds.'

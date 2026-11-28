@@ -1,0 +1,7 @@
+figure: three-signals.svg
+title: 'Three signals, one SDK, one Collector'
+steps:
+  - caption: 'In the checkout service, the SDK''s Tracer produces spans with trace and span IDs. They go over OTLP/HTTP to the Collector''s traces pipeline and on to Jaeger.'
+  - caption: 'A Meter creates instruments such as a counter and a histogram; attributes on a measurement become dimensions. A metric reader exports the aggregated values periodically (and on shutdown) to the metrics pipeline, and on to Prometheus and Grafana.'
+  - caption: 'Log records go through a LoggerProvider and exporter to the logs pipeline and a log store. A record emitted while a span is active carries that span''s trace ID and span ID.'
+  - caption: 'One SDK sends all three signals over OTLP/HTTP, and the Collector runs one pipeline per signal: traces, metrics, logs. The trace ID in each log record links it to its trace.'

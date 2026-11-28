@@ -1,0 +1,9 @@
+figure: alertmanager.svg
+title: 'From a rule to a notification'
+steps:
+  - caption: 'In Prometheus, an alerting rule says what is wrong. It has an expr (the alert fires while it returns results), optionally for (how long before it fires), labels such as severity, and annotations (human text).'
+  - caption: 'Prometheus sends firing alerts to the Alertmanagers in its alerting section. Rules say what is wrong; Alertmanager decides who hears about it, when and how often.'
+  - caption: 'Alertmanager''s routing tree matches alerts by label (matchers) to receivers: alerts with severity=page go to on-call, others to team-tickets by the default route, and the always-firing Watchdog to a heartbeat receiver.'
+  - caption: 'group_by bundles alerts into one notification for the receiver; group_wait, group_interval and repeat_interval control the timing.'
+  - caption: 'Inhibition mutes alerts matching target_matchers while an alert matching source_matchers fires, if the labels in equal match: here a firing ServiceDown mutes HighLatency.'
+  - caption: 'Silences, made in the UI or with amtool, mute matching alerts for a period — for example during planned work.'

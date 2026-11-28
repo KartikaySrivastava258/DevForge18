@@ -1,0 +1,8 @@
+figure: metric-line.svg
+title: 'Reading one sample line'
+steps:
+  - caption: 'DevForge exposes its metrics over HTTP at /metrics in a simple text format. Each line is one sample.'
+  - caption: 'The line starts with the metric name: what is measured. devforge_http_requests_total is a counter, and by convention a counter''s name ends in _total.'
+  - caption: 'Then come the labels in braces — method, route and status — which say which requests are counted.'
+  - caption: 'Last comes the value: the number right now, 3.'
+  - caption: 'Prometheus stores each unique combination of name and labels as its own time series. The same metric with status="404" and the value 1 is a different series.'

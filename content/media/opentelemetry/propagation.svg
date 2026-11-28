@@ -24,8 +24,16 @@
       <path class="f-arrow-accent" d="M380 116 L468 116"/>
       <polygon class="f-head-accent" points="476,116 468,120.5 468,111.5"/>
     </g>
-    <text class="f-mono f-small" x="428" y="108" text-anchor="middle">traceparent</text>
-    <text class="f-mono f-small" x="428" y="152" text-anchor="middle">00-trace-client-01</text>
+    <text class="f-mono f-small" x="423" y="108" text-anchor="middle">traceparent</text>
+    <text class="f-mono f-small" x="302" y="156" text-anchor="middle">00-trace-client-01</text>
+  </g>
+  <!-- The request reaches the frontend. -->
+  <g data-step="1" data-until="1" data-move="-60,0">
+    <circle class="f-dot-accent" cx="198" cy="43" r="6"/>
+  </g>
+  <!-- The call to the backend carries the traceparent header. -->
+  <g data-step="2" data-until="2" data-move="-68,0">
+    <circle class="f-dot-accent" cx="448" cy="116" r="6"/>
   </g>
   <g data-step="3">
     <rect class="f-box-accent" x="480" y="96" width="132" height="40" rx="4"/>
@@ -45,5 +53,12 @@
     </g>
     <text class="f-small f-muted" x="304" y="202">OTLP</text>
     <text class="f-small f-muted" x="556" y="202">OTLP</text>
+  </g>
+  <!-- Each service exports its finished spans to the Collector. -->
+  <g data-step="4" data-move="0,-58">
+    <circle class="f-dot-accent" cx="250" cy="226" r="6"/>
+  </g>
+  <g data-step="4" data-move="0,-58">
+    <circle class="f-dot-accent" cx="580" cy="226" r="6"/>
   </g>
 </svg>

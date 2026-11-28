@@ -1,0 +1,4 @@
+alt: 'curl sends requests from 127.0.0.1 to Nginx on port 8089, which has four protected locations. /admin/ allows only 10.0.0.0/8 and then denies all, so the request gets 403 Forbidden. /staff/ uses auth_basic with an htpasswd file: without a password the answer is 401, which makes a browser show its login box; with the right password it is 200. /reports/ uses satisfy any, so the IP rule alone lets 127.0.0.1 in without a prompt. /downloads/ allows one connection per client address with limit_conn perip 1, so a second download while the first is running gets 503.'
+caption: 'The same client, four locations, four different access checks.'
+credit: DevForge 18 content team
+licence: project-content

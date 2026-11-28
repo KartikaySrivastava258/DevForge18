@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite with Prometheus 3.16.0 and Grafana 13.3.2 against a real DevForge server, after the earlier Prometheus and Grafana lessons, and its output is compared with this lesson. Variable substitution happens in the browser; the lab performs the same substitution and sends the query through Grafana's query API. Checked against the Grafana and Prometheus documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Copy-pasted dashboards multiply: one per service, per route, per environment —
 
 ## How it works
 
-![](media:prometheus-grafana/variables.svg)
+```diagram steps=prometheus-grafana/variables
+```
 
 - A **query variable** runs `label_values(metric, label)` against the data source; Grafana asks Prometheus `GET /api/v1/label/<label>/values?match[]=<metric>`.
 - Panels use `$route` in their queries. With **multi-value** selection or **All**, Grafana substitutes a regular expression (`(a|b)`), so queries use `=~`.

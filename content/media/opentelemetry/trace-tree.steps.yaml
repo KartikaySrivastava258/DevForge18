@@ -1,0 +1,6 @@
+figure: trace-tree.svg
+title: 'One trace, span by span'
+steps:
+  - caption: 'Every span of a request shares one trace ID of 32 hexadecimal characters — here 4bf92f3577b34da6a3ce929d0e0e4736.'
+  - caption: 'The first span is the root: GET /checkout, of kind Server (handling an incoming request). It has its own span ID of 16 hexadecimal characters, 00f067aa0ba902b7, and an empty parent ID. It lasts 250 ms.'
+  - caption: 'SELECT orders is a Client span whose parent ID is 00f067aa…, the span that caused it. Drawn against time, the child sits inside its parent: the database query took 180 of the request''s 250 ms.'

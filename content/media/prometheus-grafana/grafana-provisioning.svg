@@ -11,37 +11,63 @@
   <rect class="f-box" x="30" y="170" width="148" height="46" rx="4"/>
   <text class="f-small f-muted" x="104" y="190" text-anchor="middle">dashboards/</text>
   <text class="f-mono" x="104" y="207" text-anchor="middle">devforge.json</text>
-  <g>
-    <path class="f-arrow" d="M194 125 L228 125"/>
-    <polygon class="f-head" points="236,125 228,129.5 228,120.5"/>
-  </g>
-  <text class="f-small f-muted" x="215" y="115" text-anchor="middle">startup</text>
   <rect class="f-box-accent" x="238" y="40" width="168" height="170" rx="8"/>
   <text class="f-strong" x="322" y="64" text-anchor="middle">Grafana  :3000</text>
-  <rect class="f-box" x="252" y="80" width="140" height="40" rx="4"/>
-  <text class="f-small" x="322" y="105" text-anchor="middle">data source</text>
-  <rect class="f-box" x="252" y="130" width="140" height="64" rx="4"/>
-  <text class="f-small" x="322" y="152" text-anchor="middle">dashboard</text>
-  <text class="f-small f-mono" x="322" y="170" text-anchor="middle">panel: PromQL</text>
-  <text class="f-small f-mono" x="322" y="186" text-anchor="middle">panel: PromQL</text>
-  <g>
-    <path class="f-arrow" d="M408 125 L458 125"/>
-    <polygon class="f-head" points="466,125 458,129.5 458,120.5"/>
+  <g data-step="1">
+    <g>
+      <path class="f-arrow" d="M194 125 L228 125"/>
+      <polygon class="f-head" points="236,125 228,129.5 228,120.5"/>
+    </g>
+    <text class="f-small f-muted" x="215" y="115" text-anchor="middle">startup</text>
+    <rect class="f-box" x="252" y="80" width="140" height="40" rx="4"/>
+    <text class="f-small" x="322" y="105" text-anchor="middle">data source</text>
   </g>
-  <text class="f-small f-muted" x="437" y="115" text-anchor="middle">query</text>
-  <rect class="f-box" x="468" y="96" width="156" height="58" rx="8"/>
-  <text class="f-strong" x="546" y="120" text-anchor="middle">Prometheus</text>
-  <text class="f-mono" x="546" y="140" text-anchor="middle">:9090</text>
-  <g>
-    <path class="f-arrow" d="M546 94 L546 74"/>
-    <polygon class="f-head" points="546,66 550.5,74 541.5,74"/>
+  <!-- The data source file is read into Grafana. -->
+  <g data-step="1" data-until="1" data-move="-100,-23">
+    <circle class="f-dot-accent" cx="268" cy="100" r="6"/>
   </g>
-  <text class="f-small f-muted" x="556" y="84">scrape</text>
-  <rect class="f-box" x="468" y="16" width="156" height="48" rx="8"/>
-  <text class="f-small f-strong" x="546" y="46" text-anchor="middle">DevForge /metrics</text>
-  <text class="f-small f-muted" x="322" y="236" text-anchor="middle">you open the dashboard in a browser</text>
-  <g>
-    <path class="f-arrow" d="M322 222 L322 220"/>
-    <polygon class="f-head" points="322,212 326.5,220 317.5,220"/>
+  <g data-step="2">
+    <rect class="f-box" x="252" y="130" width="140" height="64" rx="4"/>
+    <text class="f-small" x="322" y="152" text-anchor="middle">dashboard</text>
+    <text class="f-small f-mono" x="322" y="170" text-anchor="middle">panel: PromQL</text>
+    <text class="f-small f-mono" x="322" y="186" text-anchor="middle">panel: PromQL</text>
+  </g>
+  <!-- The dashboard JSON is read into Grafana. -->
+  <g data-step="2" data-until="2" data-move="-100,-6 -100,43">
+    <circle class="f-dot-accent" cx="268" cy="150" r="6"/>
+  </g>
+  <g data-step="3">
+    <rect class="f-box" x="468" y="96" width="156" height="58" rx="8"/>
+    <text class="f-strong" x="546" y="120" text-anchor="middle">Prometheus</text>
+    <text class="f-mono" x="546" y="140" text-anchor="middle">:9090</text>
+    <g>
+      <path class="f-arrow" d="M546 94 L546 74"/>
+      <polygon class="f-head" points="546,66 550.5,74 541.5,74"/>
+    </g>
+    <text class="f-small f-muted" x="556" y="84">scrape</text>
+    <rect class="f-box" x="468" y="16" width="156" height="48" rx="8"/>
+    <text class="f-small f-strong" x="546" y="46" text-anchor="middle">DevForge /metrics</text>
+  </g>
+  <!-- Scraped samples travel from DevForge to Prometheus. -->
+  <g data-step="3" data-until="3" data-move="0,-66">
+    <circle class="f-dot-accent" cx="482" cy="116" r="6"/>
+  </g>
+  <g data-step="4">
+    <text class="f-small f-muted" x="322" y="236" text-anchor="middle">you open the dashboard in a browser</text>
+    <g>
+      <path class="f-arrow" d="M322 222 L322 220"/>
+      <polygon class="f-head" points="322,212 326.5,220 317.5,220"/>
+    </g>
+  </g>
+  <g data-step="5">
+    <g>
+      <path class="f-arrow" d="M408 125 L458 125"/>
+      <polygon class="f-head" points="466,125 458,129.5 458,120.5"/>
+    </g>
+    <text class="f-small f-muted" x="437" y="115" text-anchor="middle">query</text>
+  </g>
+  <!-- A panel's query travels to Prometheus, and the answer comes back to the panel. -->
+  <g data-step="5" data-move="0,0 104,-25">
+    <circle class="f-dot-accent" cx="380" cy="150" r="6"/>
   </g>
 </svg>

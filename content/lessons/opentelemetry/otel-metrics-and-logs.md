@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite with the OpenTelemetry JavaScript SDK (api 1.10.0, sdk-node 0.301.2, sdk-metrics and sdk-logs 3.1.1, OTLP exporters 0.301.2) and Collector 0.166.0, after the earlier OpenTelemetry lessons, and its output is compared with this lesson. Trace and span IDs are random, so the lab compares them instead of printing them. Checked against the OpenTelemetry documentation and specification on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -87,7 +87,8 @@ Teams often run three separate tools — a metrics library, a logging library an
 
 ## How it works
 
-![](media:opentelemetry/three-signals.svg)
+```diagram steps=opentelemetry/three-signals
+```
 
 - **Metrics**: a `Meter` creates instruments — `createCounter` (only up), `createHistogram` (a distribution), gauges and their asynchronous versions. Attributes on a measurement become dimensions. A metric reader exports aggregated values periodically (and on shutdown).
 - **Histogram buckets**: the SDK's default boundaries are `0, 5, 10, 25 … 10000` — sensible for milliseconds. For seconds, pass `advice: { explicitBucketBoundaries: [...] }` when creating the histogram (or configure a view).

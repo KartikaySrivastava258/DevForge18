@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Nginx 1.24 and a small Node.js backend, after the earlier lessons, and its output is compared with this lesson. Cache and gzip behaviour was checked against the nginx.org documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Many requests ask for the same data, and the backend (and its database) does the
 
 ## How it works
 
-![](media:nginx/cache-gzip.svg)
+```diagram steps=nginx/cache-gzip
+```
 
 - `proxy_cache_path` defines where cached responses are stored and a shared-memory zone for their keys; `proxy_cache zone` uses it in a location; `proxy_cache_valid 200 30s` keeps successful responses for 30 seconds.
 - `$upstream_cache_status` says what happened: `MISS` (fetched from the backend), `HIT` (served from the cache), `EXPIRED`, and others. Exposing it as a header makes caching visible.
