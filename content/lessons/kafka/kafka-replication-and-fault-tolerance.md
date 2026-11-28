@@ -75,7 +75,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with three containers of the official apache/kafka 4.4.0 image (pinned by digest), starting from nothing, and its output is compared with this lesson. Partition placement is fixed with --replica-assignment so leaders are the same on every run. Checked against the Apache Kafka 4.4 documentation and the image's cluster example on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence

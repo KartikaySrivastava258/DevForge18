@@ -33,20 +33,21 @@
   <g data-step="2" data-until="2" data-move="-176,-70">
     <circle class="f-dot-accent" cx="316" cy="230" r="6"/>
   </g>
+  <!-- The application stores the copy (SET … EX 60); PostgreSQL never writes to Redis. -->
   <g data-step="3">
     <g>
-      <path class="f-arrow" d="M380 188 L380 110"/>
-      <polygon class="f-head" points="380,102 384.5,110 375.5,110"/>
+      <path class="f-arrow" d="M152 145 L289.4 90.9"/>
+      <polygon class="f-head" points="297,88 290.6,94.5 287.3,86.2"/>
     </g>
-    <text class="f-small" x="372" y="150" text-anchor="end">3. SET with TTL</text>
+    <text class="f-small" x="250" y="148" text-anchor="middle">3. SET with TTL</text>
   </g>
   <g data-step="3" data-until="3">
     <text class="f-small f-mono" x="380" y="70" text-anchor="middle">course:CS101</text>
     <text class="f-small" x="380" y="88" text-anchor="middle">TTL 60 s</text>
   </g>
-  <!-- The loaded value is stored in Redis. -->
-  <g data-step="3" data-until="3" data-move="0,130">
-    <circle class="f-dot-accent" cx="316" cy="82" r="6"/>
+  <!-- The loaded value goes from the application into Redis. -->
+  <g data-step="3" data-until="3" data-move="-150,55">
+    <circle class="f-dot-accent" cx="300" cy="88" r="6"/>
   </g>
   <g data-step="4">
     <rect class="f-box-warn" x="520" y="110" width="190" height="80" rx="8"/>

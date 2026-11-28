@@ -66,7 +66,7 @@ verification:
   details: Every Git command is run by the test suite, after the earlier lessons, and its output is compared with this lesson. Opening, reviewing and merging the pull request on GitHub were checked against GitHub's documentation (2026-11-26) but are not executed, because they need a GitHub account.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
