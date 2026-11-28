@@ -1,0 +1,59 @@
+# Monthly maintenance (owner's request for v1.1, 2026-11-28):
+# - the full CI suite (every lesson, lab and project check, browser tests, Compose smoke test, upgrade test, k6),
+#   so slow drift in pinned images, package mirrors or external services shows up even in a quiet month;
+# - the external link check (also weekly, in link-check.yml);
+# - an issue listing every pinned version next to its official release page, for a person to review
+#   (procedure: .github/ISSUE_TEMPLATE/pinned-versions-review.md). Nothing is updated automatically.
+name: Monthly maintenance
+
+on:
+  schedule:
+    - cron: "0 4 1 * *" # 04:00 UTC on the first day of each month (after the 01:30 nightly run)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monthly-maintenance
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Full CI suite
+    # Called with this run's event (schedule or workflow_dispatch), so ci.yml runs every lesson, not only changed ones.
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      actions: read
+
+  links:
+    name: External link check
+    uses: ./.github/workflows/link-check.yml
+    permissions:
+      contents: read
+
+  pinned-versions:
+    name: Open the pinned-version review issue
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: List every pinned version with its release page
+        run: node --disable-warning=ExperimentalWarning scripts/pinned-versions.ts > pinned-versions.md
+      - name: Open the issue (once per month)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Pinned-version review $(date -u +%Y-%m)"
+          if gh issue list --state all --search "\"$title\" in:title" --json title -q '.[].title' | grep -Fx "$title" > /dev/null; then
+            echo "An issue titled \"$title\" already exists; not opening another."
+          else
+            gh issue create --title "$title" --body-file pinned-versions.md
+          fi

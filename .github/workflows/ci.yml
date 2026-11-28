@@ -19,6 +19,7 @@ on:
   schedule:
     - cron: "30 1 * * *" # nightly, 01:30 UTC: the full suite
   workflow_dispatch: # manual run: the full suite (run before marking a milestone done and before tagging)
+  workflow_call: # from monthly-maintenance.yml, with the caller's event (schedule or workflow_dispatch): the full suite
 
 permissions:
   contents: read

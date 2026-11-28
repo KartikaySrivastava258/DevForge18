@@ -29,6 +29,17 @@
 - Browser tests fail on **any** console error or warning, failed request, 5xx or missing asset. CSP violations therefore fail the build.
 - Screenshots from the e2e run are written to `build/screenshots/` for visual review (uploaded as a CI artifact on failure).
 
+## Scheduled runs and maintenance
+
+| When (UTC) | Workflow | What runs |
+|---|---|---|
+| Every push and pull request | CI (`ci.yml`) | Everything except k6; only the lessons and projects a change can affect |
+| Nightly, 01:30 | CI | The full suite: every lesson, lab and project check, and k6 |
+| Mondays, 03:00 | Link check (`link-check.yml`) | Every external link in the content; a report for a person, nothing is edited |
+| 1st of each month, 04:00 | Monthly maintenance (`monthly-maintenance.yml`) | The full CI suite and the link check again (called as reusable workflows), and an issue "Pinned-version review YYYY-MM" |
+
+The monthly issue lists every pinned version, with the files that use it and its official release page. That covers the tools CI downloads, container images, Python packages in the content, npm packages and GitHub Actions (`npm run maintenance:pins`, `scripts/pinned-versions.ts`). A person reviews it using [`.github/ISSUE_TEMPLATE/pinned-versions-review.md`](../.github/ISSUE_TEMPLATE/pinned-versions-review.md). Versions are adopted only when they are at least two weeks old, security fixes excepted, and only together with the lessons whose output they change. Nothing is updated automatically. The npmjs.com release links refuse automated requests (HTTP 403). The other release links were checked on 2026-11-28.
+
 ## Running a subset
 
 ```bash
