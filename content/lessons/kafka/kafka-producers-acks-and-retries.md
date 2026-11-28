@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/kafka 4.4.0 image (pinned by digest), starting from nothing, and its output is compared with this lesson. How many sends time out in step 3 depends on timing, so the lab checks properties of the result rather than exact counts. Configuration defaults and their meaning were checked against the Apache Kafka 4.4 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -90,7 +90,8 @@ Networks drop packets, brokers restart for upgrades, and leaders move. An applic
 
 ## How it works
 
-![](media:kafka/producer-acks.svg)
+```diagram steps=kafka/producer-acks
+```
 
 - `send()` puts the record in a **batch** for its partition; batches go out when full or after `linger.ms` (5 ms by default).
 - The leader appends the batch, waits for the replicas that `acks` demands, and returns the **offset** — or an error.

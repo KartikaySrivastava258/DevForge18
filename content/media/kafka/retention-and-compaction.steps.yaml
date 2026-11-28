@@ -1,0 +1,8 @@
+figure: retention-and-compaction.svg
+title: 'Segments, retention, compaction and replay'
+steps:
+  - caption: 'A partition is stored as segments. New records are appended to the newest, active segment, which is left alone until it rolls (segment.ms, segment.bytes); only closed segments are deleted or compacted.'
+  - caption: 'With cleanup.policy=delete, retention by time (retention.ms, 7 days by default) deletes a closed segment once its newest record''s timestamp is older than that. Segment 0–99 is deleted whole, and the log start moves to 100.'
+  - caption: 'With cleanup.policy=compact, Kafka keeps at least the latest record for each key. Kept records keep their offsets, so the offsets have gaps.'
+  - caption: 'A group''s committed offset is just a number per partition. kafka-consumer-groups.sh --reset-offsets changes it, only while the group has no active members.'
+  - caption: 'If a committed offset no longer exists because retention deleted it, the consumer falls back to auto.offset.reset.'

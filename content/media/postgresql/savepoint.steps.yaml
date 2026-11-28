@@ -1,0 +1,7 @@
+figure: savepoint.svg
+title: 'A transaction with a savepoint'
+steps:
+  - caption: 'BEGIN starts a transaction. The first INSERT enrols Meera (student 3) in NW301; until COMMIT, other sessions cannot see the new enrolment.'
+  - caption: 'SAVEPOINT before_nikhil marks a point inside the transaction. Then Nikhil (student 7) is enrolled in NW301 as well.'
+  - caption: 'Nikhil''s request was a mistake. ROLLBACK TO SAVEPOINT before_nikhil undoes only what came after the savepoint: Meera''s enrolment stays.'
+  - caption: 'The UPDATE takes one seat from NW301, and COMMIT makes all the remaining changes permanent at once. By default, COMMIT returns only after the transaction''s records in the write-ahead log (WAL) are on permanent storage, so the committed transaction survives a crash.'

@@ -1,0 +1,7 @@
+figure: students-table.svg
+title: 'New rows meet the constraints'
+steps:
+  - caption: 'Each column of students has a name and a type, and each row is one student. The primary key, id, identifies a row; PostgreSQL generates it (GENERATED ALWAYS AS IDENTITY), so an INSERT does not supply it.'
+  - caption: 'A new student with Asha''s email is refused: email is UNIQUE, which forbids duplicates. PostgreSQL names the constraint it enforced, students_email_key.'
+  - caption: 'A study_year of 7 breaks CHECK (study_year BETWEEN 1 AND 4), so that row is refused too, as NOT NULL refuses a student with no name. None of these rows are saved.'
+  - caption: 'With the value fixed, the INSERT succeeds. Nikhil gets id 7, not 4: each failed INSERT had already taken the next identity value, and those values are never reused.'

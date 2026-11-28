@@ -1,0 +1,8 @@
+figure: schema-registry.svg
+title: 'A record and its schema ID'
+steps:
+  - caption: 'A subject, usually <topic>-value, holds numbered versions of a schema, and each distinct schema gets a global ID. Here the subject orders-value has versions 1 and 2, with IDs 1 and 2.'
+  - caption: 'A producer looks up (or registers) its schema in the registry and gets its ID.'
+  - caption: 'It writes byte 0 = 0, then bytes 1–4 = the schema ID, then the Avro-encoded record.'
+  - caption: 'A consumer reads the ID, fetches that writer schema once, and decodes with Avro schema resolution into its own reader schema: fields missing in the writer get the reader''s default; extra writer fields are ignored.'
+  - caption: 'Compatibility is checked when a version is registered. BACKWARD, the Confluent default, means the new schema reads old data, so consumers are upgraded first. An incompatible version is refused with HTTP 409 before any producer can use it.'

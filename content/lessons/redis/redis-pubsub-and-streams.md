@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite against Redis 7 with redis-cli, after the previous lessons, and its output is compared with this lesson. Delivery semantics were checked against the Redis documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ Services need to tell each other that something happened — an order was placed
 
 ## How it works
 
-![](media:redis/pubsub-streams.svg)
+```diagram steps=redis/pubsub-streams
+```
 
 - `SUBSCRIBE channel` listens; `PUBLISH channel message` sends to current subscribers and returns how many received it. Nothing is stored — delivery is **at most once**.
 - `XADD stream id field value …` appends an entry; IDs grow over time (`*` lets Redis choose one from the clock).

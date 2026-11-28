@@ -1,0 +1,7 @@
+figure: sql-injection.svg
+title: 'The same input, concatenated or as a parameter'
+steps:
+  - caption: 'Unsafe: SQL injection happens when input is inserted into the text of a query. Here the input is concatenated between two quotes.'
+  - caption: 'With the input x'' OR ''1''=''1, the query becomes WHERE name = ''x'' OR ''1''=''1'': the input became SQL, and every row is returned. The database cannot tell code from data.'
+  - caption: 'Safe: the query uses a parameter, $1, and the input is passed separately (USING input).'
+  - caption: 'A parameter is sent separately from the SQL, so it can only ever be a value: the whole text is compared as a name, no student has that name, and no rows are returned. The query is fixed before the data arrives.'

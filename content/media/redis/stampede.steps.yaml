@@ -1,0 +1,6 @@
+figure: stampede.svg
+title: 'A popular key expires'
+steps:
+  - caption: 'A popular key expires, and many requests miss it at the same moment. Without protection, all of them query the database: a stampede, or dog-piling.'
+  - caption: 'With a short lock, SET lock:key token NX EX seconds, only the request that gets the lock, here request 1, recomputes the value: the database sees one query.'
+  - caption: 'The other requests wait and re-read the key until the value is back in the cache. Refreshing popular keys before they expire avoids the flood as well.'

@@ -1,0 +1,8 @@
+figure: pubsub-streams.svg
+title: 'A message on a channel, an entry in a stream'
+steps:
+  - caption: 'SUBSCRIBE news listens. PUBLISH news sends the message to the current subscribers, listeners A and B, and returns how many received it.'
+  - caption: 'A listener that subscribes later never gets that message: nothing is stored, so delivery is at most once.'
+  - caption: 'A stream stores its entries. XADD orders appends an entry at the end; IDs grow over time (* lets Redis choose one from the clock).'
+  - caption: 'XGROUP CREATE makes a consumer group. XREADGROUP … > gives each consumer of group shipping new entries, and the group records each one in its pending entries list until XACK. Shipping has read up to 3-0, with one entry pending.'
+  - caption: 'Entries stay, and each group has its own position: group analytics reads the same stream from the start. XPENDING lists unacknowledged entries, and XAUTOCLAIM (or XCLAIM) moves entries that have waited too long to another consumer.'

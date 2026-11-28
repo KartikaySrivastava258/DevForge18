@@ -1,0 +1,7 @@
+figure: backup-migrations.svg
+title: 'A dump, a restore and two migrations'
+steps:
+  - caption: 'pg_dump -Fc writes a custom-format archive of one database, shop.dump, with its tables, data, indexes and constraints. It is a consistent snapshot from when pg_dump started, and it does not block other users.'
+  - caption: 'pg_restore recreates those objects in another, usually empty, database. Changes made after the dump started are not in it.'
+  - caption: 'A migration runner keeps a schema_migrations table. It applies the first file not listed there, 001_create_categories.sql, inside a transaction, and records it.'
+  - caption: 'Then the next file, 002_add_category_column.sql, the same way. Each file runs once, in order, in a transaction.'

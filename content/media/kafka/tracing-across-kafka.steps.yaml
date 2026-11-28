@@ -1,0 +1,7 @@
+figure: tracing-across-kafka.svg
+title: 'A trace context crossing Kafka'
+steps:
+  - caption: 'The producer starts a span of kind PRODUCER, orders publish.'
+  - caption: 'It calls propagate.inject(carrier), which writes a traceparent entry (W3C Trace Context) into a dictionary; those entries become the message''s headers, next to its key and value.'
+  - caption: 'The consumer turns the message''s headers back into a dictionary, calls propagate.extract(carrier) and starts a span of kind CONSUMER, orders process, with that context as its parent.'
+  - caption: 'The two spans share one trace ID, and the consumer''s span has the producer''s span as its parent. Both carry the messaging attributes, for example messaging.system = kafka and messaging.destination.name = orders.'

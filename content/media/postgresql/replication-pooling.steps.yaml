@@ -1,0 +1,7 @@
+figure: replication-pooling.svg
+title: 'A pooler in front of the primary, a replica behind it'
+steps:
+  - caption: 'Four app instances each open 25 connections. PostgreSQL uses a process per connection: each connection, even an idle one, costs a process and memory, and max_connections caps them.'
+  - caption: 'A pooler such as PgBouncer accepts all 100 client connections and lends them a smaller number of server connections, here 20 processes on the primary, per session or only for the duration of a transaction. A query travels from an app through the pooler to the primary.'
+  - caption: 'The primary records every change in its write-ahead log (WAL). A replica, started from a copy made with pg_basebackup, connects to the primary and streams the WAL, replaying it continuously.'
+  - caption: 'pg_basebackup -R writes standby.signal and the connection settings, so the replica starts as a hot standby: it accepts read-only queries. Replication copies the data; pooling shares a few database connections among many clients.'

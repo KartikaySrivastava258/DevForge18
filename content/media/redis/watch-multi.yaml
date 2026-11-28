@@ -1,0 +1,4 @@
+alt: 'Client A, Redis with the key seats:NW301, and client B. Client A runs WATCH seats:NW301 and GET, which returns 1. Client B then runs DECR seats:NW301, which returns 0, so the key has changed since A''s WATCH. Client A runs MULTI and DECR seats:NW301, which answers QUEUED. When A runs EXEC, the reply is nil: nothing runs, and seats stays at 0.'
+caption: 'WATCH turns EXEC into a check: if anyone changed the watched key, nothing in the transaction runs.'
+credit: DevForge 18 content team
+licence: project-content

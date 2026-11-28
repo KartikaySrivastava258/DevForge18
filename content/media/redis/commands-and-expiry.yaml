@@ -1,0 +1,4 @@
+alt: 'redis-cli on the left sends commands to Redis on the right, which holds keys. SET page:views 0, two INCR and INCRBY page:views 10 leave the string page:views at 12. INCR greeting, whose value is the text Hello, Redis, is refused with an error. SET otp:asha 482913 EX 3 stores a key with a 3-second time to live; afterwards GET otp:asha returns nil and TTL returns -2, because Redis deleted the key.'
+caption: 'Every value lives under a key; each type has its own commands; a key with a TTL deletes itself.'
+credit: DevForge 18 content team
+licence: project-content

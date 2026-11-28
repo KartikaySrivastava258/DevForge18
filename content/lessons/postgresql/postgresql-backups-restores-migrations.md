@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite against PostgreSQL 16 with the PostgreSQL 16 client tools, after the previous lessons, and its output is compared with this lesson. Facts about pg_dump were checked against the PostgreSQL 16 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Data is lost to mistakes far more often than to hardware: a wrong `DELETE`, a dr
 
 ## How it works
 
-![](media:postgresql/backup-migrations.svg)
+```diagram steps=postgresql/backup-migrations
+```
 
 - `pg_dump -Fc` writes a **custom-format archive** of one database: its tables, data, indexes and constraints. It is a consistent snapshot from when it started, and it does not block other users.
 - `pg_restore -d target archive` recreates those objects in another (usually empty) database. `pg_restore --list` shows what an archive contains.

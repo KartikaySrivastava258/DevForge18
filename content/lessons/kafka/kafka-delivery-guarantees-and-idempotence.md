@@ -75,7 +75,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/kafka 4.4.0 image and python:3.12-slim (both pinned by digest) and confluent-kafka 2.16.1, starting from nothing, and its output is compared with this lesson. Crashes are simulated with os._exit(1) at a fixed record, so every run fails at the same place. Checked against the Apache Kafka 4.4 and librdkafka 2.16.0 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -96,7 +96,8 @@ Processes crash, get killed during deploys, and lose network connections at the 
 
 ## How it works
 
-![](media:kafka/delivery-guarantees.svg)
+```diagram steps=kafka/delivery-guarantees
+```
 
 - A consumer's **position** is its committed offset. Committing *before* processing gives at-most-once; *after* gives at-least-once (the usual choice, with idempotent processing).
 - An **idempotent producer** gets a producer ID; each batch carries a sequence number per partition, so the broker discards duplicates caused by retries. The Java client turns this on by default; **librdkafka** (used by the Python, Go and .NET clients) does not — set `enable.idempotence=true`.

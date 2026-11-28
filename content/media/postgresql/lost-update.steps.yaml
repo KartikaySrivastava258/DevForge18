@@ -1,0 +1,9 @@
+figure: lost-update.svg
+title: 'A lost update, and FOR UPDATE preventing it'
+steps:
+  - caption: 'Under READ COMMITTED, PostgreSQL''s default, two sessions each read the seats of DB201 before either writes. Both read 2.'
+  - caption: 'Session A writes back what it computed, 2 − 1 = 1, and commits.'
+  - caption: 'Session B also writes back 2 − 1 = 1. Two seats were taken, but the count only went down by one: a lost update.'
+  - caption: 'With SELECT … FOR UPDATE, the read locks the row. Session A reads 2; session B''s SELECT … FOR UPDATE waits until A finishes.'
+  - caption: 'Session A writes 1 and commits. Session B was waiting for exactly this.'
+  - caption: 'Only now does session B''s SELECT return: it reads 1 and writes 0. Both enrolments are counted, at the cost of waiting.'

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 276">
+  <!-- One transaction with a savepoint, from Transactions and ACID (lab step 4). -->
+  <text class="f-small f-muted" x="16" y="12">session</text>
+  <rect class="f-box-faint" x="380" y="16" width="244" height="120" rx="8"/>
+  <text class="f-small f-strong" x="502" y="36" text-anchor="middle">inside the transaction</text>
+  <g data-step="1">
+    <rect class="f-box" x="16" y="18" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="36">BEGIN;</text>
+    <rect class="f-box" x="16" y="50" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="68">INSERT … VALUES (3, 'NW301');</text>
+    <rect class="f-box-ok" x="396" y="48" width="212" height="28" rx="4"/>
+    <text class="f-small" x="502" y="67" text-anchor="middle">enrolment: Meera (3), NW301</text>
+  </g>
+  <g data-step="2">
+    <rect class="f-box" x="16" y="82" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="100">SAVEPOINT before_nikhil;</text>
+    <rect class="f-box" x="16" y="114" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="132">INSERT … VALUES (7, 'NW301');</text>
+  </g>
+  <g data-step="2" data-until="2">
+    <rect class="f-box" x="396" y="86" width="212" height="28" rx="4"/>
+    <text class="f-small" x="502" y="105" text-anchor="middle">enrolment: Nikhil (7), NW301</text>
+  </g>
+  <g data-step="3">
+    <rect class="f-box" x="16" y="146" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="164">ROLLBACK TO SAVEPOINT before_nikhil;</text>
+    <text class="f-small f-danger" x="336" y="132" text-anchor="end">undone</text>
+  </g>
+  <g data-step="3" data-until="3">
+    <text class="f-small f-danger" x="502" y="105" text-anchor="middle">Nikhil's enrolment undone</text>
+  </g>
+  <g data-step="4">
+    <rect class="f-box" x="16" y="178" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="196">UPDATE courses SET seats = seats - 1 …;</text>
+    <rect class="f-box" x="16" y="210" width="330" height="26" rx="4"/>
+    <text class="f-small f-mono" x="26" y="228">COMMIT;</text>
+    <rect class="f-box-ok" x="396" y="86" width="212" height="28" rx="4"/>
+    <text class="f-small" x="502" y="105" text-anchor="middle">NW301: one seat fewer</text>
+    <g>
+      <path class="f-arrow" d="M348 223 L370 223"/>
+      <polygon class="f-head" points="378,223 370,227.5 370,218.5"/>
+    </g>
+    <rect class="f-box-ok" x="380" y="196" width="244" height="54" rx="8"/>
+    <text class="f-small f-strong" x="514" y="219" text-anchor="middle">write-ahead log (WAL)</text>
+    <text class="f-small" x="514" y="238" text-anchor="middle">on permanent storage</text>
+    <text class="f-small f-muted" x="502" y="268" text-anchor="middle">then COMMIT returns</text>
+  </g>
+  <!-- The transaction's WAL records travel to permanent storage at COMMIT. -->
+  <g data-step="4" data-move="-310,0">
+    <circle class="f-dot-accent" cx="402" cy="223" r="6"/>
+  </g>
+</svg>

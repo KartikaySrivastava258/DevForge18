@@ -49,7 +49,7 @@ verification:
   details: Every command is run by the test suite against Redis 7 with redis-cli, after the previous lessons, and its output is compared with this lesson. The "database" is a shell function that counts its calls and takes one second, so the counts are the same on every run.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -70,7 +70,8 @@ Caches are added to protect a database — which then *depends* on the cache. If
 
 ## How it works
 
-![](media:redis/stampede.svg)
+```diagram steps=redis/stampede
+```
 
 - **Stampede (dog-piling)**: many requests miss the same key at the same moment and all query the database. Fixes: a short **lock** with `SET lock:key token NX EX seconds`, so one request recomputes while the others wait and re-read; or refreshing popular keys *before* they expire.
 - **Penetration**: requests for keys that do not exist always miss. Fix: cache a "not found" marker with a short TTL (**negative caching**), and rate-limit.

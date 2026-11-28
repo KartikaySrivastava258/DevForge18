@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite with redis:7 containers on a disposable Docker engine, and its output is compared with this lesson. The data-loss windows were checked against the Redis documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-28
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ A cache can start empty after a restart; a session store, a rate limiter or a jo
 
 ## How it works
 
-![](media:redis/persistence-replication.svg)
+```diagram steps=redis/persistence-replication
+```
 
 - **RDB**: a point-in-time snapshot written to `dump.rdb` at intervals (`save` rules) or on `BGSAVE`. Compact and fast to load; loses changes since the last snapshot.
 - **AOF**: every write is appended to a log and replayed at start-up. With `appendfsync everysec` (the default), you may lose about one second of writes in a crash.

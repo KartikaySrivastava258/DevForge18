@@ -1,0 +1,7 @@
+figure: eviction.svg
+title: 'A new key at the memory limit'
+steps:
+  - caption: 'maxmemory sets the limit. Each of these servers is full, with four keys, when SET page:5 arrives; the eviction policy decides what happens.'
+  - caption: 'noeviction keeps every key and returns an error for commands that would store new data: SET page:5 is refused with an OOM error. Reads still work.'
+  - caption: 'allkeys-lru evicts the least recently used key, page:1, and the write succeeds. LRU is approximate: Redis samples a few keys (maxmemory-samples, default 5) and evicts the least recently used of them.'
+  - caption: 'volatile-lru only considers keys with a TTL, so temp:1 is evicted and the keys without a TTL are never chosen. If no key had a TTL, it would behave like noeviction.'

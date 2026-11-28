@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite against Redis 7 with redis-cli, after the previous lessons, and its output is compared with this lesson. The second client in step 3 is scripted with short pauses so it always acts between WATCH and EXEC.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -77,6 +77,9 @@ Many updates need more than one command: take a seat *and* add the student, or c
 ## How it works
 
 ![](media:redis/transactions-lua.svg)
+
+```diagram steps=redis/watch-multi
+```
 
 - `MULTI` starts queueing; each command answers `QUEUED`; `EXEC` runs them all, one after another, with no other client's command in between. `DISCARD` throws the queue away.
 - A command that fails *while running* (for example `INCR` on text) returns an error in `EXEC`'s reply; the other commands still run. Redis does not roll back.

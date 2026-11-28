@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/kafka 4.4.0 image (pinned by digest), starting from nothing, and its output is compared with this lesson. The broker checks retention and compaction every second instead of every 5 minutes and 15 seconds, so the lab does not wait long; waits are for conditions, not fixed times. Checked against the Apache Kafka 4.4 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Bugs in consumers are inevitable. With a queue that deletes messages once read, 
 
 ## How it works
 
-![](media:kafka/retention-and-compaction.svg)
+```diagram steps=kafka/retention-and-compaction
+```
 
 - A partition is stored as **segments**. Only closed segments are deleted or compacted; the newest (active) segment is left alone until it rolls (`segment.ms`, `segment.bytes`).
 - **Retention by time** (`retention.ms`, 7 days by default) deletes a closed segment once its newest record's timestamp is older than that. Retention by size (`retention.bytes`) is per partition and off by default.

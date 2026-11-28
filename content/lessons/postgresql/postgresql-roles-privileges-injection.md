@@ -65,7 +65,7 @@ verification:
   details: Every SQL block is run by the test suite against PostgreSQL 16, after the previous lessons, and its output is compared with this lesson. The roles are created and dropped by the lesson, so it can run again.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ Applications often connect as an all-powerful database user, and build queries b
 
 ## How it works
 
-![](media:postgresql/sql-injection.svg)
+```diagram steps=postgresql/sql-injection
+```
 
 - A **role** is a database user or group. `GRANT SELECT ON courses TO reporting` gives a privilege; `REVOKE` takes it away. Privileges can be on whole tables or on chosen columns.
 - `SET ROLE name` makes your session act as that role (a superuser can switch to any role) — a quick way to test what it can do. `RESET ROLE` switches back.

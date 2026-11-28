@@ -1,0 +1,7 @@
+figure: commands-and-expiry.svg
+title: 'Commands, types and expiry'
+steps:
+  - caption: 'Every value lives under a key. SET page:views 0 stores a string; INCR and INCRBY treat it as a number. Redis runs commands one at a time, so each command is atomic, and page:views ends at 12.'
+  - caption: 'Each key holds one type, and each type has its own commands. greeting holds text, so Redis refuses INCR greeting.'
+  - caption: 'Any key can be given an expiry. SET otp:asha 482913 EX 3 stores a one-time password with a 3-second time to live (TTL).'
+  - caption: 'After its time to live, Redis deletes the key automatically: GET otp:asha returns (nil), and TTL returns -2, meaning no such key. You never had to delete it.'

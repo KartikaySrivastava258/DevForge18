@@ -1,0 +1,4 @@
+alt: 'Two sessions, A and B, and the row for course DB201 between them. Under read committed, both sessions read seats = 2; A writes back 2 − 1 = 1 and commits; B also writes back 2 − 1 = 1: two seats were taken but the count went down by one, a lost update. With SELECT … FOR UPDATE, A reads 2 and locks the row; B''s SELECT … FOR UPDATE waits; A writes 1 and commits; B then reads 1 and writes 0: both enrolments are counted.'
+caption: 'Read, then write back loses an update when two sessions interleave; FOR UPDATE makes the second one wait for the first.'
+credit: DevForge 18 content team
+licence: project-content

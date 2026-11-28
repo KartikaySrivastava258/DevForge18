@@ -1,0 +1,7 @@
+figure: outbox.svg
+title: 'An event through the outbox'
+steps:
+  - caption: 'Write side: the order service places order o3 with INSERT INTO orders and INSERT INTO outbox in one transaction. Either both exist or neither does.'
+  - caption: 'The relay reads unpublished outbox rows in order and publishes them to order-events, with the aggregate ID as the key so that one order''s events share a partition. Then it marks them published.'
+  - caption: 'Shipping consumes the event and keeps track of handled event IDs. A crash between publish and mark means the relay publishes those rows again on its next run, and shipping skips the IDs it has already handled.'
+  - caption: 'A dual write, committing and then publishing, can lose events; the outbox cannot, it can only repeat them. A change data capture tool such as Debezium can replace the polling relay by reading the database''s write-ahead log.'

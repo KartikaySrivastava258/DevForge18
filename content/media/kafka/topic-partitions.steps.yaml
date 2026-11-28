@@ -1,0 +1,7 @@
+figure: topic-partitions.svg
+title: 'Events finding their partition'
+steps:
+  - caption: 'A producer sends events with a key to the topic orders. The default partitioner chooses the partition from a hash of the key: asha 1 lands in partition 0, at offset 0.'
+  - caption: 'One key always goes to the same partition, so asha 3 follows asha 1 into partition 0; ravi''s events land there too. Every event gets the next offset in its partition: 1, then 2.'
+  - caption: 'meera 4 lands in partition 2 at offset 0: each partition counts its own offsets.'
+  - caption: 'ravi 5 and asha 6 take offsets 3 and 4 in partition 0, and partition 1 is still empty. Each partition is an append-only log, read in exactly the order it was written; there is no order across partitions.'

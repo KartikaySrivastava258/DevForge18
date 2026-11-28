@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 216">
+  <!-- A lost update and SELECT ... FOR UPDATE, from Isolation levels and concurrency anomalies (lab steps 2 and 3). -->
+  <rect class="f-box" x="16" y="40" width="160" height="130" rx="8"/>
+  <text class="f-small f-strong" x="96" y="64" text-anchor="middle">session A</text>
+  <rect class="f-box-ok" x="240" y="40" width="160" height="130" rx="8"/>
+  <text class="f-small f-strong f-mono" x="320" y="64" text-anchor="middle">courses: DB201</text>
+  <rect class="f-box" x="464" y="40" width="160" height="130" rx="8"/>
+  <text class="f-small f-strong" x="544" y="64" text-anchor="middle">session B</text>
+  <line class="f-line" x1="176" y1="148" x2="240" y2="148"/>
+  <line class="f-line" x1="400" y1="148" x2="464" y2="148"/>
+  <g data-step="1" data-until="3">
+    <text class="f-small f-strong" x="320" y="22" text-anchor="middle">read committed: read, then write back</text>
+    <text class="f-small" x="96" y="92" text-anchor="middle">read seats = 2</text>
+    <text class="f-small" x="544" y="92" text-anchor="middle">read seats = 2</text>
+  </g>
+  <g data-step="1" data-until="1">
+    <text class="f-mono" x="320" y="100" text-anchor="middle">seats = 2</text>
+  </g>
+  <g data-step="1" data-until="1" data-move="224,0">
+    <circle class="f-dot-accent" cx="96" cy="148" r="6"/>
+  </g>
+  <g data-step="1" data-until="1" data-move="-224,0">
+    <circle class="f-dot-accent" cx="544" cy="148" r="6"/>
+  </g>
+  <g data-step="2" data-until="3">
+    <text class="f-small" x="96" y="114" text-anchor="middle">write 2 − 1 = 1, COMMIT</text>
+    <text class="f-mono" x="320" y="100" text-anchor="middle">seats = 1</text>
+  </g>
+  <g data-step="2" data-until="2" data-move="-224,0">
+    <circle class="f-dot-accent" cx="320" cy="148" r="6"/>
+  </g>
+  <g data-step="3" data-until="3">
+    <text class="f-small" x="544" y="114" text-anchor="middle">write 2 − 1 = 1, COMMIT</text>
+    <text class="f-small f-danger" x="320" y="200" text-anchor="middle">lost update: two seats taken, the count went down by one</text>
+  </g>
+  <g data-step="3" data-until="3" data-move="224,0">
+    <circle class="f-dot-accent" cx="320" cy="148" r="6"/>
+  </g>
+  <g data-step="4">
+    <text class="f-small f-strong" x="320" y="22" text-anchor="middle">with SELECT … FOR UPDATE</text>
+    <text class="f-small" x="96" y="92" text-anchor="middle">FOR UPDATE: read 2</text>
+  </g>
+  <g data-step="4" data-until="4">
+    <text class="f-mono" x="320" y="100" text-anchor="middle">seats = 2</text>
+  </g>
+  <g data-step="4" data-until="5">
+    <text class="f-small f-warn" x="320" y="124" text-anchor="middle">locked by A</text>
+    <text class="f-small f-warn" x="544" y="92" text-anchor="middle">FOR UPDATE: waits</text>
+  </g>
+  <g data-step="4" data-until="4" data-move="224,0">
+    <circle class="f-dot-accent" cx="96" cy="148" r="6"/>
+  </g>
+  <g data-step="5">
+    <text class="f-small" x="96" y="114" text-anchor="middle">write 1, COMMIT</text>
+  </g>
+  <g data-step="5" data-until="5">
+    <text class="f-mono" x="320" y="100" text-anchor="middle">seats = 1</text>
+  </g>
+  <g data-step="5" data-until="5" data-move="-224,0">
+    <circle class="f-dot-accent" cx="320" cy="148" r="6"/>
+  </g>
+  <g data-step="6">
+    <text class="f-small" x="544" y="92" text-anchor="middle">read 1</text>
+    <text class="f-small" x="544" y="114" text-anchor="middle">write 0, COMMIT</text>
+    <text class="f-mono" x="320" y="100" text-anchor="middle">seats = 0</text>
+    <text class="f-small f-ok" x="320" y="200" text-anchor="middle">both enrolments counted: 0 seats left</text>
+  </g>
+  <g data-step="6" data-move="0,0 224,0">
+    <circle class="f-dot-accent" cx="320" cy="148" r="6"/>
+  </g>
+</svg>
