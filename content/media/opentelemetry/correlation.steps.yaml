@@ -1,0 +1,7 @@
+figure: correlation.svg
+title: 'From a metric to the failing span'
+steps:
+  - caption: 'The metric checkout_requests_total{job="shop", outcome="error"} 1 says that something failed, and narrows it down to a service and a time.'
+  - caption: 'The same service name is used everywhere: OTEL_SERVICE_NAME sets service.name, which log records carry as a resource attribute and the Prometheus exporter turns into the job label. Service and time lead to the ERROR log record "checkout failed for order 1013", which says what failed.'
+  - caption: 'A record emitted while a span is active carries its trace ID, which names the request. The trace shows where: POST /checkout and its child charge card both failed, with the exception "timed out" on charge card. span.recordException adds such an exception event, and span.setStatus({ code: ERROR }) marks a span as failed.'
+  - caption: 'Exemplars would link the metric straight to the trace, but the JavaScript SDK used here (sdk-metrics 3.1.1) does not record any, so this lab goes through the logs instead.'

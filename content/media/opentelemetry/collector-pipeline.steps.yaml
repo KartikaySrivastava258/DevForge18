@@ -1,0 +1,7 @@
+figure: collector-pipeline.svg
+title: 'Spans through the Collector to Jaeger'
+steps:
+  - caption: 'The frontend and backend send their spans over OTLP/HTTP to the Collector on port 4318, exactly as before. The otlp receiver of the traces pipeline takes them in.'
+  - caption: 'The pipeline''s batch processor groups spans before sending, so there are fewer, larger requests.'
+  - caption: 'The otlp exporter forwards them to Jaeger over OTLP/gRPC, on port 14317 — Jaeger''s own OTLP ports are moved so they do not clash with the Collector in front of it. Jaeger stores the traces, in memory in this lab.'
+  - caption: 'Jaeger offers a web interface and an HTTP API on port 16686, for example /api/v3/traces/<trace id>. The services only know the Collector; what happens after it is decided in one configuration file.'

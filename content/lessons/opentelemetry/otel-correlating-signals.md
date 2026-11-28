@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite with the OpenTelemetry JavaScript SDK (api 1.10.0, sdk-node 0.301.2, sdk-metrics and sdk-logs 3.1.1, OTLP exporters 0.301.2), Collector 0.166.0 and Jaeger 2.23.0, after the earlier OpenTelemetry lessons, and its output is compared with this lesson. Trace IDs are random, so the lab compares them instead of printing them. The statement that this JavaScript SDK records no exemplars comes from inspecting @opentelemetry/sdk-metrics 3.1.1, which contains no exemplar code. Checked against the OpenTelemetry documentation and specification on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -91,7 +91,8 @@ Without correlation, an engineer sees an error spike on a dashboard, then search
 
 ## How it works
 
-![](media:opentelemetry/correlation.svg)
+```diagram steps=opentelemetry/correlation
+```
 
 - **Same service name everywhere.** `OTEL_SERVICE_NAME` sets the resource attribute `service.name`. Jaeger shows it as the service, log records carry it as a resource attribute, and the Prometheus exporter turns it into the `job` label (`service.instance.id` becomes `instance`).
 - **Trace ID on log records.** A record emitted while a span is active carries its trace and span IDs (previous lesson).

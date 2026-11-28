@@ -81,7 +81,7 @@ verification:
   details: Every command is run by the test suite with the OpenTelemetry Collector 0.166.0 (the official otelcol distribution, checksum-verified); the output shown was recorded from that run. Facts about traceparent, span kinds and Collector configuration were checked against the W3C specification, the OpenTelemetry protocol definitions and the Collector documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -104,7 +104,8 @@ In a system of many services, a slow or failing request is hard to explain. Metr
 
 ## How it works
 
-![](media:opentelemetry/trace-tree.svg)
+```diagram steps=opentelemetry/trace-tree
+```
 
 Each span has:
 

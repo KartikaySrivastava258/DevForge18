@@ -1,0 +1,7 @@
+figure: queue-propagation.svg
+title: 'Trace context through a queue'
+steps:
+  - caption: 'The shop service starts the span orders publish, of kind PRODUCER.'
+  - caption: 'Its propagator writes the context into the carrier — the message''s headers — with propagation.inject. The message on the queue carries traceparent (00, the trace ID, the producer''s span ID and flag 01, sampled) and the baggage campus=north.'
+  - caption: 'The fulfilment service takes the message and reads the headers back with propagation.extract before starting its span, orders process, of kind CONSUMER: a child span in the same trace.'
+  - caption: 'Without inject, the consumer starts a new trace and the request''s story breaks in two. Inject on the way out, extract on the way in — at every hop, including queues.'

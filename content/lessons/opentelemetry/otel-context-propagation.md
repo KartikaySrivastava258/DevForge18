@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite with the OpenTelemetry JavaScript SDK (api 1.10.0, sdk-node 0.301.2) and Collector 0.166.0 from the earlier lessons, after those lessons, and its output is compared with this lesson. Trace and span IDs are random, so the lab compares them instead of printing them. Checked against the W3C Trace Context specification and the OpenTelemetry documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -95,7 +95,8 @@ A single user request often crosses several services and queues. Without propaga
 
 ## How it works
 
-![](media:opentelemetry/queue-propagation.svg)
+```diagram steps=opentelemetry/queue-propagation
+```
 
 - **traceparent** (W3C Trace Context): `00-<32-hex trace-id>-<16-hex parent span-id>-<flags>`; flag `01` means sampled.
 - A **propagator** writes context into a carrier (`propagation.inject`) and reads it back (`propagation.extract`). OpenTelemetry's default propagators handle Trace Context and **Baggage**.

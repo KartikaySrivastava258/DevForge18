@@ -82,7 +82,7 @@ verification:
   details: Every command is run by the test suite with the OpenTelemetry JavaScript SDK (api 1.10.0, sdk-node 0.301.2, OTLP proto exporter 0.301.2) and Collector 0.166.0, after the earlier OpenTelemetry lessons, and its output is compared with this lesson. Counts of sampled traces are random, so the lab checks that they fall in a range. The tail sampling configuration is shown but not run, because tail_sampling is not part of the core Collector distribution used here. Checked against the OpenTelemetry documentation and specification and the processor READMEs on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -104,7 +104,8 @@ A busy service produces thousands of spans per second. Exporting, storing and in
 
 ## How it works
 
-![](media:opentelemetry/sampling.svg)
+```diagram steps=opentelemetry/sampling
+```
 
 - **The default** sampler is `parentbased_always_on`: keep every new trace, and follow the caller's decision.
 - **`traceidratio`** keeps a trace when its (random) trace ID falls below a threshold — the same trace ID always gets the same answer for the same ratio. The specification now deprecates it in favour of a composable `ProbabilitySampler`, but SDKs must keep its behaviour; the JavaScript SDK used here (0.301.2) still offers only the ratio sampler.
