@@ -1,0 +1,9 @@
+figure: key-links.svg
+title: 'From a key in Git to a link in Jira'
+steps:
+  - caption: 'A work item key is the space''s short name, a hyphen and a number: DEV-12. Write it exactly as Jira shows it, in capitals.'
+  - caption: 'Name the branch after the work item, starting with its key. When a Git host such as GitHub or Bitbucket is connected to Jira, Jira reads the key and links the branch to DEV-12.'
+  - caption: 'Start commit messages with the key: DEV-12 Expire reset links…'
+  - caption: 'Put the key in the pull request title too.'
+  - caption: 'Jira shows the linked work in the work item''s development panel.'
+  - caption: 'A commit whose key is written in lower case, dev-12, gets no link.'

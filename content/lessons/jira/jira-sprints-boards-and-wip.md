@@ -65,7 +65,7 @@ verification:
   details: Jira is a hosted service, so this lesson has no commands to run; it was checked against Atlassian's documentation on 2026-11-25. The simulation is a labelled teaching model of a sprint. Atlassian changes Jira's screens often, so details of the interface may differ from what you see.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence

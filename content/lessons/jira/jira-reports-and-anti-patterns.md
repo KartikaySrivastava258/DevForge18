@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite with the host's Python 3 (standard library only), from nothing, and its output is compared with this lesson. The sprints and work items are a made-up sample in the shape of Jira's REST API (changelog histories with status transitions and story-point values), so no Jira site is needed. Report descriptions were checked against Atlassian's Jira Cloud documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -83,6 +83,9 @@ If the class gets a prize for "most pages read", pages suddenly get bigger fonts
 Teams and managers make decisions from charts — staffing, deadlines, "are we getting faster?". Charts built from inflated estimates, items nobody moved, or work closed in bulk give confident, wrong answers. Knowing the common distortions, and checking for them with a few lines of code, keeps planning grounded in what actually happened.
 
 ## How it works
+
+```diagram steps=jira/report-data-checks
+```
 
 ![](media:jira/reports-anti-patterns.svg)
 

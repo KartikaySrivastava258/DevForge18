@@ -57,7 +57,7 @@ verification:
   details: Jira is a hosted service, so this lesson has no commands to run; it was checked against Atlassian's documentation on 2026-11-25. Atlassian changes Jira's screens and names often (for example "issues" became "work items"), so details of the interface may differ from what you see.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ When work lives in chats and heads, nobody knows what is being done, by whom, or
 
 ## How it works
 
-![](media:jira/work-item-hierarchy.svg)
+```diagram steps=jira/work-item-hierarchy
+```
 
 - A **work item** is one piece of work. Newer Jira screens say "work item" where older guides — and Jira's REST API — say "issue"; they are the same thing.
 - **Work types** (Atlassian's own descriptions): an **epic** is "a big user story that needs to be broken down" and groups stories, tasks and bugs; a **story** is "the smallest unit of work that needs to be done", written from a user's point of view; a **task** "represents work that needs to be done"; a **bug** "is a problem which impairs or prevents the functions of a product"; a **subtask** is "a piece of work that is required to complete a task".

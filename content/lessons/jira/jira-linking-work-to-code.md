@@ -49,7 +49,7 @@ verification:
   details: Every command is run by the test suite with Git; the output shown was recorded from that run. No Jira site is needed or used; how Jira reads keys was checked against Atlassian's documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -70,7 +70,8 @@ Months later someone asks: "What exactly changed to fix the password-reset bug?"
 
 ## How it works
 
-![](media:jira/key-links.svg)
+```diagram steps=jira/key-links
+```
 
 - A key is the space's short name, a hyphen and a number: `DEV-12`. Write it exactly as Jira shows it, in capitals.
 - Name the branch after the work item (`DEV-12-reset-link`), start commit messages with the key (`DEV-12 Expire reset links after 30 minutes`), and put the key in the pull request title.
