@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/kafka:4.4.0 image (pinned by digest), running one broker in KRaft mode; the output shown was recorded from that run. Facts about partitioning and ordering were checked against the Kafka 4.4 documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ When one service calls another directly, both must be up at the same moment, and
 
 ## How it works
 
-![](media:kafka/topic-partitions.svg)
+```diagram steps=kafka/topic-partitions
+```
 
 - A **producer** sends events to a topic. Each event can have a **key**.
 - With a key, the default partitioner chooses the partition from a **hash of the key**, so one key always goes to the same partition. Without a key, the producer fills one partition for a while, then moves on.

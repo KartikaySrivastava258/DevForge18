@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with apache/kafka:4.4.0 (pinned by digest), after the previous lessons; the output shown was recorded from that run. Group membership changes over several seconds, so the lesson waits until the group has settled before looking. Facts were checked against the Kafka 4.4 documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ One consumer may be too slow for a busy topic, and a single consumer is a single
 
 ## How it works
 
-![](media:kafka/group-assignment.svg)
+```diagram steps=kafka/group-assignment
+```
 
 - Every partition of a topic is assigned to **one member** of each group at a time.
 - More members than partitions means some members get **no partitions**.

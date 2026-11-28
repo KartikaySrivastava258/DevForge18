@@ -1,0 +1,9 @@
+figure: delivery-guarantees.svg
+title: 'When the offset is saved'
+steps:
+  - caption: 'A consumer''s position is its committed offset. One order: commit the offset first, then do the work.'
+  - caption: 'If the consumer crashes after the commit but before the work, the work is lost. Committing before processing gives at-most-once.'
+  - caption: 'The other order: do the work first, then commit the offset.'
+  - caption: 'If it crashes after the work but before the commit, the work is repeated. Committing after processing gives at-least-once, the usual choice, together with idempotent processing.'
+  - caption: 'Exactly-once: consume, produce the results and send the offsets (send_offsets_to_transaction) in one transaction, then commit it. Each commit or abort writes a marker into the log.'
+  - caption: 'A crash aborts the transaction: a restarted instance with the same transactional.id aborts whatever its crashed predecessor left open, and the work is redone once. Consumers with isolation.level=read_committed see only committed transactional records.'

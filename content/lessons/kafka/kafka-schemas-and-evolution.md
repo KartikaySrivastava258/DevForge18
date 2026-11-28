@@ -75,7 +75,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/kafka 4.4.0 image, Apicurio Registry 3.3.4 and python:3.12-slim (all pinned by digest) with confluent-kafka 2.16.1 and fastavro 1.13.0, starting from nothing, and its output is compared with this lesson. The registry runs with in-memory storage. Checked against the Confluent and Avro documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -92,7 +92,8 @@ In a shared Kafka cluster, dozens of services read the same topic. If one team r
 
 ## How it works
 
-![](media:kafka/schema-registry.svg)
+```diagram steps=kafka/schema-registry
+```
 
 - A **subject** (usually `<topic>-value`) holds numbered **versions** of a schema; each distinct schema gets a global **ID**.
 - A producer looks up (or registers) its schema, then writes **byte 0 = 0**, **bytes 1–4 = schema ID**, then the Avro-encoded record.

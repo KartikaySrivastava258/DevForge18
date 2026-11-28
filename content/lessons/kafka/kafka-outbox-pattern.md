@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/kafka 4.4.0, postgres 16.15-alpine3.23 and python:3.12-slim images (all pinned by digest) with confluent-kafka 2.16.1 and psycopg 3.3.7, starting from nothing, and its output is compared with this lesson. Crashes are simulated with os._exit(1) at fixed points. The Debezium alternative is described, not run. Checked against microservices.io, the Debezium and PostgreSQL 16 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Event-driven systems react to changes: an order placed in one service triggers s
 
 ## How it works
 
-![](media:kafka/outbox.svg)
+```diagram steps=kafka/outbox
+```
 
 - **Write side**: `INSERT INTO orders …` and `INSERT INTO outbox …` in one transaction. Either both exist or neither does.
 - **Relay**: reads unpublished outbox rows in order, publishes them (key = aggregate ID, so one order's events share a partition), then marks them published. A crash between publish and mark means they are published again on the next run.

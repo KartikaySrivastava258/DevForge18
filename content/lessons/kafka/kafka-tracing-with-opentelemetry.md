@@ -42,7 +42,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with Apache Kafka 4.4.0 and Python 3.12 (confluent-kafka 2.16.1, opentelemetry-api and opentelemetry-sdk 1.45.2), and its output is compared with this lesson. Trace and span IDs are random, so the lesson compares them instead of printing them. First recorded on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -61,7 +61,8 @@ In an event-driven system the work for one user action is split: the orders serv
 
 ## How it works
 
-![](media:kafka/tracing-across-kafka.svg)
+```diagram steps=kafka/tracing-across-kafka
+```
 
 - The producer starts a span of kind **PRODUCER** (`orders publish`) and calls `propagate.inject(carrier)`, which writes a `traceparent` entry (W3C Trace Context) into a dictionary; those entries become the message's headers.
 - The consumer turns the message's headers back into a dictionary, calls `propagate.extract(carrier)` and starts a span of kind **CONSUMER** (`orders process`) with that context as its parent.

@@ -1,0 +1,9 @@
+figure: producer-acks.svg
+title: 'One batch, from send() to an acknowledgement'
+steps:
+  - caption: 'send() puts the record in a batch for its partition. Batches go out when full or after linger.ms, 5 ms by default.'
+  - caption: 'The batch goes to the partition''s leader, which appends it to its log.'
+  - caption: 'The leader waits for the replicas that acks demands. With acks=all, every in-sync replica must have the batch; with acks=1, the leader alone; with acks=0 there is no reply, and the offset is -1.'
+  - caption: 'The leader returns the offset to the producer — or an error.'
+  - caption: 'Retriable errors, such as timeouts, leader changes or a broker restarting, are retried automatically until delivery.timeout.ms (120 000 ms) runs out; then your callback gets the error. With idempotence, the producer has an ID and each batch a sequence number, so the broker drops duplicates and keeps order.'
+  - caption: 'A timeout is ambiguous: the client stopped waiting, but the request may still be processed, and the broker may still write the batch.'

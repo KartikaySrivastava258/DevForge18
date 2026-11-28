@@ -1,0 +1,6 @@
+figure: group-assignment.svg
+title: 'Members join and leave a consumer group'
+steps:
+  - caption: 'The group shipping reads the topic orders, which has three partitions. Every partition is assigned to one member of the group at a time: members 1, 2 and 3 each read one.'
+  - caption: 'A fourth member joins. With more members than partitions, it gets no partition and stays idle: adding consumers beyond the number of partitions adds no throughput.'
+  - caption: 'Member 3 leaves, and the partitions are reassigned: a rebalance. The idle member takes over partition 2 and continues from the group''s committed offset. With Kafka''s newer protocol (KIP-848), only the partitions that need to move are moved.'

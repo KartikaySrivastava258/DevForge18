@@ -1,0 +1,8 @@
+figure: replication.svg
+title: 'A broker stops'
+steps:
+  - caption: 'Each partition has replication.factor copies on different brokers: one leader and followers that copy it. kafka-1 leads p0, kafka-2 leads p1 and kafka-3 leads p2. Replicas that are caught up form the in-sync replica set (ISR).'
+  - caption: 'kafka-3 stops, so its replicas drop out of the ISR: a follower that stops fetching for replica.lag.time.max.ms (30 s) is removed, and a broker shutting down cleanly leaves the ISR at once. p2 has lost its leader.'
+  - caption: 'A member of the ISR becomes p2''s leader: kafka-1. With unclean.leader.election.enable=false, the default, an out-of-sync replica is never chosen, so committed records are not lost. The ISR is now brokers 1 and 2.'
+  - caption: 'With acks=all and min.insync.replicas=2, a write is acknowledged once 2 in-sync copies have it. With two brokers up, writes succeed, and nothing acknowledged has only one copy.'
+  - caption: 'With min.insync.replicas=3 and only two brokers up, acks=all writes are rejected with NotEnoughReplicas, while acks=1 writes are still accepted, which is unsafe.'
