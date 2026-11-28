@@ -57,7 +57,7 @@ verification:
   details: Every SQL block is run by the test suite against PostgreSQL 16, after the previous lessons, and its output is compared with this lesson. Durability was checked against the PostgreSQL 16 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -79,6 +79,9 @@ Real actions take several statements: enrolling a student means adding an enrolm
 ## How it works
 
 ![](media:postgresql/acid.svg)
+
+```diagram steps=postgresql/savepoint
+```
 
 - `BEGIN` starts a transaction; `COMMIT` makes all its changes permanent at once; `ROLLBACK` throws them all away. Without `BEGIN`, every statement is its own transaction (*autocommit*).
 - `SAVEPOINT name` marks a point inside a transaction; `ROLLBACK TO SAVEPOINT name` undoes only what came after it.

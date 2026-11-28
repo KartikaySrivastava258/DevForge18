@@ -73,7 +73,7 @@ verification:
   details: The replication and connection steps are run by the test suite with two postgres:16 containers (on a disposable Docker engine), after the previous lessons, and their output is compared with this lesson. Connection pooling with PgBouncer was checked against PgBouncer's documentation (2026-11-26) but is not executed.
 owner: content-team
 last_reviewed: 2026-11-28
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -94,7 +94,8 @@ One database server is a single point of failure, and busy applications want mor
 
 ## How it works
 
-![](media:postgresql/replication-pooling.svg)
+```diagram steps=postgresql/replication-pooling
+```
 
 - The primary records every change in its **write-ahead log** (WAL). A replica, started from a copy made with `pg_basebackup`, connects to the primary and **streams** the WAL, replaying it continuously.
 - `pg_basebackup -R` writes `standby.signal` and the connection settings, so the copy starts as a **hot standby**: it accepts read-only queries.

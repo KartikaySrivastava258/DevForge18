@@ -1,0 +1,4 @@
+alt: 'A session runs BEGIN; an INSERT that enrols Meera, student 3, in NW301; SAVEPOINT before_nikhil; an INSERT that enrols Nikhil, student 7; ROLLBACK TO SAVEPOINT before_nikhil, which undoes Nikhil''s enrolment; an UPDATE that takes one seat from NW301; and COMMIT. Inside the transaction, Meera''s enrolment and the seat change remain. At COMMIT, the transaction''s records go to the write-ahead log on permanent storage, and then COMMIT returns.'
+caption: 'A savepoint lets you undo part of a transaction; COMMIT makes the rest permanent at once.'
+credit: DevForge 18 content team
+licence: project-content

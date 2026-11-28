@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite against PostgreSQL 16 with the psql client, after the previous lessons, and its output is compared with this lesson. The two-session steps are scripted with pauses so the same transaction finishes first on every run. The isolation table was checked against the PostgreSQL 16 documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -79,6 +79,9 @@ Bugs like these appear only under load, when two requests overlap by millisecond
 ## How it works
 
 ![](media:postgresql/isolation-levels.svg)
+
+```diagram steps=postgresql/lost-update
+```
 
 - **READ COMMITTED** (PostgreSQL's default): each statement sees what was committed before it started. Two transactions can read the same value and overwrite each other's change.
 - **SELECT … FOR UPDATE** locks the selected rows: another transaction that wants to update or lock them waits until the first finishes, then reads the new value.
