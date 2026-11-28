@@ -1,0 +1,9 @@
+figure: rag-pipeline.svg
+title: 'From documents to a prompt'
+steps:
+  - caption: 'Each Document holds a source text and its metadata, here a file name: redis.md, kafka.md and docker.md.'
+  - caption: 'A node parser such as SentenceSplitter cuts each document into nodes (chunks) of at most chunk_size tokens, keeping sentences whole where it can, and copies the metadata to each node.'
+  - caption: 'A VectorStoreIndex embeds every node.'
+  - caption: 'A question arrives: What happens when the TTL of a cache entry runs out?'
+  - caption: 'A retriever embeds the question and returns the similarity_top_k closest nodes.'
+  - caption: 'A query engine puts the retrieved nodes into a prompt template with the question, sends it to the language model, and returns the response together with its source nodes.'

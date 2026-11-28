@@ -1,0 +1,4 @@
+alt: 'Status histories for six work items, SHOP-20 to SHOP-25, are checked before the reports are trusted. SHOP-21 skipped a status, going from To Do to Done, so it has no cycle time. SHOP-22 was reopened after Done and closed again later. SHOP-23 to SHOP-25 were closed on one day, which makes the burndown fall off a cliff. Only after these checks are the reports — velocity, burndown, control chart and work-item age — trusted.'
+caption: 'Skipped statuses, reopened items and bulk closing change every report: detect them first.'
+credit: DevForge 18 content team
+licence: project-content

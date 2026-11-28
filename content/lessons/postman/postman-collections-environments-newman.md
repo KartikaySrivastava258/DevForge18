@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite against a real DevForge server, with Newman 6.2.3 installed from npm; the output shown was recorded from that run, with timings and sizes left out. The Postman application steps were checked against Postman's documentation (2026-11-26) but are not executed, because Postman is a desktop application.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ Clicking through requests by hand does not scale: nobody re-checks the whole API
 
 ## How it works
 
-![](media:postman/newman-run.svg)
+```diagram steps=postman/newman-run
+```
 
 - A collection is a JSON file of requests; each can have a **test script** using `pm.test` and assertions such as `pm.response.to.have.status(200)`.
 - In requests, `{{name}}` is replaced by a variable's value. An environment is a set of variables; scripts read it with `pm.environment.get`.

@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite against a small demonstration API written in this lesson (Node.js, built-in modules only), and its output is compared with this lesson. The OAuth and bearer token rules it follows were checked against RFC 6749 and RFC 6750 on 2026-11-26. Postman's Authorization tab was checked against Postman's documentation, not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ Earlier lessons signed in with a password and a session cookie — right for peo
 
 ## How it works
 
-![](media:postman/auth-flows.svg)
+```diagram steps=postman/auth-flows
+```
 
 - **API key**: a long random string, sent in a header (here `X-API-Key`). Simple, but it usually grants everything and lasts until revoked.
 - **OAuth 2.0 client credentials** (RFC 6749, section 4.4): a program sends its client ID and secret to a **token endpoint** and asks for a **scope**; it receives an **access token** that expires.

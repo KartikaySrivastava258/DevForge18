@@ -1,0 +1,8 @@
+figure: newman-run.svg
+title: 'Newman running a collection'
+steps:
+  - caption: 'A collection is a JSON file of requests. In requests, {{baseUrl}} and {{trackSlug}} are replaced by variables'' values, and each request can have a test script using pm.test.'
+  - caption: 'An environment is a set of variables — here local, which sets baseUrl and trackSlug = kafka. Variables live in scopes (global, collection, environment, data and local), and the narrowest one wins when names clash.'
+  - caption: 'newman run collection.json -e environment.json takes both; --env-var "name=value" sets an environment variable from the command line.'
+  - caption: 'Newman runs every request in order, sending real requests to the DevForge API.'
+  - caption: 'It runs each request''s tests and prints the checks — status is 200, is the requested track — then exits with code 0, or a non-zero code if any check fails.'

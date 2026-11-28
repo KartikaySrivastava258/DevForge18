@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with python:3.12-slim (pinned by digest) and langchain-core 1.8.4; the output shown was recorded from that run. No real model is called. Facts about the classes used were checked against the langchain-core 1.8.4 source and docstrings on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Calling a model directly is one HTTP request. A real application needs more: the
 
 ## How it works
 
-![](media:langchain-llamaindex/chain-parts.svg)
+```diagram steps=langchain-llamaindex/chain-parts
+```
 
 - A **prompt template** turns variables into a list of **messages** (system, human…).
 - A **chat model** takes messages and returns a message. Every provider's model has the same interface, and so do LangChain's **fake** models for tests.

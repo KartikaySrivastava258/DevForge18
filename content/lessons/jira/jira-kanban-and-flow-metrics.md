@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite with the host's Python 3 (standard library only), from nothing, and its output is compared with this lesson. The work items are a made-up sample written in the shape of Jira's REST API changelog (dates, statuses, keys), so no Jira site is needed; with a real site you would fetch the same structure. Checked against Atlassian's REST API reference and report documentation, and the Little's Law paper's metadata (Crossref), on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Boards show where work is *now*; they do not show how work *flows*. Teams that o
 
 ## How it works
 
-![](media:jira/flow-metrics.svg)
+```diagram steps=jira/flow-metrics
+```
 
 - **Status history**: every transition is a changelog entry with a time, `fromString` and `toString`.
 - **Lead time** = done − created. **Cycle time** = done − first moved to an in-progress status. **Throughput** = items finished per week. **WIP** = items in progress on a day.

@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with python:3.12-slim (pinned by digest) and langchain-core 1.8.4, starting from nothing, and its output is compared with this lesson. The model is GenericFakeChatModel replaying scripted replies — a labelled stand-in so each scenario is repeatable; no real model is called. Checked against the LangChain and OWASP documentation and the langchain-core 1.8.4 source on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Models that can only talk cannot look up an order or issue a refund; tools let t
 
 ## How it works
 
-![](media:langchain-llamaindex/agent-loop.svg)
+```diagram steps=langchain-llamaindex/agent-loop
+```
 
 - `@tool` turns a typed, documented function into a tool: its **name**, **description** and **argument schema** are what the model sees.
 - A model that supports tool calling returns an `AIMessage` whose `tool_calls` list names a tool and arguments. Your code runs it and returns a `ToolMessage` with the result.

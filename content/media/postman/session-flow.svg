@@ -66,4 +66,20 @@
     </g>
     <text class="f-small" x="320" y="331" text-anchor="middle">401: the token no longer means anything</text>
   </g>
+  <!-- Each request travels to the server and its response travels back; the cookie rides along. -->
+  <g data-step="1" data-until="1" data-move="-16,-16 452,-16 452,0">
+    <circle class="f-dot-accent" cx="96" cy="84" r="6"/>
+  </g>
+  <g data-step="2" data-until="2" data-move="-16,-16 452,-16 452,0">
+    <circle class="f-dot-accent" cx="96" cy="142" r="6"/>
+  </g>
+  <g data-step="3" data-until="3" data-move="-16,-16 452,-16 452,0">
+    <circle class="f-dot-accent" cx="96" cy="200" r="6"/>
+  </g>
+  <g data-step="4" data-until="4" data-move="-16,-16 452,-16 452,0">
+    <circle class="f-dot-accent" cx="96" cy="258" r="6"/>
+  </g>
+  <g data-step="5" data-move="-16,-16 452,-16 452,0">
+    <circle class="f-dot-accent" cx="96" cy="316" r="6"/>
+  </g>
 </svg>

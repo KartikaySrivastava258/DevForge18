@@ -1,0 +1,8 @@
+figure: newman-ci.svg
+title: 'A CI job that runs the collection'
+steps:
+  - caption: 'In the pipeline, a job first checks out the code.'
+  - caption: 'It starts the API in the background and waits for it.'
+  - caption: 'It runs Newman with an environment pointing at the API. newman run collection.json -d data.csv runs the collection once per data row: column names become variables ({{slug}}), and scripts read the row with pm.iterationData.get("…").'
+  - caption: '--reporters cli,junit --reporter-junit-export file.xml keeps the console output and also writes JUnit XML, the format CI systems such as GitHub Actions (with a test-report action) and Jenkins (with the junit step) understand.'
+  - caption: 'Newman exits with 0 when every test passed and non-zero when any failed, so the CI step fails — and a red result blocks the merge.'

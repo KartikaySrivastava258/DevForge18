@@ -1,0 +1,9 @@
+figure: auth-flows.svg
+title: 'An API key, then a bearer token'
+steps:
+  - caption: 'API key: a long random string, sent in a header (here X-API-Key), which the API checks. Simple, but it usually grants everything and lasts until someone revokes it.'
+  - caption: 'OAuth 2.0 client credentials (RFC 6749, section 4.4): a program sends its client ID and secret to a token endpoint and asks for a scope.'
+  - caption: 'It receives an access token that expires. Tokens are often JWTs: a header, a payload with claims such as scope and exp, and a signature that makes any change detectable.'
+  - caption: 'Bearer token (RFC 6750): the token is sent with the next request as Authorization: Bearer <token>.'
+  - caption: 'A valid token with the right scope gets 200.'
+  - caption: 'An invalid or expired token gets 401 with error="invalid_token"; a valid token lacking the scope gets 403 with error="insufficient_scope".'

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 244">
+  <!-- Checking status histories before trusting the reports, from Reports, cycle time and anti-patterns. -->
+  <g data-step="1">
+    <rect class="f-box-faint" x="12" y="12" width="136" height="220" rx="8"/>
+    <text class="f-small f-strong" x="80" y="32" text-anchor="middle">status histories</text>
+    <rect class="f-box" x="20" y="44" width="120" height="24" rx="4"/>
+    <text class="f-small f-mono" x="80" y="61" text-anchor="middle">SHOP-20</text>
+    <rect class="f-box" x="20" y="74" width="120" height="24" rx="4"/>
+    <text class="f-small f-mono" x="80" y="91" text-anchor="middle">SHOP-21</text>
+    <rect class="f-box" x="20" y="104" width="120" height="24" rx="4"/>
+    <text class="f-small f-mono" x="80" y="121" text-anchor="middle">SHOP-22</text>
+    <rect class="f-box" x="20" y="134" width="120" height="24" rx="4"/>
+    <text class="f-small f-mono" x="80" y="151" text-anchor="middle">SHOP-23</text>
+    <rect class="f-box" x="20" y="164" width="120" height="24" rx="4"/>
+    <text class="f-small f-mono" x="80" y="181" text-anchor="middle">SHOP-24</text>
+    <rect class="f-box" x="20" y="194" width="120" height="24" rx="4"/>
+    <text class="f-small f-mono" x="80" y="211" text-anchor="middle">SHOP-25</text>
+  </g>
+  <g data-step="2">
+    <rect class="f-box-danger" x="172" y="20" width="280" height="60" rx="8"/>
+    <text class="f-small f-strong" x="184" y="42">skipped status</text>
+    <text class="f-small" x="184" y="66">To Do → Done: no cycle time</text>
+  </g>
+  <!-- Each flagged item travels from the histories to the check that catches it. -->
+  <g data-step="2" data-move="-323,47">
+    <rect class="f-box-accent" x="359" y="28" width="88" height="22" rx="4"/>
+    <text class="f-small f-mono" x="403" y="44" text-anchor="middle">SHOP-21</text>
+  </g>
+  <g data-step="3">
+    <rect class="f-box-danger" x="172" y="92" width="280" height="60" rx="8"/>
+    <text class="f-small f-strong" x="184" y="114">reopened</text>
+    <text class="f-small" x="184" y="138">Done → reopened → Done</text>
+  </g>
+  <g data-step="3" data-move="-323,5">
+    <rect class="f-box-accent" x="359" y="100" width="88" height="22" rx="4"/>
+    <text class="f-small f-mono" x="403" y="116" text-anchor="middle">SHOP-22</text>
+  </g>
+  <g data-step="4">
+    <rect class="f-box-danger" x="172" y="164" width="280" height="60" rx="8"/>
+    <text class="f-small f-strong" x="184" y="186">bulk closing</text>
+    <text class="f-small" x="184" y="210">3 closed on one day → cliff</text>
+  </g>
+  <g data-step="4" data-move="-323,-7">
+    <rect class="f-box-accent" x="359" y="172" width="88" height="22" rx="4"/>
+    <text class="f-small f-mono" x="403" y="188" text-anchor="middle">SHOP-23–25</text>
+  </g>
+  <g data-step="5">
+    <rect class="f-box-ok" x="476" y="20" width="152" height="204" rx="8"/>
+    <text class="f-small f-strong" x="552" y="44" text-anchor="middle">reports</text>
+    <text class="f-small" x="552" y="76" text-anchor="middle">velocity</text>
+    <text class="f-small" x="552" y="102" text-anchor="middle">burndown</text>
+    <text class="f-small" x="552" y="128" text-anchor="middle">control chart</text>
+    <text class="f-small" x="552" y="154" text-anchor="middle">work-item age</text>
+    <text class="f-small f-muted" x="552" y="198" text-anchor="middle">after the checks</text>
+    <g>
+      <path class="f-arrow" d="M454 122 L466 122"/>
+      <polygon class="f-head" points="474,122 466,126.5 466,117.5"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,10 @@
+figure: rag-citations.svg
+title: 'A question through a RAG pipeline with citations'
+steps:
+  - caption: 'A user asks a question. The chunks it may be answered from are already indexed: each is a Document with text and metadata (source, section), embedded and stored in a vector store.'
+  - caption: 'Retrieval with scores (similarity_search_with_score) returns chunks and their cosine similarity. A threshold, here 0.5, separates relevant chunks from merely the closest ones.'
+  - caption: 'When nothing passes the threshold, the pipeline abstains and answers "I don''t know" — before spending a model call.'
+  - caption: 'Otherwise the passages go into the prompt as [1] (source#section) text, with the rule "cite like [1]; if the sources do not answer, say so".'
+  - caption: 'The model answers, citing its sources like [n].'
+  - caption: 'The check parses [n] from the answer: every sentence needs a citation, and every n must be a source that was in the prompt.'
+  - caption: 'An answer that passes is shown with its sources; one that fails is rejected or retried.'

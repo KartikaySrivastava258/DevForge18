@@ -1,0 +1,10 @@
+figure: work-item-hierarchy.svg
+title: 'Work items, from epic to Done'
+steps:
+  - caption: 'An epic is "a big user story that needs to be broken down": here DEV-10, Members can sign up online. Each key is the space''s short name and a number.'
+  - caption: 'The epic groups stories, tasks and bugs: two stories (DEV-11 Sign-up form, DEV-12 Reset password), a task (DEV-14 Set up email) and a bug (DEV-13 Reset link opens 404).'
+  - caption: 'A subtask is "a piece of work that is required to complete a task": DEV-15, Write the email text, splits off part of DEV-12.'
+  - caption: 'A workflow is a set of statuses — here To Do, In Progress, In Review and Done — and the transitions allowed between them. DEV-12 starts in To Do.'
+  - caption: 'DEV-12''s status moves on to In Progress.'
+  - caption: 'Next it moves to In Review.'
+  - caption: 'Finally it reaches Done. Every work item moves through the same workflow.'

@@ -1,0 +1,4 @@
+alt: 'A client sends requests to a mock server, Prism, which answers from the OpenAPI document courses-api.yaml: its paths, parameters, and responses with examples. GET /courses/DB201 gets 200 and the documented example. GET /courses/XX999 with the header Prefer: code=404 gets the documented 404 example. GET /courses/db201, with a lower-case code, breaks the parameter''s pattern and gets 422.'
+caption: 'The mock answers from the examples, returns another documented status when asked, and rejects requests that break the contract.'
+credit: DevForge 18 content team
+licence: project-content

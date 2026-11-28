@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Prism 5.16.0 installed from npm into the lab folder, and its output is compared with this lesson. Postman's own mock servers were checked against Postman's documentation (2026-11-26), not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,6 +85,9 @@ Where the analogy breaks: the "cardboard" API answers real HTTP requests, so the
 Teams waste weeks waiting for each other: the frontend waits for the backend, the backend guesses what the frontend needs, and the result does not fit. Agreeing on the API's shape first, in a file both sides can read and run, lets work happen in parallel and makes disagreements visible on day one.
 
 ## How it works
+
+```diagram steps=postman/mock-requests
+```
 
 ![](media:postman/openapi-uses.svg)
 

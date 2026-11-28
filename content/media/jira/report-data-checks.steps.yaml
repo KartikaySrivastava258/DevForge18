@@ -1,0 +1,8 @@
+figure: report-data-checks.svg
+title: 'Checking the data behind the reports'
+steps:
+  - caption: 'Every report is drawn from the work items'' status histories — here the lab''s made-up sample, SHOP-20 to SHOP-25.'
+  - caption: 'Skipped statuses: SHOP-21 went from To Do straight to Done, so it has no cycle time (or zero), which pulls averages down.'
+  - caption: 'Reopened items: SHOP-22 was reopened once — its first Done was 2026-04-02, its final Done 2026-04-09.'
+  - caption: 'Bulk transitions: three items closed on the same day, 2026-04-10, make the burndown a flat line followed by a cliff — items closed in batches, not when they finish.'
+  - caption: 'Skipped statuses, reopened items and bulk transitions change every report — velocity, burndown, control chart and work-item age — so detect them before trusting the numbers.'

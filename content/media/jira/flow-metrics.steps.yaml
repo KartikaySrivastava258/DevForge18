@@ -1,0 +1,11 @@
+figure: flow-metrics.svg
+title: 'One item''s journey, measured'
+steps:
+  - caption: 'A work item is created and waits in To Do. Every transition it makes is recorded as a changelog entry with a time, fromString and toString.'
+  - caption: 'It is first moved to an in-progress status: work has started.'
+  - caption: 'It moves to In Review, where it often waits again.'
+  - caption: 'It reaches Done.'
+  - caption: 'Lead time = done − created: what the customer waits.'
+  - caption: 'Cycle time = done − first moved to an in-progress status: what the team controls.'
+  - caption: 'WIP = items in progress on a day; throughput = items finished per week.'
+  - caption: 'Little''s Law: over a stable period, average WIP = throughput × average cycle time.'

@@ -1,0 +1,8 @@
+figure: injection-and-permissions.svg
+title: 'A request past injected text and restricted data'
+steps:
+  - caption: 'The knowledge base holds a staff handbook, a vendor FAQ carrying injected instructions, an HR-only payroll file and an IT page. Instructions that sit in content the system retrieves, like this FAQ, are indirect injection; a user typing them is direct injection.'
+  - caption: 'Each chunk''s metadata stores an audience, and the user''s permissions are passed as a filter to the search, so restricted chunks such as payroll are never candidates.'
+  - caption: 'Only permitted chunks reach the prompt. The model may obey injected text, but it cannot leak what is not there.'
+  - caption: 'Further defences are signals, not locks. Retrieved text is wrapped in clear delimiters and marked as data, not instructions — this lowers the chance of obedience but does not guarantee it — and passages that look like instructions are logged.'
+  - caption: 'Answers are scanned for things that must never appear, such as salary data, before they are returned; and with least-privilege tools an injected "call delete_account" fails if the agent has no such tool.'

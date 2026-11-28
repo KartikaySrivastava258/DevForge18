@@ -1,0 +1,9 @@
+figure: contract-proxy.svg
+title: 'A request through a validating proxy'
+steps:
+  - caption: 'The contract is an OpenAPI document listing, for each path, the required fields, their types and the possible status codes.'
+  - caption: 'A client or test — curl, or a Newman collection — sends its request to a validating proxy, here Prism in proxy mode, which checks the request against the contract.'
+  - caption: 'The proxy forwards every request to the real API.'
+  - caption: 'The real API''s response comes back through the proxy, which checks it against the contract too.'
+  - caption: 'The response goes on to the client. Running a collection through the proxy turns every functional test into a contract test as well.'
+  - caption: 'With --errors, a mismatch replaces the response with an error describing the violation, down to the exact field.'

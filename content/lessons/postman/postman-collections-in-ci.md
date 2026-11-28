@@ -57,7 +57,7 @@ verification:
   details: The Newman runs are executed by the test suite with Newman 6.2.3 against a real DevForge server, and their output is compared with this lesson; the workflow file is checked by DevForge's workflow checker. Running the workflow needs a repository on GitHub and is not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Clicking **Send** in Postman checks the API once, on one machine, when someone r
 
 ## How it works
 
-![](media:postman/newman-ci.svg)
+```diagram steps=postman/newman-ci
+```
 
 - `newman run collection.json -d data.csv` runs the collection once per data row. Column names become variables (`{{slug}}`), and scripts read the row with `pm.iterationData.get("…")`.
 - `--reporters cli,junit --reporter-junit-export file.xml` keeps the console output and also writes JUnit XML, the format CI systems such as GitHub Actions (with a test-report action) and Jenkins (with the `junit` step) understand.

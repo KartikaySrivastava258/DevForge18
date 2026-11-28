@@ -1,0 +1,9 @@
+figure: mock-requests.svg
+title: 'Three requests to a mock server'
+steps:
+  - caption: 'An OpenAPI document — here courses-api.yaml — lists each path and method, its parameters (with rules such as patterns), and each possible response with a schema and an example.'
+  - caption: 'A mock server answers requests from those examples. Here it is Prism, an open-source mock server, started from the document.'
+  - caption: 'The client asks for a course: GET /courses/DB201.'
+  - caption: 'Prism picks the lowest 2XX response by default: 200 with the documented example, so the frontend can render a course page today.'
+  - caption: 'A client can ask for another documented status with the Prefer header: Prefer: code=404 returns the documented 404 example, so the error screen can be built and tested too.'
+  - caption: 'The mock validates requests against the contract: the lower-case code db201 breaks the parameter''s pattern, so it answers with an error, 422.'

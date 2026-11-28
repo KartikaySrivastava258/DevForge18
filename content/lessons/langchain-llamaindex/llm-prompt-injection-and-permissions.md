@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with python:3.12-slim (pinned by digest), langchain-core 1.8.4 and numpy 2.5.5, starting from nothing, and its output is compared with this lesson. The "obedient model" is a few lines of Python that follow any instruction found in the context — a labelled stand-in for the real risk that a model obeys injected text; the data and the attack are made up for the lab. Checked against the OWASP Top 10 for LLM Applications (2025) and the langchain-core 1.8.4 source on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ RAG assistants read documents written by many people — wikis, tickets, web pag
 
 ## How it works
 
-![](media:langchain-llamaindex/injection-and-permissions.svg)
+```diagram steps=langchain-llamaindex/injection-and-permissions
+```
 
 - **Direct injection**: the user types instructions to override the system's rules. **Indirect injection**: the instructions sit in content the system retrieves or receives.
 - **Permissions at retrieval**: store an `audience` (or groups) in each chunk's metadata and pass the user's permissions as a **filter** to the search; restricted chunks are never candidates.
