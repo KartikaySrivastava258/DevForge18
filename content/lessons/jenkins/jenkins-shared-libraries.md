@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with Jenkins 2.580.2 LTS and pinned plugins (pipeline-groovy-lib 822.vc95f70dea_db_7, git 5.11.0, from the earlier lessons), after the Configuration as Code lesson, and its output is compared with this lesson. The library repository is served over HTTP by busybox httpd. Checked against the Jenkins handbook and Git documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Fifty repositories with fifty slightly different Jenkinsfiles drift: one team ad
 
 ## How it works
 
-![](media:jenkins/shared-library.svg)
+```diagram steps=jenkins/shared-library
+```
 
 - Layout: `vars/name.groovy` defines a **global step** `name(…)` (its `call` method); `src/` holds Groovy classes (`org/devforge/Versions.groovy`); `resources/` holds data files.
 - A **global library** is registered (here in JCasC under `globalLibraries`) with a name, a Git repository, a **default version** (a tag or branch) and whether pipelines may override it.

@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with Jenkins 2.580.2 LTS and pinned plugins (from the previous lesson) and jenkins/inbound-agent 3395.v6e5377b_0fb_3c-4-jdk21 pinned by digest, after the previous lesson, and its output is compared with this lesson. Docker- and Kubernetes-based agents are described from the documentation, not executed. Checked against the Jenkins handbook and the agent image README on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ A single Jenkins running builds on itself runs out of capacity, mixes tool versi
 
 ## How it works
 
-![](media:jenkins/agents.svg)
+```diagram steps=jenkins/agents
+```
 
 - The **built-in node** (the controller itself) gets `numExecutors: 0`, so no build runs there.
 - A **permanent agent** is declared in JCasC with a name, labels, a working directory and executors. An **inbound** agent connects *to* the controller — here over WebSocket on the normal HTTP port — authenticating with a secret.

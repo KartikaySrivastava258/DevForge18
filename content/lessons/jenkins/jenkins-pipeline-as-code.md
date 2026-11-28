@@ -58,7 +58,7 @@ verification:
   details: Creating and committing the Jenkinsfile in the practice repository is run by the test suite and its output is compared with this lesson; every Jenkinsfile shown here is checked by DevForge's Jenkinsfile checker. Running the pipeline in the Jenkins web interface was written from the Jenkins documentation and is not executed.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -77,7 +77,8 @@ Jobs configured by clicking through web forms cannot be reviewed, are hard to co
 
 ## How it works
 
-![](media:jenkins/jenkinsfile-anatomy.svg)
+```diagram steps=jenkins/jenkinsfile-anatomy
+```
 
 
 This is the **declarative** syntax — structured and checked by Jenkins before it runs. (Jenkins also supports a *scripted* syntax, which is plain Groovy code; declarative is recommended for most pipelines.)

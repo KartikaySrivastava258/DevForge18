@@ -1,0 +1,8 @@
+figure: security-check.svg
+title: 'How Jenkins checks a request'
+steps:
+  - caption: 'A script asks Jenkins to build the job release, authenticated as dev with an API token. Requests that use an API token need no CSRF crumb.'
+  - caption: 'The security realm decides who you are. Here it is Jenkins'' own user database, and the request is from dev.'
+  - caption: 'The authorization strategy decides what you may do. Here it is the matrix of users and permissions from the matrix-auth plugin; a token carries its user''s permissions.'
+  - caption: 'dev may build, so the request is accepted with 201 and the build starts. The build records that it was started by user dev.'
+  - caption: 'The same request with viewer''s API token is checked the same way, but viewer may not build, so it is refused with 403.'

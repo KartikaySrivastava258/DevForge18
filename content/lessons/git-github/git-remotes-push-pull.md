@@ -66,7 +66,7 @@ verification:
   details: Every command marked runnable is executed by the test suite with Git 2.43 (and in CI), continuing from the previous lesson's repository, with fixed commit dates so the commit IDs shown here are reproduced exactly.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ So far your history lives on one computer. If the laptop is lost, so is the work
 
 ## How it works
 
-![](media:git-github/remotes.svg)
+```diagram steps=git-github/remotes
+```
 
 
 - **origin** is the conventional name for your main remote.

@@ -1,32 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 236">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 244">
   <!-- Git's three areas, from What Git is, and setting it up. -->
   <rect class="f-box" x="16" y="16" width="180" height="76" rx="8"/>
   <text class="f-strong" x="106" y="42" text-anchor="middle">Working tree</text>
   <text class="f-small f-muted" x="106" y="62" text-anchor="middle">files you edit</text>
-  <line class="f-line f-dashed" x1="106" y1="92" x2="106" y2="226"/>
+  <line class="f-line f-dashed" x1="106" y1="92" x2="106" y2="236"/>
   <rect class="f-box" x="230" y="16" width="180" height="76" rx="8"/>
   <text class="f-strong" x="320" y="42" text-anchor="middle">Staging area</text>
   <text class="f-small f-muted" x="320" y="62" text-anchor="middle">the next commit,</text>
   <text class="f-small f-muted" x="320" y="78" text-anchor="middle">being assembled</text>
-  <line class="f-line f-dashed" x1="320" y1="92" x2="320" y2="226"/>
+  <line class="f-line f-dashed" x1="320" y1="92" x2="320" y2="236"/>
   <rect class="f-box" x="444" y="16" width="180" height="76" rx="8"/>
   <text class="f-strong" x="534" y="42" text-anchor="middle">Repository (.git)</text>
   <text class="f-small f-muted" x="534" y="62" text-anchor="middle">every commit,</text>
   <text class="f-small f-muted" x="534" y="78" text-anchor="middle">permanently</text>
-  <line class="f-line f-dashed" x1="534" y1="92" x2="534" y2="226"/>
-  <g>
-    <path class="f-arrow" d="M106 130 L312 130"/>
-    <polygon class="f-head" points="320,130 312,134.5 312,125.5"/>
+  <line class="f-line f-dashed" x1="534" y1="92" x2="534" y2="236"/>
+  <!-- Your edits, in the working tree. -->
+  <g data-step="1" data-until="1">
+    <rect class="f-box-accent" x="72" y="104" width="68" height="22" rx="6"/>
+    <text class="f-small" x="106" y="119" text-anchor="middle">edits</text>
   </g>
-  <text class="f-mono" x="213" y="121" text-anchor="middle">git add</text>
-  <g>
-    <path class="f-arrow" d="M320 170 L526 170"/>
-    <polygon class="f-head" points="534,170 526,174.5 526,165.5"/>
+  <g data-step="2">
+    <path class="f-arrow" d="M106 156 L312 156"/>
+    <polygon class="f-head" points="320,156 312,160.5 312,151.5"/>
+    <text class="f-mono" x="213" y="147" text-anchor="middle">git add</text>
   </g>
-  <text class="f-mono" x="427" y="161" text-anchor="middle">git commit</text>
-  <g>
-    <path class="f-arrow" d="M534 210 L114 210"/>
-    <polygon class="f-head" points="106,210 114,205.5 114,214.5"/>
+  <!-- The staged changes travel to the staging area. -->
+  <g data-step="2" data-until="2" data-move="-214,0">
+    <rect class="f-box-accent" x="286" y="104" width="68" height="22" rx="6"/>
+    <text class="f-small" x="320" y="119" text-anchor="middle">edits</text>
   </g>
-  <text class="f-mono" x="213" y="201" text-anchor="middle">git restore / git switch</text>
+  <g data-step="3">
+    <path class="f-arrow" d="M320 194 L526 194"/>
+    <polygon class="f-head" points="534,194 526,198.5 526,189.5"/>
+    <text class="f-mono" x="427" y="185" text-anchor="middle">git commit</text>
+  </g>
+  <!-- They become a commit in the repository, identified by its hash. -->
+  <g data-step="3" data-move="-214,0">
+    <rect class="f-box-ok" x="490" y="104" width="88" height="22" rx="6"/>
+    <text class="f-small f-mono" x="534" y="120" text-anchor="middle">3f2c1a9…</text>
+  </g>
+  <g data-step="4">
+    <path class="f-arrow" d="M534 232 L114 232"/>
+    <polygon class="f-head" points="106,232 114,227.5 114,236.5"/>
+    <text class="f-mono" x="213" y="223" text-anchor="middle">git restore / git switch</text>
+  </g>
+  <!-- Files come back from the repository into the working tree. -->
+  <g data-step="4" data-move="428,0">
+    <rect class="f-box-accent" x="72" y="104" width="68" height="22" rx="6"/>
+    <text class="f-small" x="106" y="119" text-anchor="middle">files</text>
+  </g>
 </svg>

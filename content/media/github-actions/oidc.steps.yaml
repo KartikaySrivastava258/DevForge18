@@ -1,0 +1,8 @@
+figure: oidc.svg
+title: 'Exchanging an OIDC token for temporary credentials'
+steps:
+  - caption: 'The job has no stored secret. It needs permissions: id-token: write, which only lets it request a token, not change anything.'
+  - caption: 'GitHub''s issuer, https://token.actions.githubusercontent.com, signs a JWT that lasts minutes, with claims such as iss, aud and sub. For a job with environment: production, sub is repo:OWNER/REPO:environment:production.'
+  - caption: 'aws-actions/configure-aws-credentials sends the token to AWS STS together with role-to-assume.'
+  - caption: 'AWS checks the signature and then the role''s trust policy conditions, typically StringEquals on aud and on token.actions.githubusercontent.com:sub.'
+  - caption: 'If they match, AWS returns temporary credentials to the job; they expire on their own. No stored key: each job proves who it is, and the cloud decides per job.'

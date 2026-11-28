@@ -1,0 +1,8 @@
+figure: agents.svg
+title: 'How the controller hands builds to agents'
+steps:
+  - caption: 'The built-in node, the controller itself, gets numExecutors: 0, so no build runs there. The controller only schedules.'
+  - caption: 'agent-1 is a permanent agent declared in JCasC with a name, labels, a working directory and executors: here a container with the label linux and 1 executor. It is an inbound agent: it connects in to the controller over WebSocket on the normal HTTP port, authenticating with its secret.'
+  - caption: 'agent { label ''linux'' } asks for any executor on a node with that label. agent-1 has one, so the build on-agent #1 runs there.'
+  - caption: 'needs-windows asks for the label windows, and no node has it. The build waits in the queue, and the queue records why: there are no nodes with the label ''windows''.'
+  - caption: 'Labels route stages to agents. Beyond static agents, the Docker Pipeline plugin runs stages inside containers on an agent with Docker, and the Kubernetes plugin starts a fresh Pod per build: clean, disposable build environments.'

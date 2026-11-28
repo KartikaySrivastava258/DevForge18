@@ -58,7 +58,7 @@ verification:
   details: The local commands — writing the composite action and its script, running the script as the action's step would, and writing a reusable workflow and its callers — run in the test suite and their output is compared with this lesson. DevForge's workflow checker validates the action (composite steps, shell, input handling) and the workflows, including that each call to the reusable workflow passes exactly the inputs it declares. Running them on GitHub is checked against GitHub Docs (2026-11-26) but not executed, because it needs github.com.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -77,7 +77,8 @@ Copy-pasted CI drifts: one repository pins an action, another forgets; a securit
 
 ## How it works
 
-![](media:github-actions/reuse.svg)
+```diagram steps=github-actions/reuse
+```
 
 - A **composite action** is a folder with `action.yml` whose `runs.using` is `composite`. Its steps run inside the calling job. Every `run` step needs a `shell`; inputs (`${{ inputs.x }}`) should reach scripts through `env`.
 - A **reusable workflow** is a file in `.github/workflows/` with `on: workflow_call`, declaring `inputs` (typed, required or with defaults), `secrets` and `outputs`. A caller uses it as a **job**: `uses: ./.github/workflows/node-ci.yml` (or `owner/repo/.github/workflows/file.yml@ref`), with `with:` and `secrets:`.

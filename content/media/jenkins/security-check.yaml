@@ -1,0 +1,4 @@
+alt: 'A script sends a request with an API token and no crumb. The security realm, Jenkins'' own user database, decides who is asking; the authorization strategy, the matrix from the matrix-auth plugin, decides what that user may do. A request from dev is accepted with 201 and the build starts; the same request with viewer''s token is refused with 403.'
+caption: 'Every request is checked twice: who you are, then what you may do.'
+credit: DevForge 18 content team
+licence: project-content

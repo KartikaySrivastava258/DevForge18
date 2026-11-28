@@ -58,7 +58,7 @@ verification:
   details: Every command marked runnable is executed by the test suite with Git 2.43 (and in CI) in an isolated home directory, and its output is compared with the output shown here.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -88,7 +88,8 @@ Nobody is sure which file is current, what changed between versions, or who chan
 
 Git manages work in three areas:
 
-![](media:git-github/three-areas.svg)
+```diagram steps=git-github/three-areas
+```
 
 
 1. **Working tree** — the ordinary files in your project folder. You edit them with any editor.

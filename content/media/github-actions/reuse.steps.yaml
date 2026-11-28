@@ -1,0 +1,7 @@
+figure: reuse.svg
+title: 'Shared jobs and shared steps'
+steps:
+  - caption: 'A reusable workflow, here node-ci.yml, is a file in .github/workflows/ with on: workflow_call. It declares inputs (typed, required or with defaults), secrets and outputs.'
+  - caption: 'A caller uses it as a job: ci.yml has uses: ./.github/workflows/node-ci.yml and passes inputs with with: (and secrets with secrets:). Reusable workflows can be called with a matrix, so ci.yml runs it for Node.js 20 and 22.'
+  - caption: 'nightly.yml calls the same workflow with node-version: 22.'
+  - caption: 'The shared job uses the composite action check-title: a folder with action.yml whose runs.using is composite. Its steps run inside the calling job, and inputs should reach scripts through env. Workflows call jobs; jobs call actions.'

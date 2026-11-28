@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with Jenkins 2.580.2 LTS and pinned plugins (matrix-auth 3.3 and the others from the Configuration as Code lesson), after that lesson, and its output is compared with this lesson. Checked against the Jenkins security documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -94,6 +94,9 @@ Jenkins stores deployment credentials, cloud keys and signing secrets, and runs 
 ## How it works
 
 ![](media:jenkins/security.svg)
+
+```diagram steps=jenkins/security-check
+```
 
 - **Security realm** (who you are: here Jenkins' own user database) and **authorization strategy** (what you may do: here the matrix of users and permissions, from the matrix-auth plugin) are both set in JCasC.
 - Permissions are named like `Overall/Read`, `Job/Build`, `Overall/Administer`; Administer includes everything — including the **script console**, which runs code on the controller.

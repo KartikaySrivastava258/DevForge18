@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Git, after the earlier lessons, and its output is compared with this lesson. The interactive rebase is driven by an autosquash todo list accepted as Git proposes it, so it runs without an editor.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Branches drift from `main`, and pull requests fill up with "fix typo" commits. A
 
 ## How it works
 
-![](media:git-github/rebase.svg)
+```diagram steps=git-github/rebase
+```
 
 - `git rebase main` finds where your branch left `main`, sets your changes aside, moves your branch to `main`'s tip, and replays each change as a new commit.
 - `git commit --fixup <commit>` makes a commit titled `fixup! <title>`. A later `git rebase -i --autosquash` puts it right after its target and folds it in.

@@ -57,7 +57,7 @@ verification:
   details: The local commands — writing the project and workflow, building, and computing a stand-in for the cache key — run in the test suite and their output is compared with this lesson; the workflow is validated by DevForge's workflow checker. How caching and artifacts behave on GitHub was checked against GitHub Docs and the actions' releases (2026-11-26), but is not run, because it needs github.com.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Without caching, every run downloads every dependency again — minutes of waiti
 
 ## How it works
 
-![](media:github-actions/cache-artifact.svg)
+```diagram steps=github-actions/cache-artifact
+```
 
 - `actions/cache` restores a cache whose `key` matches exactly — a **cache hit** — and saves a new one at the end of the job if there was none. If no key matches, it tries `restore-keys` as prefixes and uses the most recent match.
 - The key usually includes `hashFiles('package-lock.json')`, a hash of the lockfile: same dependencies, same key; changed dependencies, new key. Existing caches cannot be changed.

@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with Jenkins 2.580.2 LTS and pinned plugins (workflow-aggregator 608.v67378e9d3db_1, configuration-as-code 2148.v9d0c041b_a_13c, job-dsl 3732.v9a_c49a_61a_313, pipeline-groovy-lib 822.vc95f70dea_db_7, git 5.11.0, matrix-auth 3.3), after the first Jenkins lesson, and its output is compared with this lesson. Behaviour was checked against the Jenkins handbook and the image's README on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -93,7 +93,8 @@ Jenkins servers grow by clicks: a plugin here, a setting there, a job copied fro
 
 ## How it works
 
-![](media:jenkins/casc.svg)
+```diagram steps=jenkins/casc
+```
 
 - `jenkins-plugin-cli -f plugins.txt` in a Dockerfile installs plugins (and their dependencies) at the listed versions into the image.
 - `-Djenkins.install.runSetupWizard=false` skips the browser setup; `CASC_JENKINS_CONFIG` points to the YAML. Values such as `${ADMIN_PASSWORD}` are read from the environment, so secrets stay out of the file.

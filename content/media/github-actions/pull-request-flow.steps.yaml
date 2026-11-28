@@ -1,0 +1,8 @@
+figure: pull-request-flow.svg
+title: 'From a branch to main through a pull request'
+steps:
+  - caption: 'Work happens on a branch. git switch -c improve-readme creates the branch and moves to it.'
+  - caption: 'You push the branch and open a pull request, which proposes merging it into main.'
+  - caption: 'The workflow listens for pull_request, so CI checks the change automatically. A required check makes passing CI a condition for merging: GitHub disables merging until the check is green.'
+  - caption: 'Many teams also require at least one approving review.'
+  - caption: 'When the checks and the review have succeeded, the pull request is merged and the change reaches main.'

@@ -1,0 +1,7 @@
+figure: undo-map.svg
+title: 'The further a change has travelled, the gentler the undo'
+steps:
+  - caption: 'Edits you have not staged are in the working folder. git restore <file> puts back the last committed (or staged) version; your edits are not saved anywhere.'
+  - caption: 'Once staged, the change is part of what the next commit will contain. git restore --staged <file> takes the file out of the staging area and keeps your edits.'
+  - caption: 'Once committed locally, git reset moves the branch back. --soft keeps the changes staged, --mixed (the default) keeps them in your folder, and --hard throws them away.'
+  - caption: 'Once pushed, git revert <commit> records a new commit that reverses the old one. History only grows, so everyone can simply pull it.'

@@ -1,0 +1,8 @@
+figure: rebase.svg
+title: 'What git rebase main does'
+steps:
+  - caption: 'Before: the branch topic left main at commit B and has commits C and D. Since then, main has moved on to M.'
+  - caption: 'git rebase main finds where topic left main, sets topic''s changes aside and moves topic to main''s tip, M.'
+  - caption: 'It replays the first change on top of M as a new commit, C''. A rebase does not move commits; it makes new copies.'
+  - caption: 'D is replayed as D'' and topic now points at it. C'' and D'' have new IDs: the rebase rewrote history.'
+  - caption: 'Rewritten commits differ from what the remote has, so the next push must be forced. --force-with-lease only overwrites the remote branch if nobody else has pushed to it since you last fetched.'

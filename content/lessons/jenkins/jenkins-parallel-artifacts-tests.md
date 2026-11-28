@@ -65,7 +65,7 @@ verification:
   details: Writing and running the test script, writing the Jenkinsfile and committing it in the practice repository are run by the test suite and their output is compared with this lesson; every Jenkinsfile shown is checked by DevForge's Jenkinsfile checker. Running the pipeline in Jenkins was checked against the Jenkins documentation (2026-11-26) but is not executed, because it needs a Jenkins with agents.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ Pipelines grow: lint, unit tests, integration tests, a build. Run one after anot
 
 ## How it works
 
-![](media:jenkins/parallel-stages.svg)
+```diagram steps=jenkins/parallel-stages
+```
 
 - In a declarative pipeline, a stage can contain `parallel { stage(…) { … } stage(…) { … } }`. The branches run at the same time when executors are free.
 - An **executor** is a slot for running a task on a node; a node's number of executors is how many tasks it can run at once. `agent { label 'linux' }` asks for a node with that label.

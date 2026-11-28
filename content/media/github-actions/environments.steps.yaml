@@ -1,0 +1,8 @@
+figure: environments.svg
+title: 'Build once, promote the digest'
+steps:
+  - caption: 'The build job outputs the image digest.'
+  - caption: 'needs: chains build to staging, and the digest is passed forward as an output. The staging job opts in to the environment staging, gets its variables and secrets, and deploys the digest.'
+  - caption: 'The production environment has protection rules: required reviewers, a wait timer, and which branches may deploy to it (here main). A job for production waits until the rules pass.'
+  - caption: 'Once the rules pass, the job gets production''s secrets and deploys the same digest that staging ran. GitHub records a deployment with its status and URL.'
+  - caption: 'concurrency: with one group per environment queues deployments instead of running two at once. A rollback redeploys a previous digest.'

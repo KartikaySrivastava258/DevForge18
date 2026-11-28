@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite with Git, after the earlier lessons, and its output is compared with this lesson.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -87,7 +87,8 @@ Work happens in parallel: a bug fix, a new feature, an experiment. If everyone c
 
 ## How it works
 
-![](media:git-github/branch-merge.svg)
+```diagram steps=git-github/branch-merge
+```
 
 - A branch is a name for one commit. `HEAD` is Git's name for "the branch you are on now".
 - `git switch -c name` creates a branch at the current commit and switches to it. Committing then moves that branch forward; other branches stay where they were.

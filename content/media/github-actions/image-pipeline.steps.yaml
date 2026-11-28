@@ -1,0 +1,7 @@
+figure: image-pipeline.svg
+title: 'From commit to deployable digest'
+steps:
+  - caption: 'The pipeline starts from a commit, here one tagged v1.2.0 for a release.'
+  - caption: 'The image is built once, with the OCI standard labels org.opencontainers.image.source, .revision and .version linking it to its repository and commit. Pull requests build but do not push.'
+  - caption: 'The image is pushed to GitHub Container Registry with the job''s GITHUB_TOKEN, which needs packages: write. docker/metadata-action computes its tags from the Git context: sha-<commit> for exactly which code, the branch name main, and for the release tag v1.2.0 the tags 1.2.0, 1.2 and 1.'
+  - caption: 'The registry returns a digest, sha256:…, for each pushed manifest, and docker/build-push-action outputs it. The tags are names for that one digest: tags like main and 1 move, the digest never does, so deployments should use the digest.'
