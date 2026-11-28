@@ -1,0 +1,8 @@
+figure: timeouts-and-callbacks.svg
+title: 'Timeouts, retries and callbacks in three cases'
+steps:
+  - caption: 'Task export has execution_timeout = 3 s and one retry. Try 1 runs for 3 seconds and raises AirflowTaskTimeout; the task supervisor enforces the timeout from outside the task process.'
+  - caption: 'A timeout follows the task''s retry rules like any other failure: try 2 starts, and times out the same way.'
+  - caption: 'Task callbacks run with the task and receive a context (task instance, run, exception…): on_retry_callback after try 1, on_failure_callback after try 2.'
+  - caption: 'Task validate has three retries but raises AirflowFailException, which fails at once, ignoring retries. on_failure_callback runs.'
+  - caption: 'DAG slow_report has dagrun_timeout = 10 s. After 10 seconds the run is marked failed and the running task build is skipped; the DAG''s on_failure_callback runs when the run finishes, with reason = timed_out.'

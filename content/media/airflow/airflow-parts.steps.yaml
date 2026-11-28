@@ -1,0 +1,7 @@
+figure: airflow-parts.svg
+title: 'From a DAG file to a finished task'
+steps:
+  - caption: 'A DAG file is Python. The DAG processor, a separate process, parses it and stores the DAG in Airflow''s metadata database.'
+  - caption: 'The scheduler reads the database, creates DAG runs (from the schedule, or when triggered), decides which tasks are ready and hands them to its executor, which sends them to a worker.'
+  - caption: 'The worker runs each task in a new process. The task reports its state back through the API server — in Airflow 3, task code never reaches the database directly.'
+  - caption: 'The same API server serves the web interface and the REST API, which you reach with a browser or curl.'

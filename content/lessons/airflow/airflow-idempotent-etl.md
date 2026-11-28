@@ -59,7 +59,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official apache/airflow:slim-3.4.0-python3.12 image (pinned by digest) running airflow standalone, starting from nothing, and its output is compared with this lesson. A SQLite file stands in for the warehouse, so no database server is needed; the same statements work on PostgreSQL. Checked against the Airflow 3.4.0 documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ Pipelines fail halfway, sources send corrections, and bugs are fixed after the f
 
 ## How it works
 
-![](media:airflow/idempotent-load.svg)
+```diagram steps=airflow/idempotent-load
+```
 
 - **Use the run's date**: `ds` (the logical date as `YYYY-MM-DD`) or `data_interval_start` / `data_interval_end`, never `datetime.now()`. A rerun of the 2 January run must still process 2 January. With Airflow 3's default timetable a daily run's logical date is its trigger time (see *Schedules, logical dates and catchup*), so a run at midnight that should load the day before computes it from `ds` — still from the run, never from the clock.
 - **Replace, don't append**: in one transaction, delete the target partition (`WHERE day = ds`) and insert the fresh rows — or write to a new partition and swap it in.

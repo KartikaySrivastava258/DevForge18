@@ -1,0 +1,9 @@
+figure: xcom-and-storage.svg
+title: 'Passing a reference between two tasks'
+steps:
+  - caption: 'The extract task writes 245 KB of orders to a file in the data lake, named after the run. ObjectStoragePath opens file://, s3://, gs:// and other URLs with one interface.'
+  - caption: 'extract returns only the file''s path. A @task function''s return value is pushed as an XCom with key return_value: here a few bytes.'
+  - caption: 'Passing it to summarize (summarize(extract())) pulls the path, and summarize reads the file. The tasks exchange the path, not the data.'
+  - caption: 'The default backend stores XComs in the metadata database, so they must be serialisable and should stay small: counts, IDs, paths.'
+  - caption: 'With the object-storage XCom backend, values larger than xcom_objectstorage_threshold (4096 bytes here), such as a 785 KB list of orders, are stored at xcom_objectstorage_path; the database keeps only a reference.'
+  - caption: 'Retries clear the XComs of the failed task, so an attempt never sees what an earlier failed attempt pushed: XComs cannot carry progress.'

@@ -1,0 +1,9 @@
+figure: components.svg
+title: 'Airflow 3''s components around one database'
+steps:
+  - caption: 'The metadata database (PostgreSQL or MySQL in production) holds DAG runs, task states, serialised DAGs and connections.'
+  - caption: 'The DAG processor parses DAG files and stores serialised DAGs in the database.'
+  - caption: 'The scheduler creates runs and queues tasks. You can run several schedulers for availability.'
+  - caption: 'The scheduler''s executor runs the tasks: LocalExecutor as processes on the scheduler''s machine, limited by parallelism; CeleryExecutor through a queue and long-running workers; KubernetesExecutor as a pod per task.'
+  - caption: 'The API server serves the REST API, the web UI and the execution API that tasks use. Every component uses the database except workers, which talk to the execution API in Airflow 3.'
+  - caption: 'The triggerer runs deferred tasks, which wait without occupying a worker.'
