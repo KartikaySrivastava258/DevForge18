@@ -1,0 +1,8 @@
+figure: remotes.svg
+title: 'How commits travel through a remote'
+steps:
+  - caption: 'Everyone shares work through the remote. origin is the conventional name for your main remote, and origin/main is your local record of where the remote''s main branch was the last time you talked to it.'
+  - caption: 'git push uploads your commits and moves the remote''s main forward — but only if that does not discard commits you have not seen.'
+  - caption: 'Your teammate runs git pull: a fetch, then the new commits are integrated into their branch.'
+  - caption: 'Your teammate commits and pushes, so the remote''s main moves forward again.'
+  - caption: 'git fetch downloads the new commit and updates origin/main; your own main and files stay unchanged. git pull would also integrate it into your branch.'

@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite with Git, after the earlier lessons, and its output is compared with this lesson.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Everyone commits the wrong thing, stages the wrong file, or pushes a bug. Using 
 
 ## How it works
 
-![](media:git-github/undo-map.svg)
+```diagram steps=git-github/undo-map
+```
 
 - **Working folder** — edits you have not staged. `git restore <file>` puts back the last committed (or staged) version; your edits are not saved anywhere.
 - **Staging area** — what the next commit will contain. `git restore --staged <file>` takes a file out of it and keeps your edits.

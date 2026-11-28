@@ -1,0 +1,8 @@
+figure: pull-request-flow.svg
+title: 'The path of a change through a pull request'
+steps:
+  - caption: 'You create a branch with git switch -c, commit your work and push the branch with git push -u.'
+  - caption: 'You open a pull request from the branch (the compare branch) into a base branch, usually main. It shows the three-dot diff: the changes between the merge base, where the branch left main, and the branch''s latest commit.'
+  - caption: 'Reviewers comment, approve or request changes, and checks such as GitHub Actions run.'
+  - caption: 'When changes are requested, you push more commits to the branch, and they appear in the pull request.'
+  - caption: 'The pull request is merged with one of GitHub''s three merge methods: a merge commit, squash and merge (one new commit), or rebase and merge (each commit replayed onto the base).'

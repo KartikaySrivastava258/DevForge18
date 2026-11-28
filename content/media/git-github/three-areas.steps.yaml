@@ -1,0 +1,7 @@
+figure: three-areas.svg
+title: 'How a change moves through Git''s three areas'
+steps:
+  - caption: 'You edit the ordinary files in your project folder, the working tree, with any editor.'
+  - caption: 'git add places the changes you want in the next commit in the staging area, also called the index. Other edits can stay behind for later.'
+  - caption: 'git commit turns the staged changes into a new commit in the repository, the hidden .git folder. Git identifies the commit by a hash calculated from its contents, such as 3f2c1a9….'
+  - caption: 'git restore or git switch bring files from the repository back into the working tree.'

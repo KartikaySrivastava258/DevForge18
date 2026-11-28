@@ -1,0 +1,8 @@
+figure: branch-merge.svg
+title: 'How branches move and merge'
+steps:
+  - caption: 'A branch is a name for one commit. Here main points at commit B. Arrows point from a commit to its parent.'
+  - caption: 'git switch -c glossary creates a branch at the current commit and switches to it. Committing C then moves glossary forward; main stays where it was.'
+  - caption: 'git merge glossary, run on main: main has no commits of its own since glossary started, so Git just moves main forward to C. This is a fast-forward.'
+  - caption: 'In the second case both sides have new commits after C: the branch faq has D and main has E.'
+  - caption: 'git merge faq combines them and records a new merge commit M with two parents, D and E. main moves to M.'

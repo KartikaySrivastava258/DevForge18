@@ -66,7 +66,7 @@ verification:
   details: Every Git command is run by the test suite, after the earlier lessons, and its output is compared with this lesson. Opening, reviewing and merging the pull request on GitHub were checked against GitHub's documentation (2026-11-26) but are not executed, because they need a GitHub account.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -87,7 +87,8 @@ Without review, mistakes go straight into `main`, and knowledge stays in one hea
 
 ## How it works
 
-![](media:git-github/pull-request-flow.svg)
+```diagram steps=git-github/pull-request-flow
+```
 
 - You push a branch and open a pull request from it (the *compare* branch) into a *base* branch, usually `main`. A **draft** pull request shares work in progress; GitHub's documentation notes drafts cannot be merged.
 - The pull request shows the **three-dot diff**: the changes between the *merge base* (where the branch left `main`) and the branch's latest commit.

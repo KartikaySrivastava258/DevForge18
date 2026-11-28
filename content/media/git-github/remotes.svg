@@ -2,38 +2,56 @@
   <!-- Remotes, from Sharing work with remotes, push and pull. -->
   <rect class="f-box" x="16" y="16" width="140" height="168" rx="8"/>
   <text class="f-strong" x="86" y="40" text-anchor="middle">Your laptop</text>
-  <rect class="f-box-accent" x="30" y="74" width="112" height="30" rx="15"/>
+  <rect class="f-box" x="30" y="74" width="112" height="30" rx="15"/>
   <text class="f-mono" x="86" y="94" text-anchor="middle">main</text>
-  <rect class="f-box-faint" x="30" y="118" width="112" height="30" rx="15"/>
-  <text class="f-mono" x="86" y="138" text-anchor="middle">origin/main</text>
   <rect class="f-box" x="250" y="16" width="140" height="168" rx="8"/>
   <text class="f-strong" x="320" y="40" text-anchor="middle">Remote</text>
   <text class="f-small f-muted" x="320" y="58" text-anchor="middle">e.g. GitHub</text>
-  <rect class="f-box-accent" x="264" y="74" width="112" height="30" rx="15"/>
+  <rect class="f-box" x="264" y="74" width="112" height="30" rx="15"/>
   <text class="f-mono" x="320" y="94" text-anchor="middle">main</text>
   <rect class="f-box" x="484" y="16" width="140" height="168" rx="8"/>
   <text class="f-strong" x="554" y="40" text-anchor="middle">Teammate's laptop</text>
-  <rect class="f-box-accent" x="498" y="74" width="112" height="30" rx="15"/>
+  <rect class="f-box" x="498" y="74" width="112" height="30" rx="15"/>
   <text class="f-mono" x="554" y="94" text-anchor="middle">main</text>
-  <g>
+  <g data-step="1">
+    <rect class="f-box-faint" x="30" y="118" width="112" height="30" rx="15"/>
+    <text class="f-mono" x="86" y="138" text-anchor="middle">origin/main</text>
+    <text class="f-small f-mono f-muted" x="320" y="128" text-anchor="middle">origin</text>
+  </g>
+  <g data-step="2">
     <path class="f-arrow" d="M158 82 L240 82"/>
     <polygon class="f-head" points="248,82 240,86.5 240,77.5"/>
+    <text class="f-mono" x="203" y="73" text-anchor="middle">git push</text>
   </g>
-  <text class="f-mono" x="203" y="73" text-anchor="middle">git push</text>
-  <g>
-    <path class="f-arrow" d="M248 134 L166 134"/>
-    <polygon class="f-head" points="158,134 166,129.5 166,138.5"/>
+  <!-- Your commit travels to the remote's main. -->
+  <g data-step="2" data-until="2" data-move="-164,0">
+    <circle class="f-dot-accent" cx="284" cy="89" r="6"/>
   </g>
-  <text class="f-mono" x="203" y="154" text-anchor="middle">git fetch</text>
-  <text class="f-mono" x="203" y="172" text-anchor="middle">or git pull</text>
-  <g>
+  <g data-step="3">
     <path class="f-arrow" d="M392 82 L474 82"/>
     <polygon class="f-head" points="482,82 474,86.5 474,77.5"/>
+    <text class="f-mono" x="437" y="73" text-anchor="middle">git pull</text>
   </g>
-  <text class="f-mono" x="437" y="73" text-anchor="middle">git pull</text>
-  <g>
+  <g data-step="3" data-until="3" data-move="-162,0">
+    <circle class="f-dot-accent" cx="518" cy="89" r="6"/>
+  </g>
+  <g data-step="4">
     <path class="f-arrow" d="M482 134 L400 134"/>
     <polygon class="f-head" points="392,134 400,129.5 400,138.5"/>
+    <text class="f-mono" x="437" y="154" text-anchor="middle">git push</text>
   </g>
-  <text class="f-mono" x="437" y="154" text-anchor="middle">git push</text>
+  <!-- Your teammate's commit travels to the remote. -->
+  <g data-step="4" data-until="4" data-move="162,0 126,45 46,45">
+    <circle class="f-dot" cx="356" cy="89" r="6"/>
+  </g>
+  <g data-step="5">
+    <path class="f-arrow" d="M248 134 L166 134"/>
+    <polygon class="f-head" points="158,134 166,129.5 166,138.5"/>
+    <text class="f-mono" x="203" y="154" text-anchor="middle">git fetch</text>
+    <text class="f-mono" x="203" y="172" text-anchor="middle">or git pull</text>
+  </g>
+  <!-- git fetch brings it down to origin/main only. -->
+  <g data-step="5" data-move="135,-44 99,1">
+    <circle class="f-dot" cx="149" cy="133" r="6"/>
+  </g>
 </svg>

@@ -1,0 +1,7 @@
+figure: protection-layers.svg
+title: 'Three layers that protect a shared branch'
+steps:
+  - caption: 'On your machine, git commit -S signs the commit with your private key, and a local pre-commit hook can refuse commits containing private keys or tokens.'
+  - caption: 'When you push, GitHub''s push protection scans the push for known secret formats and blocks them before they reach the repository.'
+  - caption: 'On the branch, rules can require a pull request with approvals, passing status checks and signed commits; force pushes are not allowed unless you allow them.'
+  - caption: 'Hooks can be skipped with --no-verify; server-side rules cannot. Local checks catch mistakes early, and rules on the server make sure nobody can skip them, so use both.'

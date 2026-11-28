@@ -81,7 +81,7 @@ verification:
   details: Signing, verifying, the hook and the commits are run by the test suite with Git and ssh-keygen, after the earlier lessons, and their output is compared with this lesson (key fingerprints are random and shown as …). Branch protection rules and push protection were checked against GitHub's documentation (2026-11-26) but are not executed, because they need a GitHub repository.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -100,7 +100,8 @@ Anyone can set `user.name` to anyone, a leaked token in a public repository can 
 
 ## How it works
 
-![](media:git-github/protection-layers.svg)
+```diagram steps=git-github/protection-layers
+```
 
 - **Signed commits.** `git commit -S` signs the commit with your private key (GPG, SSH or S/MIME). Anyone with the matching public key can check that the commit is unchanged and was made with that key; GitHub shows such commits as **Verified** when the key is in your account.
 - **Secret checks.** A local pre-commit hook can refuse commits containing private keys or tokens. GitHub's **push protection** scans pushes for known secret formats and blocks them before they reach the repository.
