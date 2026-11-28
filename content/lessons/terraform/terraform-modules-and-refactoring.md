@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite with Terraform 1.15.6 (checksum-verified) and the hashicorp/local provider, after the previous lessons; the output shown was recorded from that run. Facts about modules, moved blocks and plans were checked against HashiCorp's documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Copy-pasting the same resources for every environment or team means every fix mu
 
 ## How it works
 
-![](media:terraform/module-moved.svg)
+```diagram steps=terraform/module-moved
+```
 
 - The folder you run Terraform in is the **root module**; modules it calls with `module` blocks are **child modules**. A local module's `source` starts with `./` or `../`, and `terraform init` must run after a module's source is added or changed.
 - Inside a module, `variable` blocks are its inputs and `output` blocks its outputs. Resources inside it get addresses such as `module.cs101.local_file.roster`.

@@ -1,32 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 260">
   <!-- Configuration, state and the real object, from Importing existing resources and handling drift. -->
-  <rect class="f-box-accent" x="10" y="80" width="190" height="100" rx="8"/>
-  <text class="f-small f-strong" x="105" y="106" text-anchor="middle">configuration</text>
-  <text class="f-small f-mono" x="105" y="130" text-anchor="middle">docker_network</text>
-  <text class="f-small f-mono" x="105" y="152" text-anchor="middle">"legacy"</text>
-  <rect class="f-box" x="265" y="80" width="190" height="100" rx="8"/>
-  <text class="f-small f-strong" x="360" y="106" text-anchor="middle">state</text>
-  <text class="f-small f-mono" x="360" y="130" text-anchor="middle">docker_network.legacy</text>
-  <text class="f-small" x="360" y="152" text-anchor="middle">id = network ID</text>
-  <rect class="f-box-ok" x="520" y="80" width="190" height="100" rx="8"/>
-  <text class="f-small f-strong" x="615" y="106" text-anchor="middle">real network</text>
-  <text class="f-small f-mono" x="615" y="130" text-anchor="middle">devforge-legacy-net</text>
-  <text class="f-small f-muted" x="615" y="152" text-anchor="middle">made by hand</text>
-  <g>
-    <path class="f-arrow" d="M202 130 L255 130"/>
-    <polygon class="f-head" points="263,130 255,134.5 255,125.5"/>
+  <g data-step="1" data-until="3">
+    <rect class="f-box-ok" x="520" y="80" width="190" height="100" rx="8"/>
+    <text class="f-small f-strong" x="615" y="106" text-anchor="middle">real network</text>
+    <text class="f-small f-mono" x="615" y="130" text-anchor="middle">devforge-legacy-net</text>
+    <text class="f-small f-muted" x="615" y="152" text-anchor="middle">made by hand</text>
   </g>
-  <g>
-    <path class="f-arrow" d="M518 115 L465 115"/>
-    <polygon class="f-head" points="457,115 465,110.5 465,119.5"/>
+  <g data-step="2">
+    <rect class="f-box-accent" x="10" y="80" width="190" height="100" rx="8"/>
+    <text class="f-small f-strong" x="105" y="106" text-anchor="middle">configuration</text>
+    <rect class="f-box" x="265" y="80" width="190" height="100" rx="8"/>
+    <text class="f-small f-strong" x="360" y="106" text-anchor="middle">state</text>
+    <g>
+      <path class="f-arrow" d="M202 130 L255 130"/>
+      <polygon class="f-head" points="263,130 255,134.5 255,125.5"/>
+    </g>
+    <g>
+      <path class="f-arrow" d="M518 115 L465 115"/>
+      <polygon class="f-head" points="457,115 465,110.5 465,119.5"/>
+    </g>
+    <text class="f-small f-accent" x="487" y="104" text-anchor="middle">import</text>
   </g>
-  <text class="f-small f-accent" x="487" y="104" text-anchor="middle">import</text>
-  <g>
-    <path class="f-arrow" d="M457 150 L510 150"/>
-    <polygon class="f-head" points="518,150 510,154.5 510,145.5"/>
+  <g data-step="2" data-until="5">
+    <text class="f-small f-mono" x="105" y="130" text-anchor="middle">docker_network</text>
+    <text class="f-small f-mono" x="105" y="152" text-anchor="middle">"legacy"</text>
+    <text class="f-small f-mono" x="360" y="130" text-anchor="middle">docker_network.legacy</text>
+    <text class="f-small" x="360" y="152" text-anchor="middle">id = network ID</text>
   </g>
-  <text class="f-small f-muted" x="487" y="170" text-anchor="middle">refresh</text>
-  <text class="f-small f-warn" x="360" y="30" text-anchor="middle">drift: state and the real object disagree</text>
-  <text class="f-small" x="360" y="52" text-anchor="middle">plan restores it · -refresh-only accepts it</text>
-  <text class="f-small" x="360" y="220" text-anchor="middle">removed { destroy = false }: drop from state, keep the network</text>
+  <!-- Import reads the real network's ID into the state. -->
+  <g data-step="2" data-until="2" data-move="255,0">
+    <circle class="f-dot-accent" cx="275" cy="118" r="6"/>
+  </g>
+  <g data-step="3">
+    <g>
+      <path class="f-arrow" d="M457 150 L510 150"/>
+      <polygon class="f-head" points="518,150 510,154.5 510,145.5"/>
+    </g>
+    <text class="f-small f-muted" x="487" y="170" text-anchor="middle">refresh</text>
+  </g>
+  <!-- Refresh: plan reads the real object and brings it back to compare with state. -->
+  <g data-step="3" data-until="3" data-move="0,0 255,0">
+    <circle class="f-dot-accent" cx="275" cy="150" r="6"/>
+  </g>
+  <g data-step="4" data-until="4">
+    <rect class="f-box-danger" x="520" y="80" width="190" height="100" rx="8"/>
+    <text class="f-small f-strong" x="615" y="106" text-anchor="middle">real network</text>
+    <text class="f-small f-mono" x="615" y="130" text-anchor="middle">devforge-legacy-net</text>
+    <text class="f-small f-danger" x="615" y="152" text-anchor="middle">deleted by hand</text>
+  </g>
+  <g data-step="4">
+    <text class="f-small f-warn" x="360" y="30" text-anchor="middle">drift: state and the real object disagree</text>
+  </g>
+  <g data-step="5">
+    <text class="f-small" x="360" y="52" text-anchor="middle">plan restores it · -refresh-only accepts it</text>
+    <rect class="f-box-ok" x="520" y="80" width="190" height="100" rx="8"/>
+    <text class="f-small f-strong" x="615" y="106" text-anchor="middle">real network</text>
+    <text class="f-small f-mono" x="615" y="130" text-anchor="middle">devforge-legacy-net</text>
+    <text class="f-small f-muted" x="615" y="152" text-anchor="middle">restored by apply</text>
+  </g>
+  <g data-step="6">
+    <text class="f-small f-mono" x="105" y="130" text-anchor="middle">removed block</text>
+    <text class="f-small f-mono" x="105" y="152" text-anchor="middle">destroy = false</text>
+    <text class="f-small f-muted" x="360" y="140" text-anchor="middle">no longer managed</text>
+    <text class="f-small" x="360" y="220" text-anchor="middle">removed { destroy = false }: drop from state, keep the network</text>
+  </g>
 </svg>

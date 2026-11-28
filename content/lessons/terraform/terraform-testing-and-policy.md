@@ -82,7 +82,7 @@ verification:
   details: Every command is run by the test suite with Terraform 1.15.6, the hashicorp/local provider and jq, after the previous lessons, and its output is compared with this lesson. Test, mock and plan-JSON behaviour was checked against HashiCorp's documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -101,7 +101,8 @@ A module used by twenty teams can break all twenty with one wrong expression. Wi
 
 ## How it works
 
-![](media:terraform/testing-policy.svg)
+```diagram steps=terraform/testing-policy
+```
 
 - A `validation` block on a variable checks the value during plan and stops with your `error_message`.
 - Test files (`*.tftest.hcl`, in `tests/`) contain `run` blocks. Each runs a plan (`command = plan`) or an apply (the default) with given `variables`, then checks `assert` conditions. `expect_failures` makes a run pass only if the listed checks fail.

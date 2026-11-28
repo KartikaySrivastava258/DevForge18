@@ -82,7 +82,7 @@ verification:
   details: Every local command is run by the test suite with Terraform 1.15.6 and the hashicorp/local provider, after the previous lessons, and its output is compared with this lesson. The workflow file is checked by DevForge's workflow checker (structure, pinned actions, permissions, script injection); it is not run on GitHub here, because applying for real needs a remote backend and cloud credentials. Action inputs were checked against each action's action.yml on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -103,7 +103,8 @@ Applying from laptops means unreviewed changes, different Terraform versions, cr
 
 ## How it works
 
-![](media:terraform/ci-plan-review.svg)
+```diagram steps=terraform/ci-plan-review
+```
 
 - `terraform plan -detailed-exitcode` exits `0` (no changes), `1` (error) or `2` (changes).
 - `-out=tfplan` saves the plan; `terraform show tfplan` prints it for reviewers; `terraform apply tfplan` applies it without asking again.
