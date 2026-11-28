@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with n8nio/n8n:2.49.6 (pinned by digest), after the previous lesson; the output shown was recorded from that run. Facts about webhooks, responses and publishing were checked against the n8n documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence

@@ -67,7 +67,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official n8nio/n8n:2.49.6 image (pinned by digest), starting from nothing, and its output is compared with this lesson. The credential holds a made-up key. The audit's instance report depends on a version check against n8n's servers, so the lab prints only the credentials and nodes reports. Checked against the n8n documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -84,7 +84,8 @@ Workflow tools collect credentials for email, databases, payment providers and i
 
 ## How it works
 
-![](media:n8n/self-hosting.svg)
+```diagram steps=n8n/self-hosting
+```
 
 - **Data folder** (`/home/node/.n8n` in the image): the SQLite database (or use PostgreSQL), and a `config` file holding the encryption key n8n generated — unless you set `N8N_ENCRYPTION_KEY`. Keep it on a volume; back up the key separately from the database.
 - **Credentials** are encrypted with that key before they are written to the database.

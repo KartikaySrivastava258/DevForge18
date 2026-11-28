@@ -65,7 +65,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with the official n8nio/n8n:2.49.6 image (pinned by digest); the output shown was recorded from that run. Facts about workflows, nodes, items and the CLI were checked against the n8n documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -86,7 +86,8 @@ Teams glue apps together all the time: a form submission should create a CRM rec
 
 ## How it works
 
-![](media:n8n/items-flow.svg)
+```diagram steps=n8n/items-flow
+```
 
 - A workflow is a set of nodes and the connections between them, stored as JSON.
 - The **trigger node** starts an execution: by hand, on a schedule, on a webhook call and so on.

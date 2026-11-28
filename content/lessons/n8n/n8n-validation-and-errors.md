@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with n8nio/n8n:2.49.6 (pinned by digest), after the previous lessons; the output shown was recorded from that run. The seat service is a three-line Node.js server started inside the container. Facts about node error settings and error workflows were checked against the n8n documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ Automations run unattended. Without validation, one bad request writes garbage i
 
 ## How it works
 
-![](media:n8n/error-branches.svg)
+```diagram steps=n8n/error-branches
+```
 
 - An **If** node checks conditions and has two outputs: true and false. Here the false branch answers `400` with what was wrong.
 - A node's **On Error** setting, **Continue (using error output)**, gives it a second output for errors, so a failure becomes an item you can route — here to a `502` answer.

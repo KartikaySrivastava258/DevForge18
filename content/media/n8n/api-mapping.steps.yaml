@@ -1,0 +1,8 @@
+figure: api-mapping.svg
+title: 'Fetch, split and map'
+steps:
+  - caption: 'The HTTP Request node paginates: "update a parameter in each request" sets page to {{ $pageCount + 1 }}, and "complete when" stops once next_page is null. Each page becomes one output item.'
+  - caption: 'Retry On Fail, a node setting next to the parameters, retries failed requests a set number of times with a wait in between — here, on HTTP 429.'
+  - caption: 'Split Out turns the data list in each page item into one item per customer: 2 page items become 3 customer items.'
+  - caption: 'Edit Fields (Set) builds new fields from expressions: first and last name join into customer, a missing city defaults to ''unknown'', and order totals, which arrive as strings, go through Number(…) before they are added up into spent.'
+  - caption: 'The result is one flat, predictable item per record, whatever the API''s shape — for example Meera Das, city unknown, 1 order, 300 spent.'

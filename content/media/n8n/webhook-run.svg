@@ -47,6 +47,20 @@
     <text class="f-small f-mono" x="20" y="140">track = {{ $json.body.track.toLowerCase() }}  →  docker</text>
   </g>
   <g data-step="4">
-    <text class="f-small f-mono" x="20" y="120">200 {"student":"Asha","track":"docker","message":"Welcome, Asha! …"}</text>
+    <text class="f-small f-mono" x="100" y="120">200 {"student":"Asha","track":"docker",</text>
+    <text class="f-small f-mono" x="100" y="140">"message":"Welcome, Asha! …"}</text>
+  </g>
+  <!-- The request travels from the caller through each node, and the answer travels back. -->
+  <g data-step="1" data-until="1" data-move="-40,0">
+    <circle class="f-dot-accent" cx="164" cy="50" r="6"/>
+  </g>
+  <g data-step="2" data-until="2" data-move="-40,0">
+    <circle class="f-dot-accent" cx="334" cy="58" r="6"/>
+  </g>
+  <g data-step="3" data-until="3" data-move="-40,0">
+    <circle class="f-dot-accent" cx="474" cy="58" r="6"/>
+  </g>
+  <g data-step="4" data-move="474,-8 474,96 0,96">
+    <circle class="f-dot-accent" cx="81" cy="100" r="6"/>
   </g>
 </svg>
