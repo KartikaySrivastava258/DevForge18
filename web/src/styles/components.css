@@ -708,3 +708,8 @@
 .glossary__entry dt { font-weight: 600; }
 .glossary__entry dfn { font-style: normal; }
 .glossary__entry dd { margin: var(--space-1) 0 0; }
+
+/* Private lesson notes (LessonNotes.tsx) */
+.notes { max-width: var(--measure); }
+.notes textarea { width: 100%; min-height: 9rem; resize: vertical; }
+.notes__help, .notes__count, .notes__status { margin: 0; font-size: var(--step--1); }

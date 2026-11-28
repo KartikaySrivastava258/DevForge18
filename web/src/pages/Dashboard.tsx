@@ -15,6 +15,7 @@ export function DashboardPage() {
   }, [user]);
   const progress = useApi<ProgressResponse>(user ? "/api/me/progress" : null);
   const bookmarks = useApi<{ bookmarks: Bookmark[] }>(user ? "/api/me/bookmarks" : null);
+  const notes = useApi<{ notes: { lessonId: string; lesson: { title: string; track: string } | null; excerpt: string; updatedAt: string }[] }>(user ? "/api/me/notes" : null);
 
   if (!user) return <div className="page"><Loading /></div>;
   if (progress.error) return <div className="page"><ErrorState error={progress.error} onRetry={progress.reload} /></div>;
@@ -97,6 +98,22 @@ export function DashboardPage() {
                   <li key={`${b.type}:${b.id}`}>
                     {b.available && b.url ? <Link to={b.url}>{b.title}</Link> : <span className="muted">{b.id} (no longer available)</span>}
                     <span className="small faint">{b.type}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="section" aria-labelledby="notes-list-h">
+            <h2 id="notes-list-h">My notes</h2>
+            {notes.data && notes.data.notes.length === 0 ? (
+              <p className="muted">Notes you write under a lesson appear here. Only you can see them.</p>
+            ) : (
+              <ul className="link-list">
+                {notes.data?.notes.map((n) => (
+                  <li key={n.lessonId}>
+                    {n.lesson ? <Link to={`/tracks/${n.lesson.track}/lessons/${n.lessonId}`}>{n.lesson.title}</Link> : <span className="muted">{n.lessonId} (no longer available)</span>}
+                    <span className="small faint">{n.excerpt}</span>
                   </li>
                 ))}
               </ul>

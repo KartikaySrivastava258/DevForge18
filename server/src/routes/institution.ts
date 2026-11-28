@@ -684,6 +684,7 @@ export function registerInstitutionRoutes(router: Router, { db, content, config,
         simulationProgress: all("SELECT simulation_id, challenge_id, track_slug, actions, completed_at FROM simulation_progress WHERE user_id = ?"),
         quizAttempts: all("SELECT quiz_id, track_slug, score, passed, attempted_at FROM quiz_attempts WHERE user_id = ?"),
         bookmarks: all("SELECT item_type, item_id, created_at FROM bookmarks WHERE user_id = ?"),
+        lessonNotes: all("SELECT lesson_id, body, created_at, updated_at FROM lesson_notes WHERE user_id = ?"),
         architectureDecisions: all("SELECT architecture_id, title, context, decision, consequences, status, created_at, updated_at FROM architecture_decisions WHERE user_id = ?"),
         submissions: all("SELECT kind, item_id, repository_url, notes, status, submitted_at FROM submissions WHERE user_id = ?"),
         reviewsReceived: all(

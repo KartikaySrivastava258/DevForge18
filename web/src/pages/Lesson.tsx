@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookmarkButton } from "../components/BookmarkButton.tsx";
 import { GlossaryTips } from "../components/GlossaryTips.tsx";
+import { LessonNotes } from "../components/LessonNotes.tsx";
 import { LessonVideos } from "../components/LessonVideos.tsx";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { SelfCheck } from "../components/SelfCheck.tsx";
@@ -129,6 +130,8 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
           <LessonVideos videos={lesson.videos} />
 
           <SelfCheck lesson={lesson} />
+
+          <LessonNotes lessonId={lesson.id} />
 
           {lesson.resources.length ? (
             <section className="section" style={{ maxWidth: "var(--measure)" }} aria-labelledby="lesson-res-h">

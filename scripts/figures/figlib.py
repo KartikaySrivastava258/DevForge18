@@ -58,7 +58,8 @@ def write(root, track, name, fig, alt, caption):
     # note (its first comment) belongs to a different figure. Regenerating the same figure is fine.
     svg_path = os.path.join(folder, f"{name}.svg")
     if os.path.exists(os.path.join(folder, f"{name}.steps.yaml")):
-        raise SystemExit(f"{track}/{name}: a step-through figure already uses this name; choose another")
+        # Converted figures carry hand-added data-step/data-move attributes that this generator does not write.
+        raise SystemExit(f"{track}/{name}: this figure is a step-through ({name}.steps.yaml); regenerating it would remove its steps and movement, so edit {name}.svg by hand, or choose another name for a new figure")
     if os.path.exists(svg_path):
         with open(svg_path) as existing:
             head = existing.read(600)

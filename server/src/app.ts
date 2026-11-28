@@ -24,6 +24,7 @@ import { registerAuthRoutes } from "./routes/auth.ts";
 import { registerContentRoutes } from "./routes/content.ts";
 import { sessionCookieName, type AppDeps, type Limiters } from "./routes/deps.ts";
 import { registerLearningRoutes } from "./routes/learning.ts";
+import { registerNoteRoutes } from "./routes/notes.ts";
 import { registerLabRoutes } from "./routes/labs.ts";
 import { registerAssessmentRoutes } from "./routes/assessment.ts";
 import { registerArchitectureRoutes } from "./routes/architecture.ts";
@@ -126,6 +127,7 @@ export function createApp(input: {
   registerAuthRoutes(router, deps);
   registerContentRoutes(router, deps);
   registerLearningRoutes(router, deps);
+  registerNoteRoutes(router, deps); // private notes per lesson (v1.1)
   registerSimulationRoutes(router, deps);
   registerLabRoutes(router, deps);
   registerAssessmentRoutes(router, deps);
