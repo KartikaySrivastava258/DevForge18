@@ -81,7 +81,7 @@ verification:
   details: Every command is run by the test suite with Terraform 1.15.6 and the kreuzwerker/docker provider 4.6.0 on a disposable Docker engine, after the previous lessons, and its output is compared with this lesson. Import, removed blocks and refresh-only mode were checked against HashiCorp's documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -100,7 +100,8 @@ Teams adopt Terraform with infrastructure already running, made in a console or 
 
 ## How it works
 
-![](media:terraform/import-drift.svg)
+```diagram steps=terraform/import-drift
+```
 
 - An `import` block (Terraform 1.5 and later) names a resource address (`to`) and the real object's ID (`id`). The import happens during plan and apply, so it is reviewed like any other change.
 - `terraform plan -generate-config-out=generated.tf` writes a starting configuration for imported resources that have none. It is experimental; treat it as a draft.

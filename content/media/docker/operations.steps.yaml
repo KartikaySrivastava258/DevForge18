@@ -1,0 +1,9 @@
+figure: operations.svg
+title: 'Operating a running container'
+steps:
+  - caption: 'The container devforge-web runs node app.js as PID 1, with a 64 MB memory limit and the restart policy on-failure:3.'
+  - caption: 'A health check runs a command inside the container every --health-interval. The status starts as starting, becomes healthy when a check passes, and unhealthy after --health-retries failures in a row.'
+  - caption: 'What the main process writes to stdout and stderr is what docker logs shows. With the json-file driver, max-size and max-file rotate the log files.'
+  - caption: 'If the container goes over its 64 MB limit, the kernel kills a process in it. docker inspect then shows OOMKilled=true, and the exit code is 137.'
+  - caption: 'When the container exits with a non-zero code, --restart on-failure:3 restarts it, at most three times.'
+  - caption: 'docker stop sends SIGTERM, waits for a grace period, then sends SIGKILL. As PID 1, node app.js must handle SIGTERM itself, or run behind a small init process, which --init adds.'

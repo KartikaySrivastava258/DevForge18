@@ -1,0 +1,8 @@
+figure: testing-policy.svg
+title: 'Checks before apply'
+steps:
+  - caption: 'A validation block on a variable checks the value during plan and stops with your error_message when the input is bad.'
+  - caption: 'terraform test runs the run blocks in *.tftest.hcl files: each makes a plan or an apply with given variables and checks assert conditions; mock_provider replaces a provider with a fake. Tests check the module author''s intent.'
+  - caption: 'terraform plan -out=plan.out saves a plan, and terraform show -json plan.out turns it into JSON: exactly what apply would do.'
+  - caption: 'A policy check reads that JSON and enforces the organisation''s rules for everyone''s code, for example no world-writable files (0777). Here jq does it; at scale, OPA/Conftest or HCP Terraform''s Sentinel.'
+  - caption: 'Only then comes a reviewed apply.'

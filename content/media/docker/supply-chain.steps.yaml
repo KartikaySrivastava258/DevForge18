@@ -1,0 +1,7 @@
+figure: supply-chain.svg
+title: 'From base image to inventoried image'
+steps:
+  - caption: 'A base image can be named by a tag such as alpine:3.20, a movable name, or by a digest, the hash of the image''s manifest. FROM alpine:3.20@sha256:… always means the same image.'
+  - caption: 'docker build reuses a cached layer when the instruction and its inputs are unchanged, even if the package repository has newer versions. --pull fetches the newest base image for a tag; --no-cache reruns every step.'
+  - caption: 'An SBOM lists the components in the built image: names, exact versions and package URLs, in a standard format such as CycloneDX or SPDX.'
+  - caption: 'A vulnerability scanner, such as Grype, Trivy or Docker Scout, compares the SBOM or the image with vulnerability databases.'

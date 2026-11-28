@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine, creating a real kind 0.32.0 cluster with Kubernetes 1.36.1 (node image pinned by digest) and kubectl 1.36.1; the documented output was confirmed in CI run 45643638519 on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Running containers by hand on several servers means someone must restart crashed
 
 ## How it works
 
-![](media:kubernetes/desired-state.svg)
+```diagram steps=kubernetes/desired-state
+```
 
 
 - A **Deployment** manages a **ReplicaSet**, which keeps the requested number of **Pods** running.

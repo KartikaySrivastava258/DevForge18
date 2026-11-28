@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest), after the first Kubernetes lesson, and its output is compared with this lesson. Pod names contain random suffixes, shown as `…`. Behaviour was checked against the Kubernetes documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ A cluster shared by several teams needs order: who owns what, which names are fr
 
 ## How it works
 
-![](media:kubernetes/labels-selectors.svg)
+```diagram steps=kubernetes/labels-selectors
+```
 
 - A **namespace** scopes names (and many policies). `kubectl -n team-a …` works inside one; `-A` looks across all.
 - A Service `web` in namespace `team-b` is reachable as `web` from inside `team-b`, and as `web.team-b.svc.cluster.local` from anywhere in the cluster.

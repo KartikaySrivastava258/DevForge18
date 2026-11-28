@@ -1,0 +1,8 @@
+figure: traffic-entry.svg
+title: 'A request through a Gateway'
+steps:
+  - caption: 'A GatewayClass says which controller runs gateways. The infrastructure provider sets it up.'
+  - caption: 'The Gateway campus is the entry point, with a listener on port 80. The cluster operator runs it, and clients outside the cluster connect to it.'
+  - caption: 'An HTTPRoute, written by application developers, attaches rules to the Gateway: requests for /library, or with the header x-campus set to north, go to the library Service, and everything else to timetable.'
+  - caption: 'A request for /library enters through the Gateway; the HTTPRoute matches its path and sends it to library.'
+  - caption: 'Any other request matches the rule for everything else and goes to timetable. When several rules match, the most specific wins.'

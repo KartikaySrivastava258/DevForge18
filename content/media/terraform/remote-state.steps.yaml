@@ -1,0 +1,8 @@
+figure: remote-state.svg
+title: 'Shared state, one writer at a time'
+steps:
+  - caption: 'A backend block says where state lives. Here it is PostgreSQL (pg): a schema terraform_remote_state with a table states, one row per workspace. Credentials come from the environment, such as PG_CONN_STR, not from .tf files.'
+  - caption: 'An engineer runs terraform apply. Before any operation that could write state, Terraform takes a lock, here a PostgreSQL advisory lock.'
+  - caption: 'A CI job starts another apply on the same workspace. It cannot take the lock, so it stops with "Error acquiring the state lock", or waits if it was started with -lock-timeout.'
+  - caption: 'The lock is released automatically when the first run ends. A run that was waiting with -lock-timeout then runs normally.'
+  - caption: 'Workspaces are named copies of the state for one configuration, each a row in states. default and staging manage their own files, out/default.txt and out/staging.txt, through terraform.workspace.'

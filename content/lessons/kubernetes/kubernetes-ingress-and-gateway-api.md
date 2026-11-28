@@ -82,7 +82,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest) with cloud-provider-kind v0.12.0 (image pinned by digest), after the first Kubernetes lesson, and its output is compared with this lesson. External addresses vary and are not printed. Behaviour was checked against the Kubernetes Ingress and Gateway pages, the Gateway API documentation and the HTTPRoute source on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -101,7 +101,8 @@ Giving every Service its own public load balancer is expensive and hard to manag
 
 ## How it works
 
-![](media:kubernetes/traffic-entry.svg)
+```diagram steps=kubernetes/traffic-entry
+```
 
 - **ClusterIP** (the default): reachable only inside the cluster. **LoadBalancer**: a cloud — or, in kind, cloud-provider-kind — gives the Service an external address.
 - **Ingress** + an Ingress controller: host and path rules to Services. The API is frozen: supported, but no new features.

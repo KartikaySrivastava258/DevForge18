@@ -75,7 +75,7 @@ verification:
 starts_fresh: true
 owner: content-team
 last_reviewed: 2026-11-28
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -98,7 +98,8 @@ A multi-stage build keeps building and shipping in one Dockerfile and one `docke
 
 ## How it works
 
-![](media:docker/multi-stage.svg)
+```diagram steps=docker/multi-stage
+```
 
 - Each `FROM` starts a new **stage** with its own base image. In Docker's words: "With multi-stage builds, you use multiple `FROM` statements in your Dockerfile."
 - Name a stage with `AS`: `FROM golang:… AS build`. Later stages refer to it by that name — more readable than its number, and it still works when you add or reorder stages.

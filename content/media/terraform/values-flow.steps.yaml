@@ -1,0 +1,7 @@
+figure: values-flow.svg
+title: 'How values flow through a configuration'
+steps:
+  - caption: 'variables.tf declares var.course_code and var.student_count, typed, validated and with defaults. Values can come from those defaults, -var on the command line, *.tfvars files or TF_VAR_name environment variables, and validation rejects bad input before anything changes.'
+  - caption: 'main.tf uses the values: the resource local_file summary takes its file name from var.course_code.'
+  - caption: 'terraform apply records every attribute of every managed resource in terraform.tfstate, in plain text.'
+  - caption: 'Outputs report values after apply, here summary_file = "./cs101.txt".'

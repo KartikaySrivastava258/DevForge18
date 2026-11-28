@@ -1,0 +1,7 @@
+figure: module-moved.svg
+title: 'Into a module, without destroying anything'
+steps:
+  - caption: 'The root module, main.tf, calls the child module modules/course with code CS101 and 30 students. The module''s local_file resource roster writes rosters/cs101.txt, at the address module.cs101.local_file.roster.'
+  - caption: 'The file used to be managed as local_file.cs101. Terraform tracks every object by its address in the state, so on its own the new address means a plan to destroy the old object and create a new one.'
+  - caption: 'A moved block, from local_file.cs101 to module.cs101.local_file.roster, records the move instead: the plan updates the address in the state, and nothing is added, changed or destroyed.'
+  - caption: 'Reuse the module: a second call, module db201 with code DB201 and 25 students, adds rosters/db201.txt.'

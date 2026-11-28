@@ -58,7 +58,7 @@ verification:
   details: Every command is run by the test suite with Terraform 1.15.6 (checksum-verified) and the hashicorp/local provider, after the previous lesson; the documented output was confirmed in CI run 45643638519 on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -77,7 +77,8 @@ Copying a configuration for every course, team or environment produces many slig
 
 ## How it works
 
-![](media:terraform/values-flow.svg)
+```diagram steps=terraform/values-flow
+```
 
 
 Values can come from defaults, `-var` on the command line, `*.tfvars` files or `TF_VAR_name` environment variables.

@@ -73,7 +73,7 @@ verification:
   details: Every command is run by the test suite with Terraform 1.15.6, the hashicorp/local and hashicorp/time providers and PostgreSQL 16, after the previous lessons, and its output is compared with this lesson. Backend, locking and workspace behaviour were checked against HashiCorp's documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -92,7 +92,8 @@ So far, state has been a `terraform.tfstate` file in your folder. That works for
 
 ## How it works
 
-![](media:terraform/remote-state.svg)
+```diagram steps=terraform/remote-state
+```
 
 - A `backend` block says where state lives. Common backends are object storage (S3, Azure Storage, Google Cloud Storage), HCP Terraform, Kubernetes, Consul — and PostgreSQL (`pg`), used here because it runs on your machine.
 - Credentials belong in the environment, not in `.tf` files: the `pg` backend reads `PG_CONN_STR` and the standard `PG*` variables.

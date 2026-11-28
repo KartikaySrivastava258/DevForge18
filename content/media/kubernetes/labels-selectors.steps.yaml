@@ -1,0 +1,8 @@
+figure: labels-selectors.svg
+title: 'How selectors pick Pods'
+steps:
+  - caption: 'A namespace scopes names and many policies, such as a ResourceQuota. Everything here lives in team-a, so another team can use the same names in its own namespace.'
+  - caption: 'Deployment web selects Pods labelled app=web. Its ReplicaSet keeps the number of Pods matching that selector at the desired count, here two.'
+  - caption: 'Service web uses the same selector, app=web, and sends traffic to the ready Pods that match it.'
+  - caption: 'You relabel one Pod app=debug. It now matches neither selector: the Service sends it no traffic, and the ReplicaSet no longer counts it. The Pod itself keeps running for you to inspect.'
+  - caption: 'The ReplicaSet counted only one app=web Pod, so it created a replacement. There are two again, and the Service selects them both.'

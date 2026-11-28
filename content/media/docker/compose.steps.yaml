@@ -1,0 +1,8 @@
+figure: compose.svg
+title: 'Starting and stopping a Compose project'
+steps:
+  - caption: 'docker compose -p devforge-lab up creates the project network devforge-lab_default and the named volume cache-data, both prefixed with the project name.'
+  - caption: 'Compose starts the cache service, Redis, which keeps its data in the volume cache-data. Its health check is redis-cli ping.'
+  - caption: 'api depends on cache with condition: service_healthy, so Compose starts it only once the cache''s health check passes.'
+  - caption: 'curl reaches api on 127.0.0.1:8096. api finds Redis by the service name cache, set in REDIS_HOST, because every service on the project network is reachable at its service name.'
+  - caption: 'docker compose down removes both containers and the network, but not the named volume, so the next up finds the old data. down -v deletes the volume too.'

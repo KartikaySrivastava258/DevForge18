@@ -1,0 +1,9 @@
+figure: import-drift.svg
+title: 'Import, drift and letting go'
+steps:
+  - caption: 'A colleague made the network devforge-legacy-net by hand, and applications depend on it. Terraform does not manage it yet.'
+  - caption: 'An import block names a resource address (to), here docker_network.legacy, and the real network''s ID (id). The import happens during plan and apply, so it is reviewed like any other change, and the state then holds the network''s ID.'
+  - caption: 'Every plan first refreshes: it reads the real object and compares it with state.'
+  - caption: 'Someone deletes the network by hand. State and the real object now disagree: that is drift, and the next plan reveals it.'
+  - caption: 'Decide which side is right. A normal plan proposes making reality match the configuration again, and apply restores the network; -refresh-only would only update state, without changing infrastructure.'
+  - caption: 'A removed block with lifecycle { destroy = false } drops the resource from state and leaves the real network alone.'

@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine, after the previous lessons, and its output is compared with this lesson. The commands avoid builder-specific output, so they behave the same with the classic builder and BuildKit. The build-secret mount in "Common mistakes" is described from the Docker documentation, not executed. Checked on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -95,7 +95,8 @@ Application bugs happen. When an attacker exploits one inside a container, the c
 
 ## How it works
 
-![](media:docker/security.svg)
+```diagram steps=docker/security
+```
 
 - Images run as **root** unless the Dockerfile says `USER` or you pass `--user`. Many official images, such as `node`, include an unprivileged user (`node`, uid 1000) for this purpose.
 - `--read-only` makes the container's root filesystem read-only; `--tmpfs /tmp` adds a small writable, in-memory folder where the app needs one.
