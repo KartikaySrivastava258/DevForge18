@@ -1,0 +1,58 @@
+# Nginx glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Nginx lessons only, unless also_in names more tracks.
+- id: nginx-directive
+  term: directive
+  aliases: [directives]
+  definition: "In the Nginx configuration, a name, its values and a semicolon, such as listen 127.0.0.1:8088;."
+  source:
+    lesson: nginx-serving-static-files
+    quote: "A directive is a name, its values and a semicolon: listen 127.0.0.1:8088;."
+- id: nginx-server-block
+  term: server block
+  aliases: [server blocks]
+  definition: A block in the Nginx configuration that Nginx chooses by address, port and host name; location blocks, by contrast, are chosen by the request's path.
+  source:
+    lesson: nginx-serving-static-files
+    quote: server blocks are chosen by address, port and host name; location blocks by the request's path.
+- id: nginx-reverse-proxy
+  term: reverse proxy
+  aliases: [reverse proxies]
+  definition: A server that receives every request, forwards selected paths to application servers, returns their responses, and can spread requests across several copies of an application.
+  source:
+    lesson: nginx-reverse-proxy-and-load-balancing
+    quote: As a reverse proxy, Nginx receives every request and forwards selected paths to application servers, returns their responses, and can spread requests across several copies of an application.
+- id: nginx-upstream-group
+  term: upstream group
+  aliases: [upstream groups]
+  definition: The servers listed in an upstream block, which proxy_pass can forward requests to. By default Nginx sends requests to them in turn (round robin).
+  source:
+    lesson: nginx-reverse-proxy-and-load-balancing
+    quote: An upstream block lists servers; by default Nginx sends requests to them in turn (round robin).
+- id: nginx-tls-termination
+  term: TLS termination
+  aliases: [terminate TLS, terminates TLS, terminating TLS]
+  definition: Nginx holding the certificate, encrypting the connection with browsers, and passing plain requests on to the application.
+  source:
+    lesson: nginx-tls-termination
+    quote: Nginx can terminate TLS — hold the certificate, encrypt the connection with browsers, and pass plain requests on to the application
+- id: nginx-certificate-authority
+  term: certificate authority
+  aliases: [certificate authorities, CA]
+  definition: The signer of certificates for public sites, trusted by browsers. A certificate is only useful when the client can verify who signed it.
+  source:
+    lesson: nginx-tls-termination
+    quote: Certificates for public sites are signed by a certificate authority (CA) that browsers trust.
+- id: nginx-self-signed-certificate
+  term: self-signed certificate
+  aliases: [self-signed certificates]
+  definition: A certificate that signs itself instead of being signed by a CA. Fine for development, never for a public site.
+  source:
+    lesson: nginx-tls-termination
+    quote: "makes a self-signed certificate: it signs itself instead of being signed by a CA. Fine for development, never for a public site."
+- id: nginx-hsts
+  term: HSTS
+  aliases: [Strict-Transport-Security]
+  definition: The Strict-Transport-Security header, which tells browsers to use HTTPS for a host for max-age seconds, even if asked for http://.
+  source:
+    lesson: nginx-tls-termination
+    quote: Strict-Transport-Security (HSTS) tells browsers to use HTTPS for this host for max-age seconds, even if asked for http://.

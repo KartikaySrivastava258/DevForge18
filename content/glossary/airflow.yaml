@@ -1,0 +1,71 @@
+# Airflow glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Airflow lessons only, unless also_in names more tracks.
+- id: airflow-dag
+  term: DAG
+  aliases: [DAGs, directed acyclic graph]
+  definition: A directed acyclic graph written in Python that lists tasks and the order between them. Airflow starts each task once the tasks it depends on have succeeded.
+  source:
+    lesson: airflow-dags-and-tasks
+    quote: a DAG (directed acyclic graph) lists tasks and the order between them, and Airflow starts each task once the tasks it depends on have succeeded
+  also_in: [mlflow]
+- id: airflow-dag-run
+  term: DAG run
+  aliases: [DAG runs]
+  definition: One run of a DAG. The scheduler creates DAG runs from the schedule, or when a DAG is triggered.
+  source:
+    lesson: airflow-dags-and-tasks
+    quote: The scheduler reads the database, creates DAG runs (from the schedule, or when triggered), decides which tasks are ready and hands them to its executor.
+- id: airflow-task-instance
+  term: task instance
+  aliases: [task instances]
+  definition: One task in one run of a DAG. Airflow records every attempt of it.
+  source:
+    lesson: airflow-dags-and-tasks
+    quote: Each task instance — one task in one run — succeeded on its first try.
+- id: airflow-scheduler
+  term: scheduler
+  aliases: [schedulers]
+  definition: The Airflow component that reads the metadata database, creates DAG runs, decides which tasks are ready and hands them to its executor.
+  source:
+    lesson: airflow-dags-and-tasks
+    quote: The scheduler reads the database, creates DAG runs (from the schedule, or when triggered), decides which tasks are ready and hands them to its executor.
+- id: airflow-executor
+  term: executor
+  aliases: [executors]
+  definition: The part of each Airflow scheduler that decides where tasks run, for example LocalExecutor (processes on the scheduler's machine), CeleryExecutor (a queue plus long-running workers) or KubernetesExecutor (a pod per task).
+  source:
+    lesson: airflow-deployment-and-executors
+    quote: one or more schedulers (each with an executor that decides where tasks run)
+- id: airflow-metadata-database
+  term: metadata database
+  definition: "The database that holds DAG runs, task states, serialised DAGs and connections. Every Airflow component uses it except workers, which talk to the API server."
+  source:
+    lesson: airflow-deployment-and-executors
+    quote: "Metadata database (PostgreSQL or MySQL in production): DAG runs, task states, serialised DAGs, connections. Every component uses it except workers, which talk to the API server's task execution API in Airflow 3."
+- id: airflow-xcom
+  term: XCom
+  aliases: [XComs]
+  definition: A small record kept in Airflow's metadata database that tasks use to pass values to each other. Pass counts, IDs and paths in XComs, and move real data through storage.
+  source:
+    lesson: airflow-passing-data-between-tasks
+    quote: Tasks pass values to each other as XComs — small records kept in Airflow's metadata database — so pass counts, IDs and paths, and move real data through storage
+- id: airflow-logical-date
+  term: logical date
+  aliases: [logical dates]
+  definition: The date each scheduled run of a DAG gets — the date that run is responsible for.
+  source:
+    lesson: airflow-schedules-and-catchup
+    quote: each scheduled run gets a logical date — the date it is responsible for
+- id: airflow-catchup
+  term: catchup
+  definition: The DAG setting that decides whether Airflow also creates the runs it missed in the past. Without it — the default in Airflow 3 — only the most recent schedule time runs.
+  source:
+    lesson: airflow-schedules-and-catchup
+    quote: With catchup=True, Airflow creates a run for every schedule time between start_date and now that has not run yet. Without it — the default in Airflow 3 — it runs only the most recent schedule time and skips the earlier ones.
+- id: airflow-backfill
+  term: backfill
+  aliases: [backfills]
+  definition: Processing a range of past days. Airflow creates a run for each schedule date in the range and, after a fix, can re-process only the failed ones.
+  source:
+    lesson: airflow-backfills-and-data-quality
+    quote: use backfills to process ranges of past days, re-processing only the failed ones after a fix

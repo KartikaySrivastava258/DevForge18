@@ -1,0 +1,63 @@
+# Jira glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Jira lessons only, unless also_in names more tracks.
+- id: jira-work-item
+  term: work item
+  aliases: [work items]
+  definition: One piece of work in Jira. Newer Jira screens say "work item" where older guides and Jira's REST API say "issue"; they are the same thing.
+  source:
+    lesson: jira-work-items-and-workflows
+    quote: A work item is one piece of work. Newer Jira screens say "work item" where older guides — and Jira's REST API — say "issue"; they are the same thing.
+- id: jira-workflow
+  term: workflow
+  aliases: [workflows]
+  definition: A set of statuses (for example To Do, In Progress, In Review, Done) and the transitions allowed between them.
+  source:
+    lesson: jira-work-items-and-workflows
+    quote: A workflow is a set of statuses (for example To Do, In Progress, In Review, Done) and the transitions allowed between them.
+- id: jira-epic
+  term: epic
+  aliases: [epics]
+  definition: In Atlassian's words, "a big user story that needs to be broken down". An epic groups stories, tasks and bugs.
+  source:
+    lesson: jira-work-items-and-workflows
+    quote: an epic is "a big user story that needs to be broken down" and groups stories, tasks and bugs
+- id: jira-acceptance-criteria
+  term: acceptance criteria
+  definition: Short statements that must all be true before a story counts as done, each one testable with a clear yes or no.
+  source:
+    lesson: jira-work-items-and-workflows
+    quote: short statements that must all be true before the story counts as done, each one testable with a clear yes or no
+- id: jira-backlog
+  term: backlog
+  aliases: [backlogs]
+  definition: The ordered list of work not yet started; the top is what matters most.
+  source:
+    lesson: jira-sprints-boards-and-wip
+    quote: The backlog is the ordered list of work not yet started; the top is what matters most.
+- id: jira-sprint
+  term: sprint
+  aliases: [sprints]
+  definition: In Scrum, a short, fixed-length period with a sprint goal, into which the team picks work from its backlog.
+  source:
+    lesson: jira-sprints-boards-and-wip
+    quote: In Scrum, a team picks work from its backlog into a short, fixed-length sprint with a sprint goal
+- id: jira-wip-limit
+  term: WIP limit
+  aliases: [WIP limits, work-in-progress limit, work-in-progress limits]
+  definition: A work-in-progress limit on a column of a board. In Kanban, work flows continuously across a board whose columns have WIP limits.
+  source:
+    lesson: jira-sprints-boards-and-wip
+    quote: in Kanban, work flows continuously across a board whose columns have work-in-progress (WIP) limits
+- id: jira-cycle-time
+  term: cycle time
+  aliases: [cycle times]
+  definition: A flow metric — the time from when a work item first moved to an in-progress status until it was done.
+  source:
+    lesson: jira-kanban-and-flow-metrics
+    quote: Lead time = done − created. Cycle time = done − first moved to an in-progress status.
+- id: jira-velocity
+  term: velocity
+  definition: Per sprint, the estimate committed at the start and the estimate completed by the end — in story points by default, or time, or item count. It measures estimates.
+  source:
+    lesson: jira-reports-and-anti-patterns
+    quote: "Velocity chart: per sprint, the estimate committed at the start and the estimate completed by the end — in story points by default, or time, or item count."

@@ -1,0 +1,64 @@
+# Jenkins glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Jenkins lessons only, unless also_in names more tracks.
+- id: jenkins-controller
+  term: controller
+  aliases: [controllers]
+  definition: The part of Jenkins that stores your pipelines and schedules builds, while agents run the build steps.
+  source:
+    lesson: jenkins-in-docker
+    quote: a controller stores your pipelines and schedules builds, and agents run the build steps
+- id: jenkins-agent
+  term: agent
+  aliases: [agents]
+  definition: Where Jenkins builds run — often a container — connected to the controller and chosen by labels.
+  source:
+    lesson: jenkins-agents-and-labels
+    quote: builds run on agents — often containers — that connect to the controller and are chosen by labels
+- id: jenkins-label
+  term: label
+  aliases: [labels]
+  definition: A name on an agent that pipelines ask for. agent { label 'linux' } asks for any executor on a node with that label; if none exists or all are busy, the build waits in the queue.
+  source:
+    lesson: jenkins-agents-and-labels
+    quote: agent { label 'linux' } in a pipeline (or per stage) asks for any executor on a node with that label; if none exists or all are busy, the build waits in the queue
+- id: jenkins-executor
+  term: executor
+  aliases: [executors]
+  definition: A slot for running a task on a node. A node's number of executors is how many tasks it can run at once.
+  source:
+    lesson: jenkins-parallel-artifacts-tests
+    quote: An executor is a slot for running a task on a node; a node's number of executors is how many tasks it can run at once.
+- id: jenkins-jenkinsfile
+  term: Jenkinsfile
+  aliases: [Jenkinsfiles]
+  definition: A file that describes a pipeline as code — where it runs, its stages and what happens afterwards. It lives in the repository, so it is reviewed and versioned like the code it builds.
+  source:
+    lesson: jenkins-pipeline-as-code
+    quote: A Jenkinsfile describes a pipeline as code — where it runs, its stages and what happens afterwards — and lives in the repository, so it is reviewed and versioned like the code it builds.
+- id: jenkins-shared-library
+  term: shared library
+  aliases: [shared libraries]
+  definition: A versioned Git repository of Groovy steps that every pipeline loads with @Library, so fixes and improvements to stages many Jenkinsfiles repeat reach every team at once, on a version they choose.
+  source:
+    lesson: jenkins-shared-libraries
+    quote: put them in a shared library — a versioned Git repository of Groovy steps that every pipeline loads with @Library — so fixes and improvements reach every team at once, on a version they choose
+- id: jenkins-casc
+  term: Configuration as Code
+  aliases: [JCasC]
+  definition: Configuring Jenkins with a YAML file for users, security, executors and jobs, so that Jenkins becomes reproducible, reviewable and disposable.
+  source:
+    lesson: jenkins-configuration-as-code
+    quote: Configuration as Code (a YAML file for users, security, executors and jobs), Jenkins becomes reproducible, reviewable and disposable
+- id: jenkins-built-in-node
+  term: built-in node
+  definition: The Jenkins controller itself as a node. Giving it numExecutors 0 means no build runs there.
+  source:
+    lesson: jenkins-agents-and-labels
+    quote: "The built-in node (the controller itself) gets numExecutors: 0, so no build runs there."
+- id: jenkins-api-token
+  term: API token
+  aliases: [API tokens]
+  definition: A token generated per user and per purpose that scripts use instead of a password. Requests that use it need no CSRF crumb, and it can be revoked without touching the password.
+  source:
+    lesson: jenkins-securing-jenkins
+    quote: API tokens are generated per user and per purpose; requests that use them need no CSRF crumb and they can be revoked without touching the password.
