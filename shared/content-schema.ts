@@ -240,6 +240,23 @@ export const VideoSchema = z
   .refine((v) => v.url.endsWith(v.youtube_id), "url must point at the same video as youtube_id");
 export type Video = z.infer<typeof VideoSchema>;
 
+/**
+ * A glossary term (content/glossary/<track>.yaml). Every definition is grounded in a lesson: `source.quote` must
+ * appear word for word in that lesson (the build checks it), so a definition can only restate what a verified
+ * lesson already says. Lessons of the term's track (and of `also_in`) mark its first occurrence in their prose.
+ */
+export const GlossaryEntrySchema = z
+  .object({
+    id: slug,
+    term: z.string().min(2).max(40).regex(/^[A-Za-z0-9][A-Za-z0-9 .+/-]*$/, "letters, digits, spaces and . + / - only"),
+    aliases: z.array(z.string().min(2).max(40).regex(/^[A-Za-z0-9][A-Za-z0-9 .+/-]*$/)).max(6).optional(),
+    definition: z.string().min(30).max(320),
+    source: z.object({ lesson: slug, quote: z.string().min(20).max(400) }).strict(),
+    also_in: z.array(slug).optional(),
+  })
+  .strict();
+export type GlossaryEntry = z.infer<typeof GlossaryEntrySchema>;
+
 /** Front matter of a lesson Markdown file (content/lessons/<track>/<id>.md). */
 export const LessonMetaSchema = z
   .object({
@@ -661,6 +678,12 @@ export interface CompiledLesson extends LessonMeta {
   html: string;
   toc: { id: string; text: string }[];
   word_count: number;
+  /** Glossary entries marked in this lesson's prose (their first occurrence). */
+  glossary_terms: string[];
+}
+
+export interface CompiledGlossaryEntry extends GlossaryEntry {
+  track: string;
 }
 
 export interface CompiledLab extends LabMeta {
@@ -684,4 +707,5 @@ export interface ContentBundle {
   capstones: CompiledCapstone[];
   integrations: Integration[];
   architectures: CompiledArchitecture[];
+  glossary: CompiledGlossaryEntry[];
 }

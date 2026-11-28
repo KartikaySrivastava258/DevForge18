@@ -82,6 +82,8 @@ export function registerContentRoutes(router: Router, { content }: AppDeps): voi
     return ok({ integration: content.publicIntegration(integration) });
   });
 
+  router.get("/api/glossary", () => ok({ entries: content.listGlossary() }));
+
   router.get("/api/capstones", () => ok({ capstones: content.listCapstones().map((c) => content.capstoneSummary(c)) }));
 
   router.get("/api/capstones/:id", (ctx) => {

@@ -115,6 +115,25 @@ content/media/<track>/<name>.steps.yaml   optional: a step-through over one figu
 - Keep text in the SVG short (labels, not sentences); explanations belong in the caption and the lesson.
 - Check the result in both themes and on mobile (`npm run test:e2e` writes screenshots to `build/screenshots/`).
 
+## Glossary
+
+`content/glossary/<track>.yaml` lists the track's key terms (`GlossaryEntrySchema`). Every definition is **grounded in a lesson**: `source.quote` must appear word for word in that lesson, ignoring `*`, `` ` `` and line breaks. The build fails otherwise, so a definition can only restate what a verified lesson already says.
+
+```yaml
+- id: docker-volume                   # unique across the glossary
+  term: volume
+  aliases: [volumes]                  # other spellings to mark (plurals, abbreviations)
+  definition: Storage managed by Docker that keeps data when the container using it is removed.
+  source:
+    lesson: docker-volumes-and-bind-mounts
+    quote: data that must last goes in a volume (storage managed by Docker)
+  also_in: [kubernetes]               # optional: mark it in this track's lessons too
+```
+
+- In lessons of the term's track (and `also_in`), the **first** use of the term or an alias in ordinary prose becomes a button that shows the definition (a toggletip: click, Enter or hover; Escape closes). Headings, links, bold text and code are never marked. Bold is where a lesson defines a term itself, so a popup there would repeat the sentence next to it.
+- A word can belong to one term per track only (the build checks it). That is why terms are limited to their track: a Kafka "commit" is not a Git commit.
+- `/glossary` lists every term with its source lesson.
+
 ## Videos
 
 A video is added to a lesson **only after a person has watched it in full** (REMAINING_WORK.md §4.8), so the lesson never sends learners to a video nobody has checked. In the lesson's front matter (`VideoSchema`, at most three):

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookmarkButton } from "../components/BookmarkButton.tsx";
+import { GlossaryTips } from "../components/GlossaryTips.tsx";
 import { LessonVideos } from "../components/LessonVideos.tsx";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { SelfCheck } from "../components/SelfCheck.tsx";
@@ -120,6 +121,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
           {simulations.map((el) =>
             createPortal(<LazySimulation id={el.dataset.simulation ?? ""} scenario={el.dataset.scenario ?? null} headingLevel={3} embedded />, el, `sim-${el.dataset.simulation}`),
           )}
+          <GlossaryTips root={bodyRef} terms={lesson.glossary} announce={setAnnounce} />
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>

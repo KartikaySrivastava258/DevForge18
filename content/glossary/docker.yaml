@@ -1,0 +1,23 @@
+# Docker glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Docker lessons only, unless also_in names more tracks.
+- id: docker-image
+  term: image
+  aliases: [images, container image]
+  definition: A read-only package containing everything an application needs to run. Containers are created from it.
+  source:
+    lesson: docker-images-vs-containers
+    quote: An image is a read-only package containing everything an application needs to run
+- id: docker-container
+  term: container
+  aliases: [containers]
+  definition: A running (or stopped) instance created from an image, with its own small writable layer on top.
+  source:
+    lesson: docker-images-vs-containers
+    quote: a container is a running (or stopped) instance created from that image, with its own small writable layer on top
+- id: docker-volume
+  term: volume
+  aliases: [volumes]
+  definition: Storage managed by Docker that keeps data when the container using it is removed.
+  source:
+    lesson: docker-volumes-and-bind-mounts
+    quote: data that must last goes in a volume (storage managed by Docker)

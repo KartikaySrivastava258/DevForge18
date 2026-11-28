@@ -12,6 +12,7 @@
  * Because the output is produced at build time, no Markdown parser ships to the browser.
  */
 import { Marked, type Token, type Tokens } from "marked";
+import type { GlossaryMatcher } from "./glossary.ts";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
 import dockerfile from "highlight.js/lib/languages/dockerfile";
@@ -83,6 +84,8 @@ export interface RenderResult {
   problems: string[];
   /** Number of figures and step-throughs rendered. */
   figures: number;
+  /** Glossary entries marked in the prose (first occurrence each). */
+  terms: string[];
 }
 
 /** Turns media references into HTML; it throws an Error explaining any bad reference. */
@@ -95,8 +98,20 @@ export interface MediaResolver {
 
 const isMediaImage = (t: Token) => t.type === "image" && (t as Tokens.Image).href.startsWith("media:");
 
-export function renderMarkdown(source: string, options: { media?: MediaResolver } = {}): RenderResult {
+export function renderMarkdown(source: string, options: { media?: MediaResolver; glossary?: GlossaryMatcher } = {}): RenderResult {
   const toc: { id: string; text: string }[] = [];
+  // Glossary terms are marked in prose only: never inside headings (they are navigation targets), links (a
+  // button inside a link is invalid and confusing) or bold text (where a lesson defines the term itself).
+  // Code is a separate token, so it is never touched.
+  let noTerms = 0;
+  const inline = (render: () => string): string => {
+    noTerms++;
+    try {
+      return render();
+    } finally {
+      noTerms--;
+    }
+  };
   const usedIds = new Map<string, number>();
   const problems: string[] = [];
   let figures = 0;
@@ -122,7 +137,7 @@ export function renderMarkdown(source: string, options: { media?: MediaResolver 
         return escapeHtml(text);
       },
       heading({ tokens, depth }: Tokens.Heading): string {
-        const inner = this.parser.parseInline(tokens);
+        const inner = inline(() => this.parser.parseInline(tokens));
         const plain = inner.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
         const base = slugifyHeading(plain);
         const seen = usedIds.get(base) ?? 0;
@@ -173,8 +188,17 @@ export function renderMarkdown(source: string, options: { media?: MediaResolver 
           `<pre tabindex="0"><code class="hljs language-${language}">${highlighted}</code></pre></div>\n`
         );
       },
+      // Bold text is where a lesson introduces a term, so the explanation is already there; mark a later use.
+      strong({ tokens }: Tokens.Strong): string {
+        return `<strong>${inline(() => this.parser.parseInline(tokens))}</strong>`;
+      },
+      text(token: Tokens.Text | Tokens.Escape): string {
+        if ("tokens" in token && token.tokens) return this.parser.parseInline(token.tokens);
+        const escaped = "escaped" in token && token.escaped ? token.text : escapeHtml(token.text);
+        return options.glossary && noTerms === 0 && token.type === "text" ? options.glossary.mark(escaped) : escaped;
+      },
       link({ href, title, tokens }: Tokens.Link): string {
-        const inner = this.parser.parseInline(tokens);
+        const inner = inline(() => this.parser.parseInline(tokens));
         if (!isSafeHref(href)) return `<span>${inner}</span>`;
         const external = /^https?:/i.test(href);
         const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
@@ -196,7 +220,7 @@ export function renderMarkdown(source: string, options: { media?: MediaResolver 
     .replace(/```[\s\S]*?```/g, " ")
     .split(/\s+/)
     .filter(Boolean).length;
-  return { html, toc, wordCount, problems, figures };
+  return { html, toc, wordCount, problems, figures, terms: options.glossary?.used() ?? [] };
 }
 
 /** Split a Markdown file into YAML front matter and body (re-exported; it lives in front-matter.ts). */

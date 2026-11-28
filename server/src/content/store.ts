@@ -110,6 +110,26 @@ export class ContentStore {
   listPaths(): LearningPath[] { return this.bundle.paths; }
   getPath(slug: string): LearningPath | undefined { return this.paths.get(slug); }
   getLesson(id: string): CompiledLesson | undefined { return this.lessons.get(id); }
+
+  /** A glossary entry as sent to browsers, with the lesson its definition comes from. */
+  publicGlossaryEntry(id: string) {
+    const e = (this.bundle.glossary ?? []).find((g) => g.id === id);
+    if (!e) return undefined;
+    const lesson = this.lessons.get(e.source.lesson);
+    return {
+      id: e.id,
+      term: e.term,
+      aliases: e.aliases ?? [],
+      definition: e.definition,
+      track: e.track,
+      trackTitle: this.tracks.get(e.track)?.short_title ?? e.track,
+      lesson: lesson ? { id: lesson.id, title: lesson.title, track: lesson.track } : null,
+    };
+  }
+  /** Every glossary entry, sorted by term (the loader sorts them). */
+  listGlossary() {
+    return (this.bundle.glossary ?? []).map((e) => this.publicGlossaryEntry(e.id)).filter((e) => e !== undefined);
+  }
   lessonsFor(track: string): CompiledLesson[] { return this.lessonsByTrack.get(track) ?? []; }
   getSimulation(id: string): Simulation | undefined { return this.simulations.get(id); }
   caseStudiesFor(track: string): CaseStudy[] { return (this.bundle.case_studies ?? []).filter((c) => c.tracks.includes(track)); }
@@ -220,6 +240,7 @@ export class ContentStore {
       html: l.html,
       toc: l.toc,
       wordCount: l.word_count,
+      glossary: (l.glossary_terms ?? []).map((id) => this.publicGlossaryEntry(id)).filter((e) => e !== undefined),
       lastReviewed: l.last_reviewed,
       contentVersion: l.content_version,
       verification: l.verification,

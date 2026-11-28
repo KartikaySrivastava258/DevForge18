@@ -124,6 +124,7 @@ export interface PublicLesson {
   learningObjectives: string[];
   resources: Resource[];
   videos: LessonVideo[];
+  glossary: GlossaryTerm[];
   html: string;
   toc: { id: string; text: string }[];
   wordCount: number;
@@ -133,6 +134,16 @@ export interface PublicLesson {
   selfCheck: { id: string; prompt: string; options: { id: string; text: string }[] }[];
   previous: LessonSummary | null;
   next: LessonSummary | null;
+}
+
+export interface GlossaryTerm {
+  id: string;
+  term: string;
+  aliases: string[];
+  definition: string;
+  track: string;
+  trackTitle: string;
+  lesson: { id: string; title: string; track: string } | null;
 }
 
 export interface LessonVideo {

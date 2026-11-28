@@ -179,6 +179,9 @@ export function Layout({ children }: { children: ReactNode }) {
       <footer className="site-footer">
         <div className="site-footer__inner">
           <p>DevForge 18 is an open educational project for learning how software systems are engineered.</p>
+          <p>
+            <Link to="/glossary">Glossary</Link>
+          </p>
           <p>Product names are trademarks of their owners and identify the technologies taught; no endorsement is implied.</p>
         </div>
       </footer>

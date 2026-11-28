@@ -33,6 +33,7 @@ import {
   type Track,
 } from "../../shared/content-schema.ts";
 import { extractRunBlocks, pipesIntoQuietGrep, unpulledDockerRunImages } from "./lesson-runner.ts";
+import { checkGlossarySources, glossaryMatcher, loadGlossary } from "./glossary.ts";
 import { loadMedia, mediaResolver } from "./media.ts";
 import { loadSimulations } from "./simulations.ts";
 import { parseYaml } from "./yaml.ts";
@@ -204,6 +205,10 @@ export function loadContent(root: string, now: Date = new Date()): LoadResult {
   const simulationsById = new Map(simulations.map((s) => [s.id, s]));
   for (const s of simulations) checkReviewed(`simulations/${s.track}/${s.id}.yaml`, s.last_reviewed);
 
+  // ---- Glossary (v1.1): loaded first, so lessons can mark their terms --------
+  const glossary = loadGlossary(root, trackSlugs, errors);
+  const lessonBodies = new Map<string, { track: string; body: string }>();
+
   // ---- Lessons ------------------------------------------------------------
   const lessons: CompiledLesson[] = [];
   const lessonsDir = join(root, "lessons");
@@ -242,16 +247,18 @@ export function loadContent(root: string, now: Date = new Date()): LoadResult {
       if (meta.verification.method === "executed" && runBlocks === 0) errors.push(`${rel}: verification "executed" requires at least one \`\`\`bash run block`);
       if (meta.verification.method === "docs-checked" && runBlocks > 0) errors.push(`${rel}: has run blocks, so verification.method must be "executed" or "pending"`);
       if (meta.verification.method === "pending" && runBlocks === 0) errors.push(`${rel}: verification "pending" requires run blocks`);
-      const rendered = renderMarkdown(split.body, { media: mediaResolver(media, usedMedia, simulationsById) });
+      lessonBodies.set(meta.id, { track: meta.track, body: split.body });
+      const rendered = renderMarkdown(split.body, { media: mediaResolver(media, usedMedia, simulationsById), glossary: glossaryMatcher(glossary, meta.track) });
       for (const problem of rendered.problems) errors.push(`${rel}: ${problem}`);
       // REMAINING_WORK.md §4.2: every explanation of how something works comes with a picture.
       if (rendered.toc.some((t) => t.text === "How it works") && rendered.figures === 0) {
         errors.push(`${rel}: the "How it works" section needs a figure (media:…) or a step-through (\`\`\`diagram steps=…)`);
       }
       if (rendered.toc.length < 2) warnings.push(`${rel}: fewer than two "##" sections — consider structuring the lesson`);
-      lessons.push({ ...meta, html: rendered.html, toc: rendered.toc, word_count: rendered.wordCount });
+      lessons.push({ ...meta, html: rendered.html, toc: rendered.toc, word_count: rendered.wordCount, glossary_terms: rendered.terms });
     }
   }
+  checkGlossarySources(glossary, lessonBodies, errors);
   const lessonIds = new Set<string>();
   for (const lesson of lessons) {
     if (lessonIds.has(lesson.id)) errors.push(`duplicate lesson id "${lesson.id}"`);
@@ -671,7 +678,7 @@ export function loadContent(root: string, now: Date = new Date()): LoadResult {
   }
 
   return {
-    bundle: { schema_version: 1, generated_at: now.toISOString(), tracks, paths, lessons, simulations, case_studies: caseStudies, labs, quizzes, projects, capstones, integrations, architectures },
+    bundle: { schema_version: 1, generated_at: now.toISOString(), tracks, paths, lessons, simulations, case_studies: caseStudies, labs, quizzes, projects, capstones, integrations, architectures, glossary },
     errors,
     warnings,
     overdueReviews,

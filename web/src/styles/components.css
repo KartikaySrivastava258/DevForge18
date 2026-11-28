@@ -692,3 +692,19 @@
 .video__play-note, .video__meta { color: var(--muted); font-size: var(--step--1); }
 .video__meta { margin: var(--space-2) 0 0; }
 .video__summary { margin: var(--space-2) 0 0; }
+
+/* Glossary terms in lessons (GlossaryTips.tsx): a toggletip button that reads as part of the sentence */
+.term-wrap { position: relative; display: inline; }
+.term { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; line-height: inherit; cursor: help; text-decoration: underline dotted var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.term:hover, .term[aria-expanded="true"] { color: var(--accent); }
+.term:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 2px; border-radius: var(--radius-s); }
+.term-tip { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: flex; flex-direction: column; gap: var(--space-1); width: max-content; max-width: min(22rem, calc(100vw - 2rem)); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--panel); color: var(--text); box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); font-size: 0.9375rem; line-height: 1.5; text-align: left; white-space: normal; }
+.term-tip__links { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: var(--step--1); }
+
+/* Glossary page */
+.glossary__filter { margin-top: var(--space-5); max-width: 24rem; }
+.glossary { margin: var(--space-4) 0 0; }
+.glossary__entry { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 6rem; }
+.glossary__entry dt { font-weight: 600; }
+.glossary__entry dfn { font-style: normal; }
+.glossary__entry dd { margin: var(--space-1) 0 0; }

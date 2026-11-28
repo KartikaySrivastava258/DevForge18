@@ -18,6 +18,7 @@ import { PlaygroundPage } from "./pages/Playground.tsx";
 import { ProjectPage } from "./pages/Project.tsx";
 import { QuizPage } from "./pages/Quiz.tsx";
 import { SearchPage } from "./pages/Search.tsx";
+import { GlossaryPage } from "./pages/Glossary.tsx";
 import { SimulationPage } from "./pages/Simulation.tsx";
 import { TrackPage } from "./pages/Track.tsx";
 import { TracksPage } from "./pages/Tracks.tsx";
@@ -53,6 +54,7 @@ function Routes({ pathname }: { pathname: string }) {
   if ((m = matchPath("/capstones/:id", pathname))) return <CapstonePage key={m.id} id={m.id ?? ""} />;
   if ((m = matchPath("/paths/:slug", pathname))) return <PathPage key={m.slug} slug={m.slug ?? ""} />;
   if (pathname === "/search") return <SearchPage />;
+  if (pathname === "/glossary") return <GlossaryPage />;
   if (pathname === "/login") return <LoginPage />;
   if (pathname === "/register") return <RegisterPage />;
   if (pathname === "/dashboard") return <DashboardPage />;
