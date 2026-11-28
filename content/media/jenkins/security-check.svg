@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 150">
+  <!-- How Jenkins checks a request to build a job, from Securing Jenkins. -->
+  <rect class="f-box" x="16" y="16" width="120" height="116" rx="8"/>
+  <text class="f-small f-strong" x="76" y="40" text-anchor="middle">script</text>
+  <text class="f-small f-muted" x="76" y="60" text-anchor="middle">API token,</text>
+  <text class="f-small f-muted" x="76" y="78" text-anchor="middle">no crumb</text>
+  <!-- The request to build the job release, as dev. -->
+  <g data-step="1" data-until="1">
+    <rect class="f-box-accent" x="56" y="94" width="40" height="22" rx="6"/>
+    <text class="f-small f-mono" x="76" y="110" text-anchor="middle">dev</text>
+  </g>
+  <g data-step="2">
+    <g>
+      <path class="f-arrow" d="M138 66 L162 66"/>
+      <polygon class="f-head" points="170,66 162,70.5 162,61.5"/>
+    </g>
+    <rect class="f-box" x="172" y="16" width="140" height="116" rx="8"/>
+    <text class="f-small f-strong" x="242" y="40" text-anchor="middle">security realm</text>
+    <text class="f-small f-muted" x="242" y="60" text-anchor="middle">who are you?</text>
+    <text class="f-small f-muted" x="242" y="78" text-anchor="middle">own user database</text>
+  </g>
+  <g data-step="2" data-until="2" data-move="-166,0">
+    <rect class="f-box-accent" x="222" y="94" width="40" height="22" rx="6"/>
+    <text class="f-small f-mono" x="242" y="110" text-anchor="middle">dev</text>
+  </g>
+  <g data-step="3">
+    <g>
+      <path class="f-arrow" d="M314 66 L338 66"/>
+      <polygon class="f-head" points="346,66 338,70.5 338,61.5"/>
+    </g>
+    <rect class="f-box" x="348" y="16" width="140" height="116" rx="8"/>
+    <text class="f-small f-strong" x="418" y="40" text-anchor="middle">authorization</text>
+    <text class="f-small f-muted" x="418" y="60" text-anchor="middle">what may you do?</text>
+    <text class="f-small f-mono" x="418" y="80" text-anchor="middle">matrix-auth</text>
+  </g>
+  <g data-step="3" data-until="4" data-move="-176,0">
+    <rect class="f-box-accent" x="398" y="94" width="40" height="22" rx="6"/>
+    <text class="f-small f-mono" x="418" y="110" text-anchor="middle">dev</text>
+  </g>
+  <g data-step="4">
+    <g>
+      <path class="f-arrow" d="M490 58 L515.0 43.9"/>
+      <polygon class="f-head" points="522,40 517.2,47.8 512.8,40.0"/>
+    </g>
+    <rect class="f-box-ok" x="524" y="16" width="100" height="52" rx="8"/>
+    <text class="f-small f-strong" x="574" y="38" text-anchor="middle">201</text>
+    <text class="f-small" x="574" y="56" text-anchor="middle">build started</text>
+  </g>
+  <g data-step="5">
+    <g>
+      <path class="f-arrow" d="M490 90 L515.0 104.1"/>
+      <polygon class="f-head" points="522,108 512.8,108.0 517.2,100.2"/>
+    </g>
+    <rect class="f-box-danger" x="524" y="80" width="100" height="52" rx="8"/>
+    <text class="f-small f-strong" x="574" y="102" text-anchor="middle">403</text>
+    <text class="f-small" x="574" y="120" text-anchor="middle">refused</text>
+  </g>
+  <!-- The same request with viewer's token goes through the same checks. -->
+  <g data-step="5" data-move="-342,0 -176,0">
+    <rect class="f-box-accent" x="390" y="94" width="56" height="22" rx="6"/>
+    <text class="f-small f-mono" x="418" y="110" text-anchor="middle">viewer</text>
+  </g>
+</svg>

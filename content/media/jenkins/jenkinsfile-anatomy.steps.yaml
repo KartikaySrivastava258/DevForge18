@@ -1,0 +1,8 @@
+figure: jenkinsfile-anatomy.svg
+title: 'The parts of a declarative Jenkinsfile'
+steps:
+  - caption: 'A declarative pipeline is structured, and Jenkins checks that structure before it runs anything. agent any says where to run: any available executor or agent.'
+  - caption: 'options { … } holds options for the whole pipeline, such as a time limit.'
+  - caption: 'stages { … } contains the stages. stage(''Check README'') is a named phase, shown on the build page.'
+  - caption: 'steps { sh ''…'' } holds the commands. A non-zero exit code fails the stage.'
+  - caption: 'post { … } runs after the stages, by result: on failure, on success, or always.'

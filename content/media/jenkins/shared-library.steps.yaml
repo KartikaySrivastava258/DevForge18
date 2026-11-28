@@ -1,0 +1,8 @@
+figure: shared-library.svg
+title: 'One library, many pipelines'
+steps:
+  - caption: 'The library devforge-lib is a Git repository. vars/greet.groovy and vars/standardBuild.groovy each define a global step, src/ holds Groovy classes, and the tags v1.0 and v1.1 mark versions.'
+  - caption: 'It is registered as a global library in JCasC under globalLibraries, with a name, the Git repository, a default version (here v1.0) and whether pipelines may override it.'
+  - caption: 'course-site uses @Library(''devforge-lib'') _, which loads the default version, v1.0.'
+  - caption: 'course-site-next uses @Library(''devforge-lib@v1.1'') _ to ask for another version, v1.1.'
+  - caption: 'Jenkins prints which revision it resolved, so every build log records exactly which library code it ran: the tag and the commit.'

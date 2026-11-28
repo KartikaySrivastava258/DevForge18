@@ -1,0 +1,7 @@
+figure: parallel-stages.svg
+title: 'Parallel stages, an archived package and a test report'
+steps:
+  - caption: 'In a declarative pipeline, the stage Checks contains parallel { … } with two stages: Notes check, and Tests, which writes reports/*.xml.'
+  - caption: 'The branches run at the same time when executors are free. An executor is a slot for running a task on a node; here each branch runs on its own executor.'
+  - caption: 'When both pass, the stage Package runs archiveArtifacts, which keeps dist/notes.tar.gz from the workspace so it can be downloaded from the build''s page later.'
+  - caption: 'junit reads the JUnit XML test results. It is in post { always { … } }, which runs whatever the outcome; by default a failing test marks the build unstable.'

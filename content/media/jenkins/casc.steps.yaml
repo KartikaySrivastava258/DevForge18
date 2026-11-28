@@ -1,0 +1,8 @@
+figure: casc.svg
+title: 'Jenkins built from files'
+steps:
+  - caption: 'The Dockerfile starts from Jenkins 2.580.2 LTS. jenkins-plugin-cli -f plugins.txt installs the plugins (and their dependencies) at the listed versions into the image.'
+  - caption: 'casc/jenkins.yaml holds the configuration: its jenkins: section sets security and executors, and its jobs: section runs Job DSL scripts that create jobs.'
+  - caption: 'In the container, -Djenkins.install.runSetupWizard=false skips the browser setup and CASC_JENKINS_CONFIG points to the YAML. Values such as ${ADMIN_PASSWORD} are read from the environment, so secrets stay out of the file.'
+  - caption: 'The JSON API (/api/json?tree=…) reads state. Changing actions such as build or reload need a CSRF crumb, or an API token; with a crumb, a build request gets 201.'
+  - caption: 'To change the configuration, edit the YAML, review it and reload. An identical Jenkins can be rebuilt in minutes; build history and credentials are backed up separately.'
