@@ -1,0 +1,11 @@
+figure: agent-loop.svg
+title: 'One turn of the agent loop'
+steps:
+  - caption: 'The model sees each tool''s name, description and argument schema. It replies with an AIMessage whose tool_calls list names a tool and arguments: the model only asks, your loop runs every tool.'
+  - caption: 'Guards sit at the point of execution. First the allowlist: is this tool offered to this agent?'
+  - caption: 'The arguments are validated against the schema; errors go back to the model.'
+  - caption: 'A high-impact call needs approval: a person decides.'
+  - caption: 'An allowed call runs the tool, here get_order or refund.'
+  - caption: 'Your code returns a ToolMessage with the result to the model.'
+  - caption: 'Everything goes into an audit log: what was asked, what ran and what was refused.'
+  - caption: 'The loop repeats until the model answers in text — or a step limit stops it.'

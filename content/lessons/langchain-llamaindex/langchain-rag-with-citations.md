@@ -59,7 +59,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with python:3.12-slim (pinned by digest), langchain-core 1.8.4 and numpy 2.5.5, starting from nothing, and its output is compared with this lesson. The embedding is the hand-made keyword model from the embeddings lesson and the chat model is FakeListChatModel with fixed replies — labelled teaching stand-ins; no real model is called. Checked against the LangChain documentation and the langchain-core 1.8.4 source on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ Language models answer fluently whether or not they know. RAG grounds them in yo
 
 ## How it works
 
-![](media:langchain-llamaindex/rag-citations.svg)
+```diagram steps=langchain-llamaindex/rag-citations
+```
 
 - **Index**: each chunk is a `Document` with text and **metadata** (`source`, `section`), embedded and stored in a vector store.
 - **Retrieve with scores**: `similarity_search_with_score` returns chunks and their cosine similarity; a **threshold** separates relevant from merely closest.

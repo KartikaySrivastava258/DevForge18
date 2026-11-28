@@ -1,0 +1,10 @@
+figure: evaluation.svg
+title: 'Scoring one run of an evaluation'
+steps:
+  - caption: 'The dataset holds questions with required facts and the source that should support them, plus some questions the knowledge base cannot answer.'
+  - caption: 'Each question is run through the system under test.'
+  - caption: 'Correctness: does the answer contain the required facts?'
+  - caption: 'Exact match fails for free text: it scores a correct answer in other words as 0, so it is not a useful score for generated text.'
+  - caption: 'Faithfulness: is every sentence supported by the passage it cites? Unsupported sentences are hallucinations, even inside a correct answer.'
+  - caption: 'Abstention: on unanswerable questions the right answer is "I don''t know"; on answerable ones it is a miss.'
+  - caption: 'An LLM judge can grade faithfulness at scale, but only after its verdicts agree with human labels well enough — and especially on the failures you care about.'

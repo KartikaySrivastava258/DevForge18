@@ -1,0 +1,9 @@
+figure: chain-parts.svg
+title: 'One call through a chain'
+steps:
+  - caption: 'The chain starts from variables, here course and question.'
+  - caption: 'A prompt template turns the variables into a list of messages: a system message and a human message.'
+  - caption: 'A chat model takes the messages and returns a message. Every provider''s model has the same interface, and so do LangChain''s fake models for tests; a real model needs an API key.'
+  - caption: 'An output parser turns the reply into a string or JSON.'
+  - caption: 'Parsing JSON only checks the syntax; a Pydantic model checks that the values are ones your program can handle.'
+  - caption: 'Each piece is a Runnable, and prompt | model | parser composes them into one runnable chain. Only the model part changes when you switch from a fake model to a real one.'

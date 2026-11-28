@@ -59,7 +59,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with python:3.12-slim (pinned by digest) and langchain-core 1.8.4, starting from nothing, and its output is compared with this lesson. The two "systems" are fixed sets of answers and the judge is FakeListChatModel with fixed verdicts — labelled stand-ins, so the evaluation itself is what you see working. The word-overlap faithfulness check is a deliberately simple heuristic, not a standard metric. Checked against the LangSmith and OWASP documentation on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -76,7 +76,8 @@ Generated text varies from run to run, sounds confident when wrong, and can be p
 
 ## How it works
 
-![](media:langchain-llamaindex/evaluation.svg)
+```diagram steps=langchain-llamaindex/evaluation
+```
 
 - **Dataset**: questions with *required facts*, the source that should support them, and some questions the knowledge base cannot answer.
 - **Correctness**: does the answer contain the required facts? (Exact match fails for free text.)

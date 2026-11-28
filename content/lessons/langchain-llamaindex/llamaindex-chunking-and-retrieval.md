@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with python:3.12-slim (pinned by digest) and llama-index-core 0.14.26, after the previous lessons; the output shown was recorded from that run. The embedding is the hand-made keyword model from lesson 2 and the language model is LlamaIndex's MockLLM, which returns the prompt it receives; no real model is called. Facts were checked against the LlamaIndex documentation and the llama-index-core 0.14.26 source on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-25
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -78,7 +78,8 @@ A language model only knows what was in its training data, and it cannot read yo
 
 ## How it works
 
-![](media:langchain-llamaindex/rag-pipeline.svg)
+```diagram steps=langchain-llamaindex/rag-pipeline
+```
 
 - A **Document** holds a source text and its metadata (here, a file name). A **node parser** such as `SentenceSplitter` cuts it into **nodes** (chunks) of at most `chunk_size` tokens, keeping sentences whole where it can, and copies the metadata to each node.
 - A **VectorStoreIndex** embeds every node. A **retriever** embeds the question and returns the `similarity_top_k` closest nodes.
