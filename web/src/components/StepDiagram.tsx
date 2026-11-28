@@ -1,7 +1,24 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Milliseconds each step stays on screen while playing. */
 const PLAY_INTERVAL = 2800;
+/** Milliseconds a data-move element takes to travel to its drawn position (shorter than PLAY_INTERVAL). */
+const MOVE_DURATION = 1100;
+
+/**
+ * Moves the elements that appear at `step` along their data-move offsets ("dx,dy dx,dy …", in the figure's
+ * units) to where they are drawn. A CSS transform animation through the Web Animations API: no timers, no
+ * layout work, and the final state is the drawn figure, so stopping it early loses nothing.
+ */
+function animateStep(root: HTMLElement, step: number): Animation[] {
+  const animations: Animation[] = [];
+  for (const el of root.querySelectorAll<SVGElement>(`[data-move][data-step="${step}"]`)) {
+    const points = (el.dataset.move ?? "").trim().split(/\s+/).map((p) => p.split(",").map(Number) as [number, number]);
+    const frames = [...points.map(([x, y]) => ({ transform: `translate(${x}px, ${y}px)` })), { transform: "translate(0px, 0px)" }];
+    animations.push(el.animate(frames, { duration: MOVE_DURATION, easing: "cubic-bezier(0.4, 0, 0.2, 1)" }));
+  }
+  return animations;
+}
 
 function usePrefersReducedMotion(): boolean {
   const query = "(prefers-reduced-motion: reduce)";
@@ -22,6 +39,8 @@ function usePrefersReducedMotion(): boolean {
  * are highlighted while it is current; data-until="M" hides them after step M.
  * Play advances automatically and is offered only when the learner has not
  * asked for reduced motion; Previous/Next and the arrow keys always work.
+ * Elements with data-move travel into place when the learner moves to their
+ * step (never on load, never under reduced motion, where they simply appear).
  */
 export function StepDiagram({ root }: { root: HTMLElement }) {
   const total = Number(root.dataset.steps) || 1;
@@ -41,6 +60,17 @@ export function StepDiagram({ root }: { root: HTMLElement }) {
       el.dataset.stepState = step < from ? "future" : step > until ? "gone" : step === from && el.dataset.step ? "current" : "past";
     }
   }, [root, step]);
+
+  // Movement: only after the learner changed the step, and never under reduced motion.
+  const shownStep = useRef(step);
+  const running = useRef<Animation[]>([]);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    for (const a of running.current) a.finish();
+    running.current = reducedMotion ? [] : animateStep(root, step);
+  }, [root, step, reducedMotion]);
+  useEffect(() => () => running.current.forEach((a) => a.cancel()), []);
 
   // Playing: advance on a timer, stop at the end. Never runs under reduced motion.
   useEffect(() => {
@@ -68,7 +98,10 @@ export function StepDiagram({ root }: { root: HTMLElement }) {
   }, [root, total]);
 
   const togglePlay = () => {
-    if (playing) setPlaying(false);
+    if (playing) {
+      setPlaying(false);
+      for (const a of running.current) a.finish(); // Pause stops movement too: everything is shown where it belongs
+    }
     else {
       if (step >= total) setStep(1);
       setPlaying(true);

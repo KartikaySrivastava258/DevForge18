@@ -20,6 +20,7 @@
     "user:create": "node --disable-warning=ExperimentalWarning scripts/create-user.ts",
     "demo:certificate": "node --disable-warning=ExperimentalWarning scripts/certificate-demo.ts",
     "maintenance:pins": "node --disable-warning=ExperimentalWarning scripts/pinned-versions.ts",
+    "media:coverage": "node --disable-warning=ExperimentalWarning scripts/media-coverage.ts",
     "typecheck": "tsc -p tsconfig.json",
     "typecheck:web": "tsc -p tsconfig.web.json",
     "test": "node --disable-warning=ExperimentalWarning --test \"server/test/**/*.test.ts\" \"shared/**/*.test.ts\" \"scripts/**/*.test.ts\"",

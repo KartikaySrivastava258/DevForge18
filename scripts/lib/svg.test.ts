@@ -23,6 +23,20 @@ describe("sanitizeSvg accepts the figure vocabulary", () => {
   });
 });
 
+describe("data-move (animated step-throughs)", () => {
+  it("is accepted on a stepped element and counted", () => {
+    const out = sanitizeSvg(wrap('<g data-step="2" data-move="-120,0 -60,-20"><circle class="f-accent" cx="10" cy="10" r="4"/></g>'), "p");
+    assert.equal(out.moves, 1);
+    assert.ok(out.inner.includes('data-move="-120,0 -60,-20"'));
+  });
+  it("needs data-step, rejects a transform on the same element and anything but offsets", () => {
+    assert.throws(() => sanitizeSvg(wrap('<g data-move="10,0"><rect class="f-box" x="0" y="0" width="1" height="1"/></g>'), "p"), /data-move needs data-step/);
+    assert.throws(() => sanitizeSvg(wrap('<g data-step="2" data-move="10,0" transform="translate(5 5)"/>'), "p"), /cannot be combined with transform/);
+    assert.throws(() => sanitizeSvg(wrap('<g data-step="2" data-move="10px,0"/>'), "p"), /data-move="10px,0" is not allowed/);
+    assert.throws(() => sanitizeSvg(wrap('<g data-step="2" data-move="1,1 2,2 3,3 4,4 5,5 6,6 7,7"/>'), "p"), /is not allowed/, "at most six waypoints");
+  });
+});
+
 describe("sanitizeSvg rejects anything outside the allowlist", () => {
   const rejects = (svg: string, pattern: RegExp) => assert.throws(() => sanitizeSvg(svg, "p"), pattern);
   it("scripts, foreignObject, style elements and images", () => {

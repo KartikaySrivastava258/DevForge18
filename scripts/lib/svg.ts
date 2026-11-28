@@ -29,6 +29,8 @@ const CLASS_SET = new Set<string>(FIGURE_CLASSES);
 
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
 const NUMBER_LIST = /^[-0-9.,\s]+$/;
+/** data-move: 1–6 offsets "dx,dy" the element travels through before it reaches its drawn position. */
+const MOVE = /^-?\d{1,4}(?:\.\d+)?,-?\d{1,4}(?:\.\d+)?(?:\s+-?\d{1,4}(?:\.\d+)?,-?\d{1,4}(?:\.\d+)?){0,5}$/;
 const PATH_DATA = /^[MmLlHhVvCcSsQqTtAaZz0-9.,\s-]+$/;
 const TRANSFORM = /^(?:\s*(?:translate|rotate|scale)\([-0-9.,\s]+\)\s*)+$/;
 const ID = /^[a-z][a-z0-9-]*$/;
@@ -45,6 +47,7 @@ const COMMON: Record<string, Check> = {
   transform: (v) => TRANSFORM.test(v),
   "data-step": (v) => /^[1-9]\d?$/.test(v),
   "data-until": (v) => /^[1-9]\d?$/.test(v),
+  "data-move": (v) => MOVE.test(v.trim()),
   fill: (v) => v === "none" || v === "currentColor" || LOCAL_REF.test(v),
   stroke: (v) => v === "none" || v === "currentColor",
   "stroke-width": num,
@@ -90,6 +93,8 @@ export interface SvgResult {
   /** Distinct data-step and data-until values used, for step-diagram validation. */
   stepValues: number[];
   untilValues: number[];
+  /** Elements with data-move: the figure animates when stepped through (REMAINING_WORK.md §4.2 level 3). */
+  moves: number;
 }
 
 interface Node {
@@ -191,6 +196,7 @@ export function sanitizeSvg(source: string, prefix: string): SvgResult {
   const refs: string[] = [];
   const steps = new Set<number>();
   const untils = new Set<number>();
+  let moves = 0;
   const collect = (node: Node) => {
     for (const [k, v] of node.attrs) {
       if (k === "id") {
@@ -223,6 +229,12 @@ export function sanitizeSvg(source: string, prefix: string): SvgResult {
       if (node === root && k !== "viewBox") continue; // the root is rebuilt by the renderer
       if (k === "data-step") steps.add(Number(v));
       if (k === "data-until") untils.add(Number(v));
+      if (k === "data-move") {
+        // The motion is a CSS transform, which would replace a transform attribute: move a wrapping <g> instead.
+        if (!node.attrs.some(([a]) => a === "data-step")) throw new Error(`${here}: data-move needs data-step (the element moves when its step arrives)`);
+        if (node.attrs.some(([a]) => a === "transform")) throw new Error(`${here}: data-move cannot be combined with transform; put data-move on a <g> around the element`);
+        moves += 1;
+      }
       const value = k === "id" ? `${prefix}-${v}` : LOCAL_REF.test(v) ? v.replace(LOCAL_REF, (_m, id: string) => `url(#${prefix}-${id})`) : v;
       out.push(` ${k}="${esc(value)}"`);
     }
@@ -239,5 +251,5 @@ export function sanitizeSvg(source: string, prefix: string): SvgResult {
     return `<${node.name}${out.join("")}>${children}</${node.name}>`;
   };
   const inner = serialise(root, "");
-  return { inner, viewBox: viewBox.trim(), stepValues: [...steps].sort((a, b) => a - b), untilValues: [...untils].sort((a, b) => a - b) };
+  return { inner, viewBox: viewBox.trim(), stepValues: [...steps].sort((a, b) => a - b), untilValues: [...untils].sort((a, b) => a - b), moves };
 }

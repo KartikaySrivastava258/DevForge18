@@ -31,6 +31,10 @@
     <rect class="f-box-ok" x="500" y="54" width="124" height="42" rx="8"/>
     <text class="f-small f-strong" x="562" y="80" text-anchor="middle">DevForge :8080</text>
   </g>
+  <!-- The request travels from the client, through the matching location block, to where it is handled. -->
+  <g data-step="2" data-until="2" data-move="-310,0 -150,0">
+    <circle class="f-dot-accent" cx="480" cy="75" r="6"/>
+  </g>
   <g data-step="3">
     <rect class="f-box-accent" x="226" y="108" width="222" height="46" rx="4"/>
     <text class="f-mono" x="238" y="128">location /</text>
@@ -41,6 +45,9 @@
     </g>
     <rect class="f-box-faint" x="500" y="110" width="124" height="42" rx="8"/>
     <text class="f-small f-strong" x="562" y="136" text-anchor="middle">site/ on disk</text>
+  </g>
+  <g data-step="3" data-until="3" data-move="-310,-56 -150,0">
+    <circle class="f-dot-accent" cx="480" cy="131" r="6"/>
   </g>
   <g data-step="4">
     <rect class="f-box-accent" x="226" y="164" width="222" height="46" rx="4"/>
@@ -58,5 +65,8 @@
     <text class="f-small f-strong" x="562" y="180" text-anchor="middle">backend A :8091</text>
     <rect class="f-box-ok" x="500" y="198" width="124" height="30" rx="6"/>
     <text class="f-small f-strong" x="562" y="218" text-anchor="middle">backend B :8092</text>
+  </g>
+  <g data-step="4" data-move="-310,-104 -150,8">
+    <circle class="f-dot-accent" cx="480" cy="179" r="6"/>
   </g>
 </svg>

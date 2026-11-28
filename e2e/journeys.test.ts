@@ -494,6 +494,33 @@ describe("figures and step-through diagrams", () => {
     noProblems(problems);
   });
 
+  it("moves elements into place when the learner steps forward, and not under reduced motion", async () => {
+    const PROXY = "/tracks/nginx/lessons/nginx-reverse-proxy-and-load-balancing";
+    const moving = (page: import("playwright").Page) =>
+      // Web Animations started by the step-through (CSS transitions such as the opacity fade are not movement).
+      page.evaluate(() => document.getAnimations().filter((a) => !(a instanceof CSSTransition) && !(a instanceof CSSAnimation) && (a.effect as KeyframeEffect | null)?.target?.hasAttribute("data-move")).length);
+    const { page, problems } = await h.newPage();
+    await page.goto(PROXY);
+    const fig = page.locator('.step-diagram:has([data-move])').first();
+    await fig.locator(".step-diagram__caption").waitFor();
+    assert.equal(await moving(page), 0, "nothing moves on load");
+    await fig.getByRole("button", { name: "Next" }).click();
+    assert.equal(await moving(page), 1, "the request starts travelling when the learner moves to step 2");
+    await page.waitForFunction(() => document.getAnimations().every((a) => a instanceof CSSTransition || a.playState === "finished"), null, { timeout: 3000 });
+    const box = await fig.locator('[data-move][data-step="2"]').boundingBox();
+    assert.ok(box, "the request ends where it is drawn");
+    noProblems(problems);
+
+    const reduced = await h.newPage();
+    await reduced.page.emulateMedia({ reducedMotion: "reduce" });
+    await reduced.page.goto(PROXY);
+    const still = reduced.page.locator('.step-diagram:has([data-move])').first();
+    await still.locator(".step-diagram__caption").waitFor();
+    await still.getByRole("button", { name: "Next" }).click();
+    assert.equal(await moving(reduced.page), 0, "under reduced motion the element simply appears");
+    noProblems(reduced.problems);
+  });
+
   it("scrolls inside its frame on a phone instead of widening the page", async () => {
     const { page, problems } = await h.newPage({ mobile: true });
     await page.goto(LESSON);
