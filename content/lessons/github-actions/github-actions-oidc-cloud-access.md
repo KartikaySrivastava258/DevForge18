@@ -82,7 +82,7 @@ verification:
   details: The local commands — building example tokens with GitHub's documented claim names (they are unsigned examples, not real tokens), decoding them, and evaluating trust conditions with StringEquals and StringLike semantics as AWS documents them — run in the test suite and their output is compared with this lesson. A real cloud also verifies the token's signature against GitHub's published keys, which the lab does not model. The workflow is validated by DevForge's workflow checker; claims, subject formats and the AWS setup were checked against GitHub and AWS documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -101,7 +101,8 @@ Long-lived cloud keys in repository secrets are a favourite target: they leak th
 
 ## How it works
 
-![](media:github-actions/oidc.svg)
+```diagram steps=github-actions/oidc
+```
 
 - The job needs `permissions: id-token: write` — which only lets it *request* a token, not change anything.
 - GitHub's issuer `https://token.actions.githubusercontent.com` signs a JWT with claims such as `iss`, `aud` (for AWS, `sts.amazonaws.com`), `sub` (`repo:ORG/REPO:environment:production`, or `…:ref:refs/heads/main`, or `…:pull_request` when the job has no environment) and more (`repository`, `ref`, `environment`).

@@ -1,0 +1,7 @@
+figure: cache-artifact.svg
+title: 'A cache between runs, an artifact between jobs'
+steps:
+  - caption: 'In Monday''s run, the build job tries to restore the cache, runs npm ci and the build, and uploads dist/ as the artifact site.'
+  - caption: 'No cache matched, so actions/cache saves a new one at the end of the job. Its key includes a hash of package-lock.json: same dependencies, same key. GitHub removes caches not used for 7 days.'
+  - caption: 'The test job says it needs build, so it runs later and fetches dist/ with actions/download-artifact. An artifact carries a run''s output from job to job.'
+  - caption: 'In Tuesday''s run the key matches exactly, a cache hit, so npm ci is fast. A cache carries dependencies from one run to the next.'

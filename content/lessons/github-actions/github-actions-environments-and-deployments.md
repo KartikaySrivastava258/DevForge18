@@ -58,7 +58,7 @@ verification:
   details: The local commands — a deploy script that models promotion, per-environment configuration, history and rollback — run in the test suite and their output is compared with this lesson; this is a local model of the rules, not GitHub itself. The workflow is validated by DevForge's workflow checker. Environment protection rules, secrets and limits were checked against GitHub Docs on 2026-11-26; configuring them needs a GitHub repository and is not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -77,7 +77,8 @@ Without a deployment process, anyone with access can push anything to production
 
 ## How it works
 
-![](media:github-actions/environments.svg)
+```diagram steps=github-actions/environments
+```
 
 - An **environment** (repository settings) holds **variables** (`vars.API_URL`) and **secrets** for one stage, plus **protection rules**: up to six required reviewers, a wait timer (1–43,200 minutes), and which branches or tags may deploy to it. On GitHub Free, Pro and Team plans, required reviewers and wait timers are available for public repositories only.
 - A job opts in with `environment: { name: production, url: … }`. It waits until the rules pass, then gets that environment's secrets; GitHub records a deployment with its status and URL.

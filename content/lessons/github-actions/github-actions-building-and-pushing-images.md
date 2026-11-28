@@ -82,7 +82,7 @@ verification:
   details: The local commands — a Git repository with a tagged commit, tags computed as docker/metadata-action would, a build with OCI labels, pushes to a local registry (registry:3, pinned by digest) and a pull by digest — run in the test suite and their output is compared with this lesson; the workflow is validated by DevForge's workflow checker. Pushing to ghcr.io from GitHub Actions is checked against GitHub's and Docker's documentation and the actions' action.yml files (2026-11-26) but not run, because it needs github.com.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -101,7 +101,8 @@ Images built by hand on laptops are hard to trace (which commit is this?) and ea
 
 ## How it works
 
-![](media:github-actions/image-pipeline.svg)
+```diagram steps=github-actions/image-pipeline
+```
 
 - **Tags**: `sha-<commit>` (exactly which code), the branch name (`main`: newest on main), and for release tags `v1.2.0` → `1.2.0`, `1.2` and `1`. `docker/metadata-action` computes them from the Git context.
 - **Labels**: `org.opencontainers.image.source`, `.revision` and `.version` are the OCI standard keys linking an image to its repository and commit.

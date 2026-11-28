@@ -74,7 +74,7 @@ verification:
   details: The local commands — moving a tag in a local Git repository, resolving real action tags to commit SHAs with git ls-remote (actions/checkout v7.0.1 and actions/setup-node v7.1.0), rewriting uses lines, and writing Dependabot and attestation configuration — run in the test suite and their output is compared with this lesson. The workflow is validated by DevForge's workflow checker. Dependabot, lockfiles and attestations need GitHub and were checked against GitHub Docs on 2026-11-26, not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -93,7 +93,8 @@ Attackers increasingly target build systems: compromise one popular action, and 
 
 ## How it works
 
-![](media:github-actions/supply-chain.svg)
+```diagram steps=github-actions/supply-chain
+```
 
 - A tag (`@v7`, even `@v7.0.1`) is a movable name, resolved when the workflow runs. A full 40-character **commit SHA** names exactly one commit. Keep the version as a comment: `uses: actions/checkout@<sha> # v7.0.1`.
 - **Dependabot** (`.github/dependabot.yml`, ecosystem `github-actions`) opens pull requests that bump the SHA and the comment together.
