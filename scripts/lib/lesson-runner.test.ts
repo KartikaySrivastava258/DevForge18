@@ -168,12 +168,16 @@ describe("docker containers", () => {
       const run = runLesson(extractRunBlocks("```bash run\ndocker run -d --name devforge-lab -p 127.0.0.1:9092:9092 image:1\n```\n```bash run\nfalse\n```"), { path: `${bin}:${process.env.PATH}` });
       assert.ok(run.failure !== undefined);
       assert.deepEqual(readFileSync(log, "utf8").trim().split("\n"), [
+        // The anonymous volumes that exist before the run, so only the run's own leftovers are removed at the end.
+        "docker volume ls -q -f label=com.docker.volume.anonymous",
         "docker run -d --name devforge-lab -p 127.0.0.1:9092:9092 image:1",
         // On failure, the trap first lists containers and shows this one's state and recent logs, then removes it.
         "docker ps -a --format     {{.Names}} {{.Status}}",
         "docker inspect -f devforge-lab: {{.State.Status}}, exit code {{.State.ExitCode}}, OOMKilled={{.State.OOMKilled}} devforge-lab",
         "docker logs --tail 25 devforge-lab",
         "docker rm -f -v devforge-lab", // -v: also its anonymous volumes (images such as postgres declare VOLUME)
+        // Anonymous volumes the run orphaned (for example through the lesson's own docker rm without -v).
+        "docker volume ls -q -f dangling=true -f label=com.docker.volume.anonymous",
       ]);
     } finally {
       rmSync(bin, { recursive: true, force: true });
@@ -188,7 +192,9 @@ describe("docker containers", () => {
     try {
       const run = runLesson(extractRunBlocks("```bash run\ndocker network create lab-net\ndocker volume create lab-data\ndocker run -d --name c1 --network lab-net image:1\ndocker compose -p lab up -d\n```\n```bash run\nfalse\n```"), { path: `${bin}:${process.env.PATH}` });
       assert.ok(run.failure !== undefined);
-      assert.deepEqual(readFileSync(log, "utf8").trim().split("\n").slice(4), [
+      const calls = readFileSync(log, "utf8").trim().split("\n");
+      assert.equal(calls[0], "docker volume ls -q -f label=com.docker.volume.anonymous");
+      assert.deepEqual(calls.slice(5), [
         "docker ps -a --format     {{.Names}} {{.Status}}",
         "docker inspect -f c1: {{.State.Status}}, exit code {{.State.ExitCode}}, OOMKilled={{.State.OOMKilled}} c1",
         "docker logs --tail 25 c1",
@@ -196,6 +202,7 @@ describe("docker containers", () => {
         "docker compose -p lab down -v --remove-orphans",
         "docker network rm lab-net",
         "docker volume rm -f lab-data",
+        "docker volume ls -q -f dangling=true -f label=com.docker.volume.anonymous",
       ]);
     } finally {
       rmSync(bin, { recursive: true, force: true });
