@@ -1,0 +1,71 @@
+# Kubernetes glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Kubernetes lessons only, unless also_in names more tracks.
+- id: k8s-desired-state
+  term: desired state
+  definition: "What you declare you want, for example three copies of a web server. Kubernetes keeps the cluster matching it and replaces anything that fails."
+  source:
+    lesson: kubernetes-deployments-and-self-healing
+    quote: "Kubernetes runs containers across a cluster and keeps them matching the desired state you declare"
+- id: k8s-namespace
+  term: namespace
+  aliases: [namespaces]
+  definition: "A named space within one cluster that scopes names (and many policies), so teams can use the same names without clashing."
+  source:
+    lesson: kubernetes-namespaces-labels-selectors
+    quote: "Namespaces divide one cluster into named spaces so teams can use the same names without clashing"
+- id: k8s-label
+  term: label
+  aliases: [labels]
+  definition: "A key–value pair on any Kubernetes object, such as app=web. Deployments, Services and kubectl find the objects they care about through selectors that match labels."
+  source:
+    lesson: kubernetes-namespaces-labels-selectors
+    quote: "Labels are key–value pairs on any object."
+- id: k8s-selector
+  term: selector
+  aliases: [selectors, label selector, label selectors]
+  definition: "A rule that picks objects by their labels, either equality-based (app=web) or set-based (tier in (frontend,api)). Controllers and Services find Pods through selectors, not by name."
+  source:
+    lesson: kubernetes-namespaces-labels-selectors
+    quote: "Selectors pick objects by labels: equality-based (app=web, tier!=db) or set-based"
+- id: k8s-configmap
+  term: ConfigMap
+  aliases: [ConfigMaps]
+  definition: "A set of key–value pairs (values can be whole files) holding settings, which Kubernetes hands to containers as environment variables or files."
+  source:
+    lesson: kubernetes-configmaps-and-secrets
+    quote: "A ConfigMap is a set of key–value pairs (values can be whole files)."
+- id: k8s-persistentvolumeclaim
+  term: PersistentVolumeClaim
+  aliases: [PersistentVolumeClaims, PVC, PVCs]
+  definition: "A request for storage of a given size and access mode. A StorageClass dynamically provisions a matching PersistentVolume for it."
+  source:
+    lesson: kubernetes-persistent-volumes-and-statefulsets
+    quote: "A PersistentVolumeClaim (PVC) requests a size and an access mode"
+- id: k8s-statefulset
+  term: StatefulSet
+  aliases: [StatefulSets]
+  definition: "Creates its Pods in order (db-0, db-1…) and gives each replica its own claim and a name that survives restarts. Deleting it does not delete its claims."
+  source:
+    lesson: kubernetes-persistent-volumes-and-statefulsets
+    quote: "a StatefulSet gives each replica its own claim and a name that survives restarts"
+- id: k8s-readiness-probe
+  term: readiness probe
+  aliases: [readiness probes]
+  definition: "A check Kubernetes runs regularly on a container. While it fails, the Pod is not ready and gets no traffic from its Services, but its container keeps running."
+  source:
+    lesson: kubernetes-probes-requests-and-limits
+    quote: "While it fails, the Pod is not ready and is removed from the endpoints of its Services — it gets no traffic — but its container keeps running."
+- id: k8s-liveness-probe
+  term: liveness probe
+  aliases: [liveness probes]
+  definition: "A check on a container that decides whether it must be restarted: if it keeps failing, the kubelet restarts the container."
+  source:
+    lesson: kubernetes-probes-requests-and-limits
+    quote: "A liveness probe that keeps failing makes the kubelet restart the container."
+- id: k8s-rolling-update
+  term: rolling update
+  aliases: [rolling updates]
+  definition: "A release that replaces Pods gradually, so a bad release can be stopped and rolled back before users notice."
+  source:
+    lesson: kubernetes-services-and-rollouts
+    quote: "a rolling update replaces Pods gradually — so a bad release can be stopped and rolled back before users notice"

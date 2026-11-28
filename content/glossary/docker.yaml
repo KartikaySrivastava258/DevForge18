@@ -21,3 +21,52 @@
   source:
     lesson: docker-volumes-and-bind-mounts
     quote: data that must last goes in a volume (storage managed by Docker)
+- id: docker-dockerfile
+  term: Dockerfile
+  aliases: [Dockerfiles]
+  definition: "A recipe for an image: each instruction is a build step, and the ones that change files, such as COPY and RUN, add a layer of files. The order of instructions decides how fast builds are."
+  source:
+    lesson: docker-dockerfile-layers-and-cache
+    quote: "A Dockerfile is a recipe for an image: each instruction is a build step, the ones that change files — such as COPY and RUN — add a layer of files"
+- id: docker-layer
+  term: image layer
+  aliases: [image layers]
+  definition: "One set of files in an image: every COPY, ADD and RUN adds one. Deleting a file in a later layer hides it but does not remove it from the earlier one."
+  source:
+    lesson: docker-image-and-container-security
+    quote: "Every COPY, ADD and RUN adds a layer. Deleting a file in a later layer hides it but does not remove it from the earlier one."
+- id: docker-build-cache
+  term: build cache
+  aliases: [build caches]
+  definition: "Layers Docker keeps and reuses when an instruction and its inputs are unchanged. It does not know that the package repository has newer versions, so images should be rebuilt regularly."
+  source:
+    lesson: docker-build-cache-and-supply-chain
+    quote: "The build cache reuses a layer when the instruction and its inputs are unchanged — it does not know that the package repository has newer versions."
+- id: docker-multi-stage-build
+  term: multi-stage build
+  aliases: [multi-stage builds]
+  definition: "A Dockerfile with several FROM instructions: early stages hold the tools needed to build or test the program, and the final stage copies in only the finished program with COPY --from."
+  source:
+    lesson: docker-multi-stage-builds
+    quote: "A multi-stage build uses several FROM instructions in one Dockerfile: early stages hold the tools needed to build or test the program"
+- id: docker-bind-mount
+  term: bind mount
+  aliases: [bind mounts]
+  definition: "A folder from your computer mounted into a container, so you can develop with your own files without rebuilding the image after every change."
+  source:
+    lesson: docker-volumes-and-bind-mounts
+    quote: "bind mounts let you develop with files from your own computer without rebuilding the image after every change"
+- id: docker-compose
+  term: Docker Compose
+  aliases: [Compose]
+  definition: "A tool that describes a whole application (its services, network, volumes and startup order) in one compose.yaml file that starts and stops with one command."
+  source:
+    lesson: docker-networks-and-compose
+    quote: "Docker Compose describes a whole application — its services, network, volumes and startup order — in one compose.yaml file that starts and stops with one command."
+- id: docker-health-check
+  term: health check
+  aliases: [health checks]
+  definition: "A check that says whether a running container actually works. With depends_on, Compose can wait until a dependency's health check passes."
+  source:
+    lesson: docker-health-logs-and-limits
+    quote: "a health check says whether it actually works"

@@ -1,0 +1,64 @@
+# Terraform glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in Terraform lessons only, unless also_in names more tracks.
+- id: tf-provider
+  term: provider
+  aliases: [providers]
+  definition: "A plugin for one kind of system, such as hashicorp/local, which manages files. terraform init downloads the providers a configuration needs."
+  source:
+    lesson: terraform-first-configuration
+    quote: "Providers are plugins for each kind of system"
+- id: tf-resource
+  term: resource
+  definition: "A thing Terraform manages, declared in a resource block. Terraform tracks every real object by its address in the state."
+  source:
+    lesson: terraform-first-configuration
+    quote: "Resources are the things to manage; outputs report values back."
+- id: tf-state
+  term: state
+  aliases: [state file]
+  definition: "Terraform's record of everything it manages. Without it, Terraform no longer knows which resources it owns, and it can contain values such as secrets in plain text."
+  source:
+    lesson: terraform-variables-outputs-state
+    quote: "the state file is Terraform's record of everything it manages"
+- id: tf-plan
+  term: plan
+  aliases: [plans]
+  definition: "What Terraform shows before changing anything: it compares the configuration with what exists and lists only the changes needed to match."
+  source:
+    lesson: terraform-first-configuration
+    quote: "it compares that with what exists, shows you a plan, and makes only the changes needed to match"
+- id: tf-saved-plan
+  term: saved plan
+  aliases: [saved plans]
+  definition: "A plan written to a file with -out, which terraform apply applies without asking again. It records the state it was made from; if the state has changed since, apply stops."
+  source:
+    lesson: terraform-in-ci-with-plan-review
+    quote: "A saved plan records the state it was made from."
+- id: tf-module
+  term: module
+  aliases: [modules]
+  definition: "A folder of Terraform code with inputs and outputs that other code can call, so the same resources can be reused with different values."
+  source:
+    lesson: terraform-modules-and-refactoring
+    quote: "A module is a folder of Terraform code with inputs and outputs that other code can call"
+- id: tf-remote-backend
+  term: remote backend
+  aliases: [backend, backends]
+  definition: "Where a team keeps one shared copy of the state, such as object storage or PostgreSQL. A backend block in the configuration says where state lives."
+  source:
+    lesson: terraform-remote-state-locking-workspaces
+    quote: "A backend block says where state lives."
+- id: tf-state-locking
+  term: state locking
+  aliases: [locking]
+  definition: "Terraform takes a lock before any operation that could write state, so only one run can change it at a time; if it cannot get the lock, it stops."
+  source:
+    lesson: terraform-remote-state-locking-workspaces
+    quote: "Before any operation that could write state, Terraform takes a lock; if it cannot, it stops."
+- id: tf-workspace
+  term: workspace
+  aliases: [workspaces]
+  definition: "A named copy of the state for one configuration (default, staging…), so separate copies of the same configuration keep separate state."
+  source:
+    lesson: terraform-remote-state-locking-workspaces
+    quote: "Workspaces are named copies of the state for one configuration"

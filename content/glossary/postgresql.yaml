@@ -1,0 +1,71 @@
+# PostgreSQL glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in PostgreSQL lessons only, unless also_in names more tracks.
+- id: pg-constraint
+  term: constraint
+  aliases: [constraints]
+  definition: "A rule PostgreSQL enforces on a table, such as NOT NULL, UNIQUE or CHECK, so that invalid data is rejected instead of silently saved."
+  source:
+    lesson: postgresql-tables-and-constraints
+    quote: "enforces rules called constraints so that invalid data is rejected instead of silently saved"
+- id: pg-primary-key
+  term: primary key
+  aliases: [primary keys]
+  definition: "The column (or columns, for a composite key) whose values uniquely identify each row of a table. PostgreSQL can generate it automatically with GENERATED ALWAYS AS IDENTITY."
+  source:
+    lesson: postgresql-tables-and-constraints
+    quote: "A primary key uniquely identifies each row."
+- id: pg-foreign-key
+  term: foreign key
+  aliases: [foreign keys]
+  definition: "A rule (REFERENCES) saying a column's value must exist in another table's key. Foreign keys connect related tables, which joins combine again when you query."
+  source:
+    lesson: postgresql-relationships-and-joins
+    quote: "A foreign key (REFERENCES) says a column's value must exist in another table's key."
+- id: pg-transaction
+  term: transaction
+  aliases: [transactions]
+  definition: "A group of statements that succeed or fail together: BEGIN starts it, COMMIT makes all its changes permanent at once, and ROLLBACK throws them all away."
+  source:
+    lesson: postgresql-transactions-and-acid
+    quote: "A transaction groups statements so that they succeed or fail together"
+- id: pg-isolation-level
+  term: isolation level
+  aliases: [isolation levels]
+  definition: "Decides which surprises are allowed when transactions run at the same time: a lost update at the default level, READ COMMITTED, and write skew even at REPEATABLE READ. SERIALIZABLE with a retry is one fix."
+  source:
+    lesson: postgresql-isolation-and-anomalies
+    quote: "When transactions run at the same time, each isolation level allows certain surprises"
+- id: pg-planner
+  term: planner
+  aliases: [query planner]
+  definition: "Chooses a plan before PostgreSQL runs a query, for example a sequential scan of the whole table or an index, by estimated cost using statistics that ANALYZE collects. EXPLAIN shows the plan it chose."
+  source:
+    lesson: postgresql-indexes-and-explain
+    quote: "The planner chooses by estimated cost, using statistics that ANALYZE collects."
+- id: pg-write-ahead-log
+  term: write-ahead log
+  aliases: [WAL]
+  definition: "The log in which PostgreSQL records every change. By default, COMMIT returns only after a transaction's records in it are on permanent storage, so a committed transaction survives a crash; replicas stream it."
+  source:
+    lesson: postgresql-transactions-and-acid
+    quote: "By default, COMMIT returns only after the transaction's records in the write-ahead log (WAL) are on permanent storage, so a committed transaction survives a crash."
+- id: pg-connection-pooler
+  term: connection pooler
+  aliases: [connection poolers, pooler, poolers]
+  definition: "A program such as PgBouncer that accepts many client connections and lends them a smaller number of server connections, protecting the server from too many connections."
+  source:
+    lesson: postgresql-replication-and-pooling
+    quote: "A pooler such as PgBouncer accepts many client connections and lends them a smaller number of server connections"
+- id: pg-sql-injection
+  term: SQL injection
+  definition: "An attack that works when input is inserted into the text of a query. Passing input as a parameter ($1), sent separately from the SQL, prevents it: a parameter can only ever be a value."
+  source:
+    lesson: postgresql-roles-privileges-injection
+    quote: "SQL injection happens when input is inserted into the text of a query. A parameter ($1) is sent separately from the SQL, so it can only ever be a value."
+- id: pg-migration
+  term: migration
+  aliases: [migrations]
+  definition: "A numbered SQL file applied once, in order, to change the schema in recorded, repeatable steps. A migration runner records which files it has applied."
+  source:
+    lesson: postgresql-backups-restores-migrations
+    quote: "migrations — numbered SQL files applied once, in order — change the schema in recorded, repeatable steps"

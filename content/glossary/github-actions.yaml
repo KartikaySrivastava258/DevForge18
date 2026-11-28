@@ -1,0 +1,65 @@
+# GitHub Actions glossary. Every definition restates its source lesson; `quote` must appear word for word in that lesson
+# (the build checks it). Terms are marked in GitHub Actions lessons only, unless also_in names more tracks.
+- id: gha-workflow
+  term: workflow
+  aliases: [workflows]
+  definition: "A YAML file in .github/workflows that GitHub Actions runs automatically when something happens in a repository, such as a push or a pull request."
+  source:
+    lesson: github-actions-first-workflow
+    quote: "GitHub Actions runs workflows — YAML files in .github/workflows — automatically when something happens in a repository, such as a push or a pull request."
+- id: gha-job
+  term: job
+  aliases: [jobs]
+  definition: "A set of steps that runs on one runner. A step fails when its command exits with a non-zero exit code, and then the job fails."
+  source:
+    lesson: github-actions-first-workflow
+    quote: "A job is a set of steps that runs on one runner"
+- id: gha-runner
+  term: runner
+  aliases: [runners]
+  definition: "The machine a job runs on: a fresh virtual machine provided by GitHub, or your own server. Every job starts on a fresh, empty runner."
+  source:
+    lesson: github-actions-first-workflow
+    quote: "runner — a fresh virtual machine provided by GitHub (or your own server)"
+- id: gha-cache
+  term: cache
+  aliases: [caches]
+  definition: "Files such as downloaded dependencies, kept between workflow runs under a key you choose. actions/cache restores a cache whose key matches exactly and saves a new one if there was none."
+  source:
+    lesson: github-actions-caching-and-artifacts
+    quote: "a cache keeps things such as downloaded dependencies between runs, under a key you choose"
+- id: gha-artifact
+  term: artifact
+  aliases: [artifacts]
+  definition: "Files a job stores, such as a build, which later jobs of the same run can fetch and which are kept for download afterwards."
+  source:
+    lesson: github-actions-caching-and-artifacts
+    quote: "an artifact passes a run's output — a build — between the jobs of that run and keeps it for download afterwards"
+- id: gha-composite-action
+  term: composite action
+  aliases: [composite actions]
+  definition: "A folder with action.yml whose runs.using is composite. It holds steps several workflows repeat, and its steps run inside the calling job."
+  source:
+    lesson: github-actions-reusable-workflows-and-composite-actions
+    quote: "A composite action is a folder with action.yml whose runs.using is composite. Its steps run inside the calling job."
+- id: gha-reusable-workflow
+  term: reusable workflow
+  aliases: [reusable workflows]
+  definition: "A workflow file with on: workflow_call, declaring inputs, secrets and outputs. Other workflows call it as a job, so jobs they repeat live in one place."
+  source:
+    lesson: github-actions-reusable-workflows-and-composite-actions
+    quote: "A reusable workflow is a file in .github/workflows/ with on: workflow_call"
+- id: gha-oidc
+  term: OIDC
+  aliases: [OIDC token, OIDC tokens]
+  definition: "Cloud access without a stored key: a job asks GitHub for a short-lived, signed OIDC token describing which repository, branch or environment it runs for, and the cloud swaps it for temporary credentials if its claims match the role's trust conditions."
+  source:
+    lesson: github-actions-oidc-cloud-access
+    quote: "a job asks GitHub for a short-lived, signed OIDC token describing exactly which repository, branch or environment it runs for, and the cloud swaps it for temporary credentials"
+- id: gha-required-check
+  term: required check
+  aliases: [required checks]
+  definition: "A check that must pass before a pull request can be merged, which makes passing CI a condition for merging."
+  source:
+    lesson: github-actions-pull-requests-and-safety
+    quote: "a required check makes passing CI a condition for merging"
