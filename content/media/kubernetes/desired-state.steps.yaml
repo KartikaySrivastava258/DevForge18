@@ -1,0 +1,8 @@
+figure: desired-state.svg
+title: 'Desired state and self-healing'
+steps:
+  - caption: 'You send the desired state to the API server with kubectl, which stores it: Deployment web with 3 replicas.'
+  - caption: 'Controllers watch the stored state, compare desired with actual, and fix any difference.'
+  - caption: 'The Deployment manages a ReplicaSet, which keeps three Pods labelled app=web running. Their containers are scheduled on nodes.'
+  - caption: 'You delete one of the Pods. Now two are running where three are desired.'
+  - caption: 'The ReplicaSet sees two where three are desired and creates a replacement with a new name. Nobody had to restart anything.'

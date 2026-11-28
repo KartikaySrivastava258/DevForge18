@@ -1,0 +1,10 @@
+figure: storage.svg
+title: 'Claims, volumes and a StatefulSet'
+steps:
+  - caption: 'A PersistentVolumeClaim requests a size and an access mode: here notes, 64Mi. With volumeBindingMode WaitForFirstConsumer it stays Pending, because nothing is provisioned until a Pod needs it.'
+  - caption: 'The Pod writer uses the claim. The StorageClass standard dynamically provisions a matching PersistentVolume, the claim becomes Bound, and the line the Pod writes is stored on that volume.'
+  - caption: 'The writer Pod is deleted and a new one uses the same claim. It finds the line its predecessor wrote: the data outlives the Pod.'
+  - caption: 'With reclaimPolicy Delete, deleting the claim removes the PersistentVolume and its storage: claim gone, data gone.'
+  - caption: 'A StatefulSet creates its Pods in order, starting with db-0. volumeClaimTemplates give it its own claim, data-db-0, and the headless Service db gives it a DNS name, db-0.db.'
+  - caption: 'Next comes db-1, with its own claim data-db-1 and the name db-1.db.'
+  - caption: 'Delete db-0 and the replacement gets the same name, the same claim data-db-0 and the same DNS name db-0.db, so it finds the data its predecessor wrote.'

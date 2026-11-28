@@ -1,0 +1,8 @@
+figure: rbac-netpol.svg
+title: 'RBAC and a NetworkPolicy, step by step'
+steps:
+  - caption: 'A ServiceAccount, here reporter, is an identity for Pods. It has no rights until something grants them.'
+  - caption: 'A RoleBinding in namespace rbac-lab grants the Role pod-reader to reporter. The Role lists the allowed verbs on resources in that namespace: get, list and watch on pods.'
+  - caption: 'Permissions are purely additive, so nothing else is allowed: kubectl auth can-i answers no for deleting Pods or listing Secrets, and deleting a Pod as reporter fails with Forbidden.'
+  - caption: 'By default a Pod accepts connections from anywhere: both frontend and intruder reach web.'
+  - caption: 'A NetworkPolicy selects app=web and lists Ingress, so web is isolated: only Pods labelled app=frontend may connect. The intruder is blocked.'

@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest), after the first Kubernetes lesson, and its output is compared with this lesson. The delay before a mounted file changes varies; the lab waits for it and shows only that it changed. Behaviour was checked against the Kubernetes documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -85,7 +85,8 @@ Settings baked into an image force a rebuild for every change and a different im
 
 ## How it works
 
-![](media:kubernetes/config-secrets.svg)
+```diagram steps=kubernetes/config-secrets
+```
 
 - A **ConfigMap** is a set of key–value pairs (values can be whole files). A **Secret** is the same shape, intended for confidential data, with values stored base64-encoded.
 - A container can read a key as an **environment variable** (`configMapKeyRef`, `secretKeyRef`) or mount keys as **files** in a volume.

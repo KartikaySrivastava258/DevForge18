@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest; kind's default StorageClass uses the local-path provisioner), after the first Kubernetes lesson, and its output is compared with this lesson. Behaviour was checked against the Kubernetes documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -93,7 +93,8 @@ Everything in a container's own filesystem disappears when the Pod is replaced â
 
 ## How it works
 
-![](media:kubernetes/storage.svg)
+```diagram steps=kubernetes/storage
+```
 
 - A **PersistentVolumeClaim** (PVC) requests a size and an access mode (`ReadWriteOnce`: one node at a time). A **StorageClass** *dynamically provisions* a matching **PersistentVolume** (PV) â€” on a cloud disk in production, a local directory in kind.
 - `volumeBindingMode: WaitForFirstConsumer` delays provisioning until a Pod using the claim is scheduled. `reclaimPolicy: Delete` removes the PV and its storage when the claim is deleted.
