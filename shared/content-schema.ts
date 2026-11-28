@@ -218,6 +218,28 @@ export const SelfCheckSchema = z
   .refine((q) => new Set(q.options.map((o) => o.id)).size === q.options.length, "option ids must be unique");
 export type SelfCheck = z.infer<typeof SelfCheckSchema>;
 
+/**
+ * A video shown with a lesson (REMAINING_WORK.md §4.8). Added only after a person has watched it in full: the
+ * record says who and when, and the learner always gets a text summary next to the player. Embedded from
+ * youtube-nocookie.com only after the learner presses Play, so opening a lesson contacts no third party.
+ */
+export const VideoSchema = z
+  .object({
+    youtube_id: z.string().regex(/^[A-Za-z0-9_-]{11}$/, "the 11-character YouTube video id"),
+    title: z.string().min(3),
+    creator: z.string().min(2),
+    /** The source page, for the record and the link checker. */
+    url: z.string().regex(/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/, "https://www.youtube.com/watch?v=<id>"),
+    duration: z.string().regex(/^(?:\d+:)?[0-5]?\d:[0-5]\d$/, "minutes:seconds or hours:minutes:seconds"),
+    captions: z.enum(["human", "auto-generated", "none"]),
+    watched_by: z.string().min(2),
+    watched_on: isoDate,
+    summary: z.string().min(80, "a text summary of what the video shows, for everyone who cannot or does not watch it"),
+  })
+  .strict()
+  .refine((v) => v.url.endsWith(v.youtube_id), "url must point at the same video as youtube_id");
+export type Video = z.infer<typeof VideoSchema>;
+
 /** Front matter of a lesson Markdown file (content/lessons/<track>/<id>.md). */
 export const LessonMetaSchema = z
   .object({
@@ -248,6 +270,8 @@ export const LessonMetaSchema = z
      * should read before; this only says the lab does not continue from their state.
      */
     starts_fresh: z.boolean().optional(),
+    /** Videos a person has watched in full (VideoSchema); none until one is approved. */
+    videos: z.array(VideoSchema).max(3).optional(),
     owner: z.string().min(2),
     last_reviewed: isoDate,
     content_version: z.number().int().positive(),

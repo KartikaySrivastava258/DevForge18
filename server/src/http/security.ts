@@ -3,7 +3,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 /**
  * Content-Security-Policy: only same-origin scripts, styles and connections.
  * The frontend has no inline scripts or styles, so no 'unsafe-inline'.
- * (When video embeds arrive, add a narrowly scoped frame-src.)
+ * This is the whole policy while no lesson has a video (see contentSecurityPolicy).
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -18,8 +18,20 @@ export const CONTENT_SECURITY_POLICY = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-export function applySecurityHeaders(res: ServerResponse, secure: boolean): void {
-  res.setHeader("Content-Security-Policy", CONTENT_SECURITY_POLICY);
+/** The one origin video players may be framed from (REMAINING_WORK.md §4.8): YouTube's privacy-enhanced mode. */
+export const VIDEO_FRAME_ORIGIN = "https://www.youtube-nocookie.com";
+
+/**
+ * The policy for this content. Without videos it is exactly CONTENT_SECURITY_POLICY. With at least one approved
+ * video it adds a single directive, frame-src for the video origin; every other directive is unchanged (frames
+ * would otherwise fall back to default-src 'self').
+ */
+export function contentSecurityPolicy(opts: { videos: boolean }): string {
+  return opts.videos ? `${CONTENT_SECURITY_POLICY}; frame-src ${VIDEO_FRAME_ORIGIN}` : CONTENT_SECURITY_POLICY;
+}
+
+export function applySecurityHeaders(res: ServerResponse, secure: boolean, csp: string = CONTENT_SECURITY_POLICY): void {
+  res.setHeader("Content-Security-Policy", csp);
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("X-Frame-Options", "DENY");

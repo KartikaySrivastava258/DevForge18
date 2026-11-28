@@ -7,7 +7,7 @@
 | Accounts | Password guessing, credential stuffing | scrypt (N=2¹⁷); per-account lockout after 10 failures / 15 min; common-password blocklist; generic error messages; timing-equalised login |
 | Sessions | Theft, fixation, replay after logout | 256-bit random tokens; only SHA-256 stored; `HttpOnly`, `SameSite=Lax`, `Secure` + `__Host-` prefix in production; new token per login; server-side deletion on logout; enforced expiry |
 | State-changing requests | CSRF | Required custom header + `Origin` + `Sec-Fetch-Site` checks; no CORS granted |
-| Pages | XSS | Strict CSP (`script-src 'self'`, no `unsafe-inline`); React escaping; lesson HTML rendered at build time with raw HTML escaped and unsafe URL schemes removed; display names reject `<`, `>` and control characters |
+| Pages | XSS | Strict CSP (`script-src 'self'`, no `unsafe-inline`; identical while no lesson has a video, and with one gains only `frame-src https://www.youtube-nocookie.com`, loaded after the learner presses Play); React escaping; lesson HTML rendered at build time with raw HTML escaped and unsafe URL schemes removed; display names reject `<`, `>` and control characters |
 | Database | SQL injection | Parameterised statements only; zod validation of every body |
 | Files | Path traversal | Route params restricted to identifier characters; static paths resolved and confined to the web root |
 | Quiz integrity | Reading answers from the client | Answers and explanations never sent before grading; grading on the server |

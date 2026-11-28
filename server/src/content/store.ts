@@ -104,6 +104,8 @@ export class ContentStore {
   }
 
   listTracks(): Track[] { return this.bundle.tracks; }
+  /** Whether any lesson embeds a video: only then does the CSP allow the one video host (security.ts). */
+  hasVideos(): boolean { return this.bundle.lessons.some((l) => (l.videos?.length ?? 0) > 0); }
   getTrack(slug: string): Track | undefined { return this.tracks.get(slug); }
   listPaths(): LearningPath[] { return this.bundle.paths; }
   getPath(slug: string): LearningPath | undefined { return this.paths.get(slug); }
@@ -214,6 +216,7 @@ export class ContentStore {
       prerequisites: l.prerequisites,
       learningObjectives: l.learning_objectives,
       resources: l.resources,
+      videos: (l.videos ?? []).map((v) => ({ youtubeId: v.youtube_id, title: v.title, creator: v.creator, url: v.url, duration: v.duration, captions: v.captions, watchedOn: v.watched_on, summary: v.summary })),
       html: l.html,
       toc: l.toc,
       wordCount: l.word_count,

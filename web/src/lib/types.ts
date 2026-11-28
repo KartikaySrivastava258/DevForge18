@@ -123,6 +123,7 @@ export interface PublicLesson {
   prerequisites: string[];
   learningObjectives: string[];
   resources: Resource[];
+  videos: LessonVideo[];
   html: string;
   toc: { id: string; text: string }[];
   wordCount: number;
@@ -132,6 +133,17 @@ export interface PublicLesson {
   selfCheck: { id: string; prompt: string; options: { id: string; text: string }[] }[];
   previous: LessonSummary | null;
   next: LessonSummary | null;
+}
+
+export interface LessonVideo {
+  youtubeId: string;
+  title: string;
+  creator: string;
+  url: string;
+  duration: string;
+  captions: "human" | "auto-generated" | "none";
+  watchedOn: string;
+  summary: string;
 }
 
 export interface LessonResponse {

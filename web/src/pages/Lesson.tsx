@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BookmarkButton } from "../components/BookmarkButton.tsx";
+import { LessonVideos } from "../components/LessonVideos.tsx";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { SelfCheck } from "../components/SelfCheck.tsx";
 import { StepDiagram } from "../components/StepDiagram.tsx";
@@ -122,6 +123,8 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
           <p className="sr-only" aria-live="polite">
             {announce}
           </p>
+
+          <LessonVideos videos={lesson.videos} />
 
           <SelfCheck lesson={lesson} />
 

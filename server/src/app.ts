@@ -14,7 +14,7 @@ import { HttpError, forbidden, unauthorized } from "./http/errors.ts";
 import { FixedWindowLimiter, type RateLimiter } from "./http/rate-limit.ts";
 import { RedisFixedWindowLimiter, type RedisRateLimitStore } from "./http/rate-limit-redis.ts";
 import { Router } from "./http/router.ts";
-import { applySecurityHeaders, clientIp, csrfProblem } from "./http/security.ts";
+import { applySecurityHeaders, clientIp, contentSecurityPolicy, csrfProblem } from "./http/security.ts";
 import { serveStatic } from "./http/static.ts";
 import type { Logger } from "./observability/logger.ts";
 import { Metrics } from "./observability/metrics.ts";
@@ -162,13 +162,16 @@ export function createApp(input: {
     body: { error: { code: err.code, message: err.message, ...(err.details !== undefined ? { details: err.details } : {}), requestId } },
   });
 
+  // Fixed for the life of the process: the content does not change while the server runs.
+  const csp = contentSecurityPolicy({ videos: deps.content.hasVideos() });
+
   const handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const started = process.hrtime.bigint();
     const requestId = randomUUID();
     const method = (req.method ?? "GET").toUpperCase();
     let route = "unmatched";
     res.setHeader("X-Request-Id", requestId);
-    applySecurityHeaders(res, config.cookieSecure);
+    applySecurityHeaders(res, config.cookieSecure, csp);
     const rawUrl = req.url ?? "/";
     // One SERVER span per request when tracing is on; it joins the caller's trace if a traceparent came in.
     const span = tracer?.startServerSpan({

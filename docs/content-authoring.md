@@ -115,6 +115,28 @@ content/media/<track>/<name>.steps.yaml   optional: a step-through over one figu
 - Keep text in the SVG short (labels, not sentences); explanations belong in the caption and the lesson.
 - Check the result in both themes and on mobile (`npm run test:e2e` writes screenshots to `build/screenshots/`).
 
+## Videos
+
+A video is added to a lesson **only after a person has watched it in full** (REMAINING_WORK.md §4.8), so the lesson never sends learners to a video nobody has checked. In the lesson's front matter (`VideoSchema`, at most three):
+
+```yaml
+videos:
+  - youtube_id: dQw4w9WgXcQ            # the 11-character id from the watch URL (placeholder shown)
+    title: Exact title on YouTube
+    creator: The channel or speaker, as shown
+    url: https://www.youtube.com/watch?v=dQw4w9WgXcQ
+    duration: "12:34"                   # as shown by YouTube
+    captions: human                     # human | auto-generated | none, as checked while watching
+    watched_by: Name of the person who watched it in full (kept in the repository, not shown to learners)
+    watched_on: 2026-12-01
+    summary: What the video shows, in your own words, and how it relates to the lesson. Learners who cannot or
+      do not watch get the same points from this text.
+```
+
+- Prefer official channels (the project, its foundation or its company) and talks published by the conference. Check that what the video shows still matches the version the lesson uses. If it does not, say so in the summary or do not add the video.
+- The page shows the summary, the creator, the duration, the captions and the date it was watched. The player loads from `youtube-nocookie.com` only after the learner presses Play, so opening a lesson contacts no third party.
+- With no video in the content, the Content-Security-Policy is unchanged. With at least one, it gains exactly `frame-src https://www.youtube-nocookie.com` (`server/src/http/security.ts`, `server/test/videos.test.ts`). The video URL is link-checked like every other link.
+
 ## Simulations
 
 A simulation is an interactive teaching model in the browser (REMAINING_WORK.md §4.3, [ADR 0008](adr/0008-simulations-verified-by-replay.md)). It always says it is a simulation and what it simplifies. One per track at least:
