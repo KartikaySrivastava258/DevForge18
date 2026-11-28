@@ -406,6 +406,20 @@ export function runLesson(blocks: RunBlock[], options: RunOptions = {}): LessonR
   for (const name of new Set(blocks.flatMap((b) => [...b.code.matchAll(/\bdocker volume create ([a-zA-Z0-9][\w.-]*)/g)].map((m) => m[1] ?? "")))) {
     if (name) cleanup.push(`docker volume rm -f ${name} >/dev/null 2>&1 || true`);
   }
+  // Images the lesson builds itself (docker build -t name): rebuilt on every run, so not worth keeping (a Jenkins
+  // image with plugins is about 500 MB). Base images it pulls stay cached.
+  for (const name of new Set(blocks.flatMap((b) => [...b.code.matchAll(/\bdocker\s+(?:buildx\s+)?build\b[^\n]*?\s(?:-t|--tag)[ =]([a-z0-9][\w./:-]*)/g)].map((m) => m[1] ?? "")))) {
+    if (name && !name.includes("$")) cleanup.push(`docker image rm -f ${name} >/dev/null 2>&1 || true`);
+  }
+  // Anonymous volumes this run created and left unused. A lesson's own clean-up step may remove a container
+  // without -v (images such as jenkins/jenkins and postgres declare a VOLUME), which orphans its volume before the
+  // removals above run; CI and developer machines then fill up. Only volumes that did not exist when the run
+  // started are touched, and only once nothing uses them.
+  if (usesDocker(blocks)) {
+    cleanup.push(
+      `docker volume ls -q -f dangling=true -f label=com.docker.volume.anonymous 2>/dev/null | sort | comm -13 "${join(root, "volumes-before")}" - | xargs -r docker volume rm -f >/dev/null 2>&1 || true`,
+    );
+  }
   // Stop servers a lesson started in the background (prometheus … &), even if a later block fails.
   // The job list is read in this shell, not in a $(…) subshell (CI once saw a background job survive
   // that way and hold the output pipe open until the timeout); pkill -P then catches any child left.
@@ -421,6 +435,7 @@ export function runLesson(blocks: RunBlock[], options: RunOptions = {}): LessonR
     "set -e",
     "set -o pipefail",
     ...(cleanup.length ? [`devforge_cleanup() { ${[...diagnostics, ...cleanup].join("; ")}; }`, "trap devforge_cleanup EXIT"] : []),
+    ...(usesDocker(blocks) ? [`docker volume ls -q -f label=com.docker.volume.anonymous 2>/dev/null | sort > "${join(root, "volumes-before")}" || true`] : []),
     ...(needsDb ? [`export DEVFORGE_PGDATABASE="devforge_lesson_$$_$RANDOM"`, `createdb "$DEVFORGE_PGDATABASE"`] : []),
     ...(usesRedis(blocks) ? ["redis-cli FLUSHDB > /dev/null"] : []),
     `cd "${work}"`,

@@ -265,6 +265,31 @@ describe("docker run without a quiet pull", () => {
   });
 });
 
+describe("Docker leftovers", () => {
+  it("removes anonymous volumes a lesson orphans and the images it builds", { skip: dockerTestingEnabled() ? false : "needs DEVFORGE_DOCKER_TEST=1 and Docker" }, () => {
+    const anon = () => spawnSync("docker", ["volume", "ls", "-q", "-f", "label=com.docker.volume.anonymous"], { encoding: "utf8" }).stdout.trim().split("\n").filter(Boolean);
+    const before = new Set(anon());
+    // The lesson's own clean-up removes the container WITHOUT -v; postgres declares a VOLUME, so that alone leaks one.
+    const md = [
+      "```bash run",
+      "docker pull -q postgres:16.15-alpine3.23 > /dev/null",
+      "docker run -d --name devforge-leak-check -e POSTGRES_PASSWORD=x postgres:16.15-alpine3.23 > /dev/null",
+      "docker rm -f devforge-leak-check > /dev/null",
+      "printf 'FROM postgres:16.15-alpine3.23\\n' > Dockerfile",
+      "docker build -q -t devforge-leak-check-image:1 . > build.log 2>&1",
+      "echo done",
+      "```",
+      "",
+      "```text output",
+      "done",
+      "```",
+    ].join("\n");
+    assert.equal(runLesson(extractRunBlocks(md)).results[0]?.ok, true);
+    assert.deepEqual(anon().filter((v) => !before.has(v)), [], "no new anonymous volume is left");
+    assert.equal(spawnSync("docker", ["images", "-q", "devforge-leak-check-image:1"], { encoding: "utf8" }).stdout.trim(), "", "the built image is removed");
+  });
+});
+
 describe("Redis blocks", () => {
   it("refuse to run without the explicit flush opt-in", () => {
     const blocks = extractRunBlocks("```redis run\nPING\n```");
