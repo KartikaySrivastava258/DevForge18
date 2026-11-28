@@ -238,8 +238,8 @@ describe("learning journey (registered student)", () => {
     assert.equal(await page.locator(".feedback--ok").count(), 4);
 
     // Bookmark the lesson
-    await page.getByRole("button", { name: "Save" }).click();
-    await page.getByRole("button", { name: "Saved" }).waitFor();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await page.getByRole("button", { name: "Saved", exact: true }).waitFor();
     await page.screenshot({ path: join(SHOTS, "lesson-complete.png"), fullPage: true });
 
     // Dashboard reflects it

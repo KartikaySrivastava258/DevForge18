@@ -202,10 +202,12 @@ describe("figures and step-throughs", () => {
   it("are required in every lesson that explains how something works", () => {
     const dir = copyContent();
     const file = join(dir, "lessons", "docker", "docker-volumes-and-bind-mounts.md");
-    writeFileSync(file, readFileSync(file, "utf8").replace("![](media:docker/mounts.svg)", "(diagram removed)"));
+    const source = readFileSync(file, "utf8");
+    assert.ok(source.includes("```diagram steps=docker/mounts\n```"), "the fixture lesson shows its figure as a step-through");
+    writeFileSync(file, source.replace("```diagram steps=docker/mounts\n```", "(diagram removed)"));
     const { errors, warnings } = loadContent(dir);
     assert.ok(errors.some((e) => e.startsWith('lessons/docker/docker-volumes-and-bind-mounts.md: the "How it works" section needs a figure')), errors.join("\n"));
-    assert.ok(warnings.includes("media/docker/mounts.svg is not used by any lesson, quiz, project, capstone or architecture"));
+    assert.ok(warnings.includes("media/docker/mounts.steps.yaml is not used by any lesson, quiz or project"), warnings.join("\n"));
   });
   it("reject third-party media without a source", () => {
     const dir = copyContent();
