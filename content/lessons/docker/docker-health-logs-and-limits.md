@@ -90,7 +90,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine, after the previous lessons, and its output is compared with this lesson. First run locally with node:22-alpine and alpine:3.20 on 2026-11-26. Health status, restart policies, log rotation options and docker stop's SIGTERM-then-SIGKILL sequence were checked against the Docker documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-28
-content_version: 3
+content_version: 4
 ---
 
 ## The idea in one sentence
@@ -109,7 +109,8 @@ Where the analogy breaks: Docker *notices* an unhealthy container but, on its ow
 
 ## How it works
 
-![](media:docker/operations.svg)
+```diagram steps=docker/operations
+```
 
 - `--health-cmd` (or `HEALTHCHECK` in a Dockerfile) runs a command inside the container every `--health-interval`. Status starts as `starting`, becomes `healthy` when a check passes, and `unhealthy` after `--health-retries` failures in a row.
 - `docker logs` shows what the main process wrote to stdout and stderr. With the `json-file` driver, `max-size` and `max-file` rotate the log files.

@@ -1,0 +1,9 @@
+figure: security.svg
+title: 'Image layers and run-time hardening'
+steps:
+  - caption: 'The image devforge-leaky:1 starts FROM alpine:3.20. Every COPY, ADD and RUN that follows adds a layer.'
+  - caption: 'ENV DB_PASSWORD=… stores the password in the image''s configuration.'
+  - caption: 'COPY . . copies everything in the project folder, including .env, into a new layer as app/.env.'
+  - caption: 'RUN rm .env adds a layer that hides the file but does not remove it from the earlier one. docker image inspect still prints the ENV password, and docker save still reveals .env.'
+  - caption: 'At run time, least privilege: a non-root user (USER node, uid 1000), a read-only root filesystem with a small writable --tmpfs /tmp, --cap-drop ALL to remove Linux capabilities, and no-new-privileges so no process can gain privileges later.'
+  - caption: 'The secret reaches the container at run time as a read-only file, and .dockerignore keeps it out of the build context, so no layer can contain it.'

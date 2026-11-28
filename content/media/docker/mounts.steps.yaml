@@ -1,0 +1,7 @@
+figure: mounts.svg
+title: 'Where a container''s data goes'
+steps:
+  - caption: 'A container writes /notes.txt into its own writable layer.'
+  - caption: 'docker rm deletes the container and its writable layer with it. A new container starts from the clean image, so the file is gone.'
+  - caption: '-v notes-data:/data mounts the named volume notes-data at /data. What the container writes there is kept in the volume, managed by Docker, and removing a container never removes its named volumes.'
+  - caption: '-v "$PWD/site":/usr/share/nginx/html:ro mounts the site folder from your computer, read-only. Changes you make on your computer show up in the container without a rebuild, and the container cannot change your files.'

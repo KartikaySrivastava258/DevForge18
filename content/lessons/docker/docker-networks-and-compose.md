@@ -82,7 +82,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with Docker Compose v2, after the previous lessons, and its output is compared with this lesson. First run locally with Docker Compose v5.3.1, redis:7.4-alpine and node:22-alpine on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -103,7 +103,8 @@ Real applications are several programs: an API, a database, a cache, a worker. S
 
 ## How it works
 
-![](media:docker/compose.svg)
+```diagram steps=docker/compose
+```
 
 - `docker network create name` makes a **user-defined bridge network**. Containers started with `--network name` get Docker's built-in DNS, so they can reach each other by container name. The default bridge network, used when you give no `--network`, does not offer that.
 - Compose creates one network per **project** (here `devforge-lab_default`) and every service is reachable at its **service name** (`cache`).

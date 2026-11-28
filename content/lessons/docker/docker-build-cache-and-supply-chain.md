@@ -74,7 +74,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine, after the previous lessons, and its output is compared with this lesson. The base image is pinned by digest and Syft by version (v1.55.0), so the SBOM is the same on every run. First run locally on 2026-11-26. BuildKit's --sbom and --provenance attestations and vulnerability scanning are described from the documentation, not executed.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## The idea in one sentence
@@ -93,7 +93,8 @@ Modern software is mostly other people's software: a base image, system packages
 
 ## How it works
 
-![](media:docker/supply-chain.svg)
+```diagram steps=docker/supply-chain
+```
 
 - A **tag** (`alpine:3.20`) is a movable name. A **digest** (`alpine@sha256:…`) is the hash of the image's manifest; `FROM alpine:3.20@sha256:…` always means the same image.
 - The **build cache** reuses a layer when the instruction and its inputs are unchanged — it does not know that the package repository has newer versions. `--pull` fetches the newest base image for a tag; `--no-cache` reruns every step.

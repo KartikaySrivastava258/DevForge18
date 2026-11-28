@@ -1,0 +1,7 @@
+figure: multi-stage.svg
+title: 'What crosses between build stages'
+steps:
+  - caption: 'Each FROM starts a new stage with its own base image. The build stage, FROM golang:… AS build, has the Go toolchain and your source, and RUN go build writes the program to /out/hello.'
+  - caption: 'The final stage starts from distroless/static. COPY --from=build /out/hello /hello copies that one file from the build stage; the toolchain and the source stay behind. By default the last stage becomes the image.'
+  - caption: 'The test stage, FROM build AS test, begins with everything the build stage made and runs the tests. Nothing copies from it, so BuildKit skips it in a plain build; run it with docker build --target test.'
+  - caption: 'For comparison, a single-stage image ships the toolchain, the source and the program together.'
