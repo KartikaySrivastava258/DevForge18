@@ -13,6 +13,7 @@ import { LevelTag } from "../components/Tags.tsx";
 import { api } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
 import { formatDate } from "../lib/format.ts";
+import { useI18n } from "../lib/i18n.tsx";
 import { ArticleBody, useArticleClick } from "../lib/article.tsx";
 import { Link } from "../lib/router.tsx";
 import type { LessonResponse } from "../lib/types.ts";
@@ -21,6 +22,7 @@ import { useScrollSpy } from "../lib/useScrollSpy.ts";
 import { ResourceItem } from "./Track.tsx";
 
 export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonId: string }) {
+  const { t, contentLang } = useI18n();
   const { user } = useAuth();
   const { data, error, loading, reload } = useApi<LessonResponse>(`/api/lessons/${encodeURIComponent(lessonId)}`, { cache: true });
   const [announce, setAnnounce] = useState("");
@@ -29,7 +31,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
   const [diagrams, setDiagrams] = useState<HTMLElement[]>([]);
   const [simulations, setSimulations] = useState<HTMLElement[]>([]);
   useTitle(data?.lesson.title);
-  const tocIds = data?.lesson.toc.map((t) => t.id) ?? [];
+  const tocIds = data?.lesson.toc.map((item) => item.id) ?? [];
   const active = useScrollSpy(tocIds, Boolean(data));
 
   // Record "in progress" for signed-in learners (for "continue learning"; never counted as completion).
@@ -51,7 +53,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
   const onArticleClick = useArticleClick(setAnnounce);
 
   if (error) return <div className="page"><ErrorState error={error} onRetry={reload} /></div>;
-  if (loading || !data) return <div className="page"><Loading label="Loading lesson" /></div>;
+  if (loading || !data) return <div className="page"><Loading label={t("lesson.loading")} /></div>;
   const { lesson, track } = data;
   if (lesson.track !== trackSlug) return <div className="page"><NotFoundState /></div>;
 
@@ -59,38 +61,38 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
     <div className="page">
       <Crumbs
         items={[
-          { label: "Tracks", to: "/tracks" },
+          { label: t("common.navTracks"), to: "/tracks" },
           { label: track?.shortTitle ?? lesson.track, to: `/tracks/${lesson.track}` },
           { label: lesson.title },
         ]}
       />
       <div className="doc">
-        <nav className="doc__aside" aria-label="Lesson contents">
-          <h2>In this lesson</h2>
+        <nav className="doc__aside" aria-label={t("lesson.contents")}>
+          <h2>{t("lesson.inThisLesson")}</h2>
           <ul>
-            {lesson.toc.map((t) => (
-              <li key={t.id}>
-                <a href={`#${t.id}`} aria-current={active === t.id ? "true" : undefined}>
-                  {t.text}
+            {lesson.toc.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined} lang={contentLang}>
+                  {item.text}
                 </a>
               </li>
             ))}
             <li>
-              <a href="#check-title">Check your understanding</a>
+              <a href="#check-title">{t("lesson.checkUnderstanding")}</a>
             </li>
           </ul>
         </nav>
 
         <div>
           <header style={{ maxWidth: "var(--measure)" }}>
-            <h1>{lesson.title}</h1>
+            <h1 lang={contentLang}>{lesson.title}</h1>
             <div className="tags" style={{ marginBottom: "var(--space-5)", alignItems: "center" }}>
               <LevelTag level={lesson.level} />
-              <span className="tag">{lesson.estimatedMinutes} min</span>
-              <span className="small faint">Reviewed {formatDate(lesson.lastReviewed)}</span>
+              <span className="tag">{t("common.minutes", { n: lesson.estimatedMinutes })}</span>
+              <span className="small faint">{t("lesson.reviewed", { date: formatDate(lesson.lastReviewed) })}</span>
               <BookmarkButton type="lesson" id={lesson.id} />
               <Link className="btn btn--small btn--ghost" to={`/tracks/${lesson.track}/lessons/${lesson.id}/cheat-sheet`}>
-                Cheat sheet
+                {t("lesson.cheatSheet")}
               </Link>
             </div>
           </header>
@@ -98,24 +100,24 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
           <p className={`verified verified--${lesson.verification.method}`}>
             <strong>
               {lesson.verification.method === "executed"
-                ? "Tested commands."
+                ? t("lesson.verifiedExecuted")
                 : lesson.verification.method === "pending"
-                  ? "Automated test pending."
-                  : "Checked against official documentation."}
+                  ? t("lesson.verifiedPending")
+                  : t("lesson.verifiedDocs")}
             </strong>{" "}
-            {lesson.verification.details}
+            <span lang={contentLang}>{lesson.verification.details}</span>
           </p>
 
           <section className="objectives" aria-labelledby="objectives-h">
-            <h2 id="objectives-h">By the end you will be able to</h2>
-            <ul>
+            <h2 id="objectives-h">{t("lesson.objectives")}</h2>
+            <ul lang={contentLang}>
               {lesson.learningObjectives.map((o) => (
                 <li key={o}>{o}</li>
               ))}
             </ul>
           </section>
 
-          <div ref={bodyRef}>
+          <div ref={bodyRef} lang={contentLang}>
             <ArticleBody html={lesson.html} onClick={onArticleClick} />
           </div>
           {diagrams.map((root) => {
@@ -138,34 +140,34 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
 
           {lesson.resources.length ? (
             <section className="section" style={{ maxWidth: "var(--measure)" }} aria-labelledby="lesson-res-h">
-              <h2 id="lesson-res-h">Resources</h2>
+              <h2 id="lesson-res-h">{t("lesson.resources")}</h2>
               {lesson.resources.map((r) => (
                 <ResourceItem key={r.url} r={r} />
               ))}
             </section>
           ) : null}
 
-          <nav className="pager" aria-label="Lesson navigation">
+          <nav className="pager" aria-label={t("lesson.navigation")}>
             {lesson.previous ? (
               <Link to={`/tracks/${lesson.track}/lessons/${lesson.previous.id}`}>
-                <small>Previous lesson</small>
-                {lesson.previous.title}
+                <small>{t("lesson.previous")}</small>
+                <span lang={contentLang}>{lesson.previous.title}</span>
               </Link>
             ) : (
               <Link to={`/tracks/${lesson.track}`}>
-                <small>Back to track</small>
-                {track?.shortTitle}
+                <small>{t("lesson.backToTrack")}</small>
+                <span lang={contentLang}>{track?.shortTitle}</span>
               </Link>
             )}
             {lesson.next ? (
               <Link to={`/tracks/${lesson.track}/lessons/${lesson.next.id}`}>
-                <small>Next lesson</small>
-                {lesson.next.title}
+                <small>{t("lesson.next")}</small>
+                <span lang={contentLang}>{lesson.next.title}</span>
               </Link>
             ) : (
               <Link to={`/tracks/${lesson.track}#curriculum`}>
-                <small>End of published lessons</small>
-                See the full curriculum
+                <small>{t("lesson.endOfLessons")}</small>
+                {t("lesson.fullCurriculum")}
               </Link>
             )}
           </nav>
