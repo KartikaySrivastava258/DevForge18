@@ -1,0 +1,14 @@
+figure: postgresql/backup-migrations
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '5912b058dde2'
+title: 'एक dump, एक रीस्टोर और दो माइग्रेशन'
+alt: 'दो पैनल। बैकअप और रीस्टोर: एक डेटाबेस को pg_dump -Fc से shop.dump में dump किया जाता है, और pg_restore उसे एक नए डेटाबेस में लोड करता है; dump उस समय का स्नैपशॉट है जब pg_dump शुरू हुआ था। माइग्रेशन: क्रमांकित SQL फ़ाइलें 001_create_categories.sql, 002_add_category_column.sql और आगे की फ़ाइलें क्रम से लागू होती हैं; एक schema_migrations टेबल दर्ज करती है कि कौन-सी फ़ाइलें चल चुकी हैं, इसलिए हर फ़ाइल एक बार, एक ट्रांज़ैक्शन में चलती है।'
+caption: 'बैकअप आपके पास मौजूद डेटा की रक्षा करते हैं; माइग्रेशन डेटा के ढाँचे को छोटे, दर्ज किए गए, दोहराए जा सकने वाले चरणों में बदलते हैं।'
+steps:
+  - 'pg_dump -Fc एक डेटाबेस का custom-format archive, shop.dump, लिखता है, जिसमें उसकी टेबल, डेटा, इंडेक्स और constraints होते हैं। यह pg_dump शुरू होने के समय का एक सुसंगत स्नैपशॉट है, और यह दूसरे यूज़र को नहीं रोकता।'
+  - 'pg_restore उन चीज़ों को किसी दूसरे, आम तौर पर खाली, डेटाबेस में फिर से बनाता है। dump शुरू होने के बाद हुए बदलाव उसमें नहीं होते।'
+  - 'migration runner एक schema_migrations टेबल रखता है। वह पहली ऐसी फ़ाइल, जो वहाँ दर्ज नहीं है, 001_create_categories.sql, एक ट्रांज़ैक्शन के अंदर लागू करता है, और उसे दर्ज करता है।'
+  - 'फिर अगली फ़ाइल, 002_add_category_column.sql, उसी तरह। हर फ़ाइल एक बार, क्रम से, एक ट्रांज़ैक्शन में चलती है।'

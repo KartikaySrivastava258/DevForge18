@@ -1,0 +1,8 @@
+figure: postgresql/acid
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'ea18bb6155e0'
+alt: 'चार बॉक्स। Atomicity: सभी स्टेटमेंट या एक भी नहीं; एक चरण असफल होने पर बाकी भी पूर्ववत हो जाते हैं। Consistency: कमिट के बाद नियम कायम रहते हैं; constraints कभी नहीं टूटते। Isolation: एक साथ चल रहे काम आपस में घुलते-मिलते नहीं; कितना, यह isolation level पर निर्भर है। Durability: कमिट हुआ यानी बचा रहेगा; COMMIT लौटने से पहले write-ahead log में लिखा जाता है।'
+caption: 'ट्रांज़ैक्शन चार हिस्सों वाला एक वादा है; isolation वह हिस्सा है जिसे आप समायोजित कर सकते हैं।'
