@@ -1,0 +1,8 @@
+figure: redis/transactions-lua
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '803bb1067aed'
+alt: 'तीन कॉलम। MULTI और EXEC: कमांड कतार में रखी जाती हैं, फिर सब एक साथ चलती हैं, बीच में किसी दूसरे क्लाइंट की कोई कमांड नहीं, लेकिन अगर कोई कमांड विफल हो तो rollback नहीं होता। MULTI के साथ WATCH: optimistic locking; अगर कोई watch की गई key बदल गई हो, तो EXEC nil के साथ रद्द हो जाता है, और क्लाइंट फिर से कोशिश करता है। Lua के साथ EVAL: स्क्रिप्ट एटॉमिक रूप से चलती है, और पढ़ना, फ़ैसला करना और लिखना Redis के अंदर ही होता है; स्क्रिप्ट छोटी रखें।'
+caption: 'MULTI कमांड को समूह में बाँधता है; WATCH यह जाँच जोड़ता है कि इस बीच कुछ बदला नहीं; Lua स्क्रिप्ट पूरा फ़ैसला Redis के अंदर ले जाती है।'

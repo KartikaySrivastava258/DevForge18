@@ -1,0 +1,15 @@
+figure: redis/persistence-replication
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '81efa63e4295'
+title: 'Redis का डेटा बचाए रखना: डिस्क पर और दूसरे सर्वर पर'
+alt: 'दो पैनल। एक सर्वर पर persistence: RDB समय-समय पर dump.rdb में स्नैपशॉट लेता है और आख़िरी कुछ मिनट का डेटा खो सकता है; AOF हर write को लॉग करता है और हर सेकंड fsync के साथ लगभग एक सेकंड का डेटा खो सकता है; दोनों के बिना डेटा केवल मेमोरी में रहता है और रीस्टार्ट होने पर सर्वर खाली शुरू होता है। दो सर्वरों पर replication: एक primary रीड और writes सँभालता है और अपने बदलाव एक read-only replica को भेजता है, डिफ़ॉल्ट रूप से asynchronous ढंग से; WAIT पुष्टियाँ (acknowledgements) माँगता है।'
+caption: 'Persistence रीस्टार्ट से बचाती है; replication सर्वर खोने से बचाता है। दोनों में से कोई भी गलत कमांड से नहीं बचाता — उसके लिए बैकअप चाहिए।'
+steps:
+  - 'RDB तय अंतरालों पर (save नियम) या BGSAVE पर dump.rdb में किसी एक क्षण का स्नैपशॉट लिखता है। यह छोटा होता है और जल्दी लोड होता है, लेकिन आख़िरी स्नैपशॉट के बाद के बदलाव खो देता है।'
+  - 'AOF हर write को एक लॉग के अंत में जोड़ता है, जिसे शुरू होते समय दोबारा चलाया (replay किया) जाता है। appendfsync everysec के साथ, जो डिफ़ॉल्ट है, क्रैश होने पर लगभग एक सेकंड के writes खो सकते हैं।'
+  - 'दोनों के बिना डेटा केवल मेमोरी में रहता है, और रीस्टार्ट होने पर सर्वर खाली शुरू होता है।'
+  - 'replicaof host port किसी सर्वर से दूसरे सर्वर के डेटा की प्रति बनवाता है। replica डिफ़ॉल्ट रूप से read-only होता है, और replication asynchronous होता है।'
+  - 'WAIT n timeout क्लाइंट को तब तक रुकवाता है जब तक n replicas उसके writes की पुष्टि न कर दें।'

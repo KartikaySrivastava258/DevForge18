@@ -1,0 +1,14 @@
+figure: redis/commands-and-expiry
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '353889976b15'
+title: 'कमांड, types और एक्सपायरी'
+alt: 'बाईं ओर redis-cli दाईं ओर के Redis को कमांड भेजता है, जिसमें keys रखी हैं। SET page:views 0, दो बार INCR और INCRBY page:views 10 के बाद string page:views 12 पर रहती है। INCR greeting, जिसकी वैल्यू टेक्स्ट Hello, Redis है, त्रुटि के साथ अस्वीकार हो जाता है। SET otp:asha 482913 EX 3 एक key को 3 सेकंड के time to live के साथ सहेजता है; उसके बाद GET otp:asha nil लौटाता है और TTL -2 लौटाता है, क्योंकि Redis ने key मिटा दी।'
+caption: 'हर वैल्यू एक key के अंतर्गत रहती है; हर type की अपनी कमांड होती हैं; TTL वाली key ख़ुद को मिटा देती है।'
+steps:
+  - 'हर वैल्यू एक key के अंतर्गत रहती है। SET page:views 0 एक string सहेजता है; INCR और INCRBY उसे संख्या मानते हैं। Redis एक समय में एक ही कमांड चलाता है, इसलिए हर कमांड एटॉमिक है, और page:views अंत में 12 पर पहुँचती है।'
+  - 'हर key एक ही type रखती है, और हर type की अपनी कमांड होती हैं। greeting में टेक्स्ट है, इसलिए Redis INCR greeting को अस्वीकार कर देता है।'
+  - 'किसी भी key को एक्सपायरी दी जा सकती है। SET otp:asha 482913 EX 3 एक वन-टाइम पासवर्ड को 3 सेकंड के time to live (TTL) के साथ सहेजता है।'
+  - 'Time to live पूरा होने पर Redis key को अपने-आप मिटा देता है: GET otp:asha (nil) लौटाता है, और TTL -2 लौटाता है, जिसका मतलब है कि ऐसी कोई key नहीं है। आपको उसे ख़ुद कभी मिटाना नहीं पड़ा।'
