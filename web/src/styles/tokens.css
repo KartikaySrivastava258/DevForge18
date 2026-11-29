@@ -7,7 +7,7 @@
 @font-face { font-family: "Fira Sans"; src: url("/fonts/fira-sans-semibold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
 
 :root {
-  --font-sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Fira Sans", "Noto Sans Devanagari", "Nirmala UI", "Kohinoor Devanagari", "Mangal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
 
   /* Type scale: 1.25 (major third) from a 16px base. */

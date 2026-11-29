@@ -1,10 +1,12 @@
 import type { ApiError } from "../lib/api.ts";
+import { rich, useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 
-export function Loading({ label = "Loading" }: { label?: string }) {
+export function Loading({ label }: { label?: string }) {
+  const { t } = useI18n();
   return (
     <div className="skeleton-lines" role="status" aria-live="polite">
-      <span className="sr-only">{label}…</span>
+      <span className="sr-only">{t("common.loadingWithLabel", { label: label ?? t("common.loading") })}</span>
       <div className="skeleton" style={{ width: "40%", height: "2rem" }} />
       <div className="skeleton" style={{ width: "90%" }} />
       <div className="skeleton" style={{ width: "80%" }} />
@@ -14,14 +16,15 @@ export function Loading({ label = "Loading" }: { label?: string }) {
 }
 
 export function ErrorState({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {
+  const { t } = useI18n();
   if (error.status === 404) return <NotFoundState />;
   return (
     <div className="state" role="alert">
-      <h2>This page could not load</h2>
+      <h2>{t("common.loadFailed")}</h2>
       <p>{error.message}</p>
       {onRetry ? (
         <button type="button" className="btn btn--primary" onClick={onRetry}>
-          Try again
+          {t("common.tryAgain")}
         </button>
       ) : null}
     </div>
@@ -30,12 +33,16 @@ export function ErrorState({ error, onRetry }: { error: ApiError; onRetry?: () =
 
 /** Always the page's main content when shown (unknown route or missing item), so it carries the page's h1. */
 export function NotFoundState() {
+  const { t } = useI18n();
   return (
     <div className="state">
-      <h1>Page not found</h1>
-      <p>The link may be mistyped, or the content may have moved.</p>
+      <h1>{t("common.pageNotFound")}</h1>
+      <p>{t("common.notFoundHint")}</p>
       <p>
-        <Link to="/tracks">Browse all 18 tracks</Link> or <Link to="/search">search for a topic</Link>.
+        {rich("common.notFoundLinks", {
+          tracks: (text) => <Link to="/tracks">{text}</Link>,
+          search: (text) => <Link to="/search">{text}</Link>,
+        })}
       </p>
     </div>
   );
@@ -43,12 +50,13 @@ export function NotFoundState() {
 
 /** Shown to signed-in users whose role does not allow a page (the server enforces the same rule). */
 export function NotAllowedState({ message }: { message: string }) {
+  const { t } = useI18n();
   return (
     <div className="state" role="alert">
-      <h2>You are not allowed to use this page</h2>
+      <h2>{t("common.notAllowed")}</h2>
       <p>{message}</p>
       <p>
-        <Link to="/dashboard">Go to my progress</Link>
+        <Link to="/dashboard">{t("common.goToProgress")}</Link>
       </p>
     </div>
   );

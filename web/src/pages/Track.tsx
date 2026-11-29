@@ -99,7 +99,7 @@ export function TrackPage({ slug }: { slug: string }) {
         </div>
         <div>
           <dt>Status</dt>
-          <dd>{statusLabel[track.content_status]}</dd>
+          <dd>{statusLabel(track.content_status)}</dd>
         </div>
       </dl>
 

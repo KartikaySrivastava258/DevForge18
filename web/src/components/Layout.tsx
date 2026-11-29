@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { LuLogOut, LuMenu, LuMoon, LuSearch, LuSun, LuX } from "react-icons/lu";
 import { useAuth } from "../lib/auth.tsx";
+import { formatDate, LOCALES, setLocale, translationStatus, useI18n } from "../lib/i18n.tsx";
 import { Link, navigate, useLocation } from "../lib/router.tsx";
 import { currentTheme, setTheme, type Theme } from "../lib/theme.ts";
 
@@ -15,14 +16,15 @@ function Logo() {
 }
 
 function ThemeToggle() {
+  const { t } = useI18n();
   const [theme, setLocal] = useState<Theme>(() => currentTheme());
   const next: Theme = theme === "dark" ? "light" : "dark";
   return (
     <button
       type="button"
       className="btn btn--ghost btn--icon"
-      aria-label={`Switch to ${next} theme`}
-      title={`Switch to ${next} theme`}
+      aria-label={next === "dark" ? t("common.switchToDark") : t("common.switchToLight")}
+      title={next === "dark" ? t("common.switchToDark") : t("common.switchToLight")}
       onClick={() => {
         setTheme(next);
         setLocal(next);
@@ -33,7 +35,32 @@ function ThemeToggle() {
   );
 }
 
+/**
+ * Switches the interface between English and Hindi. The button is labelled with the other language's own name,
+ * marked with its lang so screen readers pronounce it correctly, and keeps focus after the switch.
+ */
+function LanguageSwitch() {
+  const { locale, t } = useI18n();
+  const other = LOCALES.find((l) => l.code !== locale) ?? LOCALES[0];
+  if (!other) return null;
+  return (
+    <button
+      type="button"
+      className="btn btn--ghost btn--small lang-switch"
+      lang={other.code}
+      aria-label={other.name}
+      title={t("common.switchLanguage", { language: other.name })}
+      onClick={() => {
+        void setLocale(other.code);
+      }}
+    >
+      {other.name}
+    </button>
+  );
+}
+
 export function HeaderSearch({ large = false, autoFocus = false, initial = "" }: { large?: boolean; autoFocus?: boolean; initial?: string }) {
+  const { t } = useI18n();
   const [q, setQ] = useState(initial);
   useEffect(() => setQ(initial), [initial]);
   const submit = (e: FormEvent) => {
@@ -46,7 +73,7 @@ export function HeaderSearch({ large = false, autoFocus = false, initial = "" }:
       <div className={`search-input${large ? " search-input--large" : ""}`}>
         <LuSearch aria-hidden="true" />
         <label className="sr-only" htmlFor={large ? "search-main" : "search-header"}>
-          Search tracks, topics and lessons
+          {t("common.searchLabel")}
         </label>
         <input
           id={large ? "search-main" : "search-header"}
@@ -54,7 +81,7 @@ export function HeaderSearch({ large = false, autoFocus = false, initial = "" }:
           type="search"
           value={q}
           autoFocus={autoFocus}
-          placeholder={large ? "Search: try “k8s”, “merge conflict” or “cache”" : "Search"}
+          placeholder={large ? t("common.searchPlaceholderLarge") : t("common.searchPlaceholder")}
           onChange={(e) => setQ(e.target.value)}
           maxLength={200}
         />
@@ -64,13 +91,14 @@ export function HeaderSearch({ large = false, autoFocus = false, initial = "" }:
 }
 
 function AccountArea() {
+  const { t } = useI18n();
   const { user, logout } = useAuth();
   const { pathname } = useLocation();
   if (user === undefined) return <span className="small faint" aria-hidden="true" />;
   if (!user) {
     return (
       <Link className="btn btn--small" to={`/login?next=${encodeURIComponent(pathname)}`}>
-        Sign in
+        {t("common.signIn")}
       </Link>
     );
   }
@@ -82,8 +110,8 @@ function AccountArea() {
       <button
         type="button"
         className="btn btn--ghost btn--icon"
-        aria-label="Sign out"
-        title="Sign out"
+        aria-label={t("common.signOut")}
+        title={t("common.signOut")}
         onClick={async () => {
           await logout().catch(() => undefined);
           navigate("/");
@@ -98,6 +126,8 @@ function AccountArea() {
 export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { user } = useAuth();
+  const { t, locale } = useI18n();
+  const translated = locale !== "en" ? translationStatus(locale) : null;
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -106,11 +136,11 @@ export function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="skip-link" href="#main">
-        Skip to content
+        {t("common.skipToContent")}
       </a>
       <header className="site-header">
         <div className="site-header__inner">
-          <Link to="/" className="brand" aria-label="DevForge 18 home" aria-current={undefined}>
+          <Link to="/" className="brand" aria-label={t("common.homeLabel")} aria-current={undefined}>
             <Logo />
             <span>
               DevForge <span className="brand__num">18</span>
@@ -119,7 +149,7 @@ export function Layout({ children }: { children: ReactNode }) {
           <nav
             className="nav"
             id="primary-nav"
-            aria-label="Primary"
+            aria-label={t("common.primaryNav")}
             data-open={menuOpen}
             onClick={(e) => {
               // Close immediately on tap, rather than after the route change re-renders the page.
@@ -127,37 +157,38 @@ export function Layout({ children }: { children: ReactNode }) {
             }}
           >
             <Link to="/tracks" aria-current={section("/tracks")}>
-              Tracks
+              {t("common.navTracks")}
             </Link>
             <Link to="/paths" aria-current={section("/paths")}>
-              Learning paths
+              {t("common.navPaths")}
             </Link>
             <Link to="/capstones" aria-current={section("/capstones")}>
-              Capstones
+              {t("common.navCapstones")}
             </Link>
             {user ? (
               <Link to="/cohorts" aria-current={section("/cohorts")}>
-                Cohorts
+                {t("common.navCohorts")}
               </Link>
             ) : null}
             {user ? (
               <Link to="/dashboard" aria-current={section("/dashboard")}>
-                My progress
+                {t("common.navProgress")}
               </Link>
             ) : null}
             {user?.role === "faculty" || user?.role === "admin" ? (
               <Link to="/content-editor" aria-current={section("/content-editor")}>
-                Edit content
+                {t("common.navEditContent")}
               </Link>
             ) : null}
             {user?.role === "admin" ? (
               <Link to="/admin" aria-current={section("/admin")}>
-                Admin
+                {t("common.navAdmin")}
               </Link>
             ) : null}
           </nav>
           {pathname !== "/search" ? <HeaderSearch /> : null}
           <div className="header-actions">
+            <LanguageSwitch />
             <ThemeToggle />
             <AccountArea />
             <button
@@ -165,7 +196,7 @@ export function Layout({ children }: { children: ReactNode }) {
               className="btn btn--ghost btn--icon menu-button"
               aria-expanded={menuOpen}
               aria-controls="primary-nav"
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t("common.closeMenu") : t("common.openMenu")}
               onClick={() => setMenuOpen((o) => !o)}
             >
               {menuOpen ? <LuX aria-hidden="true" /> : <LuMenu aria-hidden="true" />}
@@ -178,11 +209,18 @@ export function Layout({ children }: { children: ReactNode }) {
       </main>
       <footer className="site-footer">
         <div className="site-footer__inner">
-          <p>DevForge 18 is an open educational project for learning how software systems are engineered.</p>
+          {translated ? (
+            <p className="translation-note">
+              {translated.status === "reviewed" && translated.reviewedBy && translated.reviewedOn
+                ? t("common.translationReviewed", { name: translated.reviewedBy, date: formatDate(translated.reviewedOn) })
+                : t("common.translationDraft")}
+            </p>
+          ) : null}
+          <p>{t("common.footerAbout")}</p>
           <p>
-            <Link to="/glossary">Glossary</Link>
+            <Link to="/glossary">{t("common.footerGlossary")}</Link>
           </p>
-          <p>Product names are trademarks of their owners and identify the technologies taught; no endorsement is implied.</p>
+          <p>{t("common.footerTrademarks")}</p>
         </div>
       </footer>
     </>

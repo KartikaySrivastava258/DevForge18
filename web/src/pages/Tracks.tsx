@@ -117,7 +117,7 @@ export function TracksPage() {
                       <span className="track-row__meta">
                         <LevelTag level={t.entryLevel} />
                         <span>{hours(t.estimatedHours)}</span>
-                        <span>{t.lessonCount > 0 ? `${t.lessonCount} lesson${t.lessonCount > 1 ? "s" : ""}` : statusLabel[t.contentStatus]}</span>
+                        <span>{t.lessonCount > 0 ? `${t.lessonCount} lesson${t.lessonCount > 1 ? "s" : ""}` : statusLabel(t.contentStatus)}</span>
                       </span>
                     </Link>
                   ))}

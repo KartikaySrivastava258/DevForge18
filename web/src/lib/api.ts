@@ -1,4 +1,6 @@
 /** Fetch wrapper: same-origin cookies, CSRF header on writes, typed errors. */
+import { translate, translateServerMessage } from "./i18n.tsx";
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -38,7 +40,7 @@ export async function api<T>(path: string, options: { method?: string; body?: un
     });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
-    throw new ApiError(0, "network_error", "Could not reach DevForge. Check your connection, then try again.");
+    throw new ApiError(0, "network_error", translate("common.networkError"));
   }
 
   if (response.status === 204) return undefined as T;
@@ -51,8 +53,12 @@ export async function api<T>(path: string, options: { method?: string; body?: un
   }
   if (!response.ok) {
     const err = (data as ErrorBody | null)?.error;
-    const details = Array.isArray(err?.details) ? (err.details as { field: string; message: string }[]) : [];
-    throw new ApiError(response.status, err?.code ?? "http_error", err?.message ?? `Request failed (${response.status}).`, details);
+    // Messages are shown to the learner, so they are translated (an unknown one stays in English).
+    const details = Array.isArray(err?.details)
+      ? (err.details as { field: string; message: string }[]).map((d) => ({ field: d.field, message: translateServerMessage(String(d.message)) }))
+      : [];
+    const message = err?.message ? translateServerMessage(err.message) : translate("common.requestFailed", { status: String(response.status) });
+    throw new ApiError(response.status, err?.code ?? "http_error", message, details);
   }
   return data as T;
 }

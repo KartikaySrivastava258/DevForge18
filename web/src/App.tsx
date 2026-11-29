@@ -8,6 +8,7 @@ import { NotFoundState } from "./components/States.tsx";
 import { AuthProvider } from "./lib/auth.tsx";
 import { matchPath, useLocation } from "./lib/router.tsx";
 import { useTitle } from "./lib/useApi.ts";
+import { translate, useI18n } from "./lib/i18n.tsx";
 import { LoginPage, RegisterPage } from "./pages/Auth.tsx";
 import { DashboardPage } from "./pages/Dashboard.tsx";
 import { HomePage } from "./pages/Home.tsx";
@@ -27,7 +28,7 @@ import { AdminPage } from "./pages/Admin.tsx";
 import { ContentEditorPage } from "./pages/ContentEditor.tsx";
 
 function NotFoundPage() {
-  useTitle("Page not found");
+  useTitle(useI18n().t("common.pageNotFound"));
   return (
     <div className="page">
       <NotFoundState />
@@ -104,10 +105,10 @@ class ErrorBoundary extends Component<{ children: ReactNode; resetKey: string },
       return (
         <div className="page">
           <div className="state" role="alert">
-            <h2>This page hit an unexpected error</h2>
-            <p>Reload the page. If it keeps happening, report it with the page address.</p>
+            <h2>{translate("common.crashTitle")}</h2>
+            <p>{translate("common.crashHint")}</p>
             <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>
-              Reload page
+              {translate("common.reloadPage")}
             </button>
           </div>
         </div>

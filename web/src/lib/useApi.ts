@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiError } from "./api.ts";
+import { translate, useI18n } from "./i18n.tsx";
 
 /** Public content rarely changes during a session; cache it to make navigation instant. */
 const cache = new Map<string, unknown>();
@@ -38,7 +39,7 @@ export function useApi<T>(path: string | null, options: { cache?: boolean } = {}
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
-        setError(err instanceof ApiError ? err : new ApiError(0, "unknown", "Something unexpected went wrong."));
+        setError(err instanceof ApiError ? err : new ApiError(0, "unknown", translate("common.unexpectedError")));
         setData(undefined);
         setLoading(false);
       });
@@ -54,7 +55,8 @@ export function useApi<T>(path: string | null, options: { cache?: boolean } = {}
 }
 
 export function useTitle(title: string | undefined): void {
+  const { locale } = useI18n();
   useEffect(() => {
-    document.title = title ? `${title} | DevForge 18` : "DevForge 18";
-  }, [title]);
+    document.title = title ? translate("common.titleSuffix", { title }) : "DevForge 18";
+  }, [title, locale]);
 }

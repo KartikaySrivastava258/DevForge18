@@ -67,3 +67,7 @@ main:focus { outline: none; }
 .faint { color: var(--faint); }
 .small { font-size: var(--step--1); }
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--space-5); }
+
+/* Interface language (web/src/lib/i18n.tsx). Devanagari glyphs come from the Devanagari fonts in --font-sans. */
+.lang-switch { white-space: nowrap; }
+.site-footer .translation-note { flex-basis: 100%; color: var(--muted); }

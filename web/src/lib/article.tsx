@@ -1,4 +1,5 @@
 import { memo, useCallback, type MouseEvent } from "react";
+import { translateIn } from "./i18n.tsx";
 import { handleInternalLinkClick } from "./router.tsx";
 
 async function copyText(text: string): Promise<boolean> {
@@ -29,11 +30,13 @@ export function useArticleClick(announce: (message: string) => void) {
       if (button) {
         const code = button.closest(".code-block")?.querySelector("code")?.textContent ?? "";
         const ok = await copyText(code);
-        button.textContent = ok ? "Copied" : "Select and copy";
+        // The button belongs to the article, so it speaks the article's language (an English lesson stays English).
+        const lang = button.closest<HTMLElement>("[lang]")?.lang;
+        button.textContent = translateIn(lang, ok ? "common.copied" : "common.selectAndCopy");
         button.dataset.state = ok ? "copied" : "";
-        announce(ok ? "Code copied to clipboard" : "Copy is unavailable here; select the code to copy it");
+        announce(translateIn(lang, ok ? "common.codeCopied" : "common.copyUnavailable"));
         window.setTimeout(() => {
-          button.textContent = "Copy";
+          button.textContent = translateIn(lang, "common.copy");
           button.dataset.state = "";
         }, 2000);
         return;

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { LuBookmark, LuBookmarkCheck } from "react-icons/lu";
 import { bookmarkKey, useAuth } from "../lib/auth.tsx";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link, useLocation } from "../lib/router.tsx";
 import type { Bookmark } from "../lib/types.ts";
 
 export function BookmarkButton({ type, id }: { type: Bookmark["type"]; id: string }) {
   const { user, bookmarks, toggleBookmark } = useAuth();
   const { pathname } = useLocation();
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -14,7 +16,7 @@ export function BookmarkButton({ type, id }: { type: Bookmark["type"]; id: strin
   if (!user) {
     return (
       <Link className="btn btn--small" to={`/login?next=${encodeURIComponent(pathname)}`}>
-        <LuBookmark aria-hidden="true" /> Sign in to save
+        <LuBookmark aria-hidden="true" /> {t("common.signInToSave")}
       </Link>
     );
   }
@@ -25,7 +27,7 @@ export function BookmarkButton({ type, id }: { type: Bookmark["type"]; id: strin
       className="btn btn--small"
       aria-pressed={saved}
       disabled={busy}
-      title={error ? "Could not update the bookmark. Try again." : undefined}
+      title={error ? t("common.bookmarkFailed") : undefined}
       onClick={async () => {
         setBusy(true);
         setError(false);
@@ -39,8 +41,8 @@ export function BookmarkButton({ type, id }: { type: Bookmark["type"]; id: strin
       }}
     >
       {saved ? <LuBookmarkCheck aria-hidden="true" /> : <LuBookmark aria-hidden="true" />}
-      {saved ? "Saved" : "Save"}
-      {error ? <span className="sr-only"> (last change failed)</span> : null}
+      {saved ? t("common.saved") : t("common.save")}
+      {error ? <span className="sr-only">{t("common.lastChangeFailed")}</span> : null}
     </button>
   );
 }
