@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useI18n } from "../lib/i18n.tsx";
 
 /** Milliseconds each step stays on screen while playing. */
 const PLAY_INTERVAL = 2800;
@@ -48,6 +49,9 @@ export function StepDiagram({ root }: { root: HTMLElement }) {
   const [step, setStep] = useState(1);
   const [playing, setPlaying] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
+  const { t, locale, contentLang } = useI18n();
+  // The controls are portalled into the (English) figure, so they name their own language in a translated interface.
+  const uiLang = contentLang ? locale : undefined;
 
   const go = useCallback((next: number) => setStep(Math.min(total, Math.max(1, next))), [total]);
 
@@ -111,23 +115,23 @@ export function StepDiagram({ root }: { root: HTMLElement }) {
   return (
     <>
       <p className="step-diagram__caption" aria-live="polite">
-        <span className="sr-only">Step {step} of {total}: </span>
-        {captions[step - 1]}
+        <span className="sr-only" lang={uiLang}>{t("components.stepOfLabel", { step, total })}</span>
+        <span lang={contentLang}>{captions[step - 1]}</span>
       </p>
       {/* aria-disabled, not disabled: a disabled button would drop keyboard focus at the first or last step. */}
-      <button type="button" className="btn btn--small" onClick={() => { setPlaying(false); go(step - 1); }} aria-disabled={step === 1}>
-        Previous
+      <button type="button" className="btn btn--small" lang={uiLang} onClick={() => { setPlaying(false); go(step - 1); }} aria-disabled={step === 1}>
+        {t("components.stepPrevious")}
       </button>
-      <button type="button" className="btn btn--small" onClick={() => { setPlaying(false); go(step + 1); }} aria-disabled={step === total}>
-        Next
+      <button type="button" className="btn btn--small" lang={uiLang} onClick={() => { setPlaying(false); go(step + 1); }} aria-disabled={step === total}>
+        {t("components.stepNext")}
       </button>
       {reducedMotion ? null : (
-        <button type="button" className="btn btn--small btn--ghost" onClick={togglePlay}>
-          {playing ? "Pause" : step >= total ? "Play again" : "Play"}
+        <button type="button" className="btn btn--small btn--ghost" lang={uiLang} onClick={togglePlay}>
+          {playing ? t("components.stepPause") : step >= total ? t("components.stepPlayAgain") : t("components.stepPlay")}
         </button>
       )}
-      <span className="step-diagram__count" aria-hidden="true">
-        Step {step} of {total}
+      <span className="step-diagram__count" lang={uiLang} aria-hidden="true">
+        {t("components.stepOf", { step, total })}
       </span>
     </>
   );

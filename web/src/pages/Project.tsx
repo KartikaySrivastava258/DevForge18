@@ -4,9 +4,13 @@ import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 import type { ProjectFile, PublicProject, TrackResponse } from "../lib/types.ts";
 import { useApi, useTitle } from "../lib/useApi.ts";
+
+/** Levels as they read inside a sentence ("Mini-project · beginner · …"). */
+const LEVEL_IN_TEXT = { beginner: "project.levelBeginner", intermediate: "project.levelIntermediate", advanced: "project.levelAdvanced" } as const;
 
 function Files({ files, label }: { files: ProjectFile[]; label: string }) {
   return (
@@ -32,11 +36,13 @@ export function ProjectPage({ trackSlug, projectId }: { trackSlug: string; proje
   const { user } = useAuth();
   const [hintsShown, setHintsShown] = useState(0);
   const [solution, setSolution] = useState<ProjectFile[] | null>(null);
-  const [solutionError, setSolutionError] = useState<string | null>(null);
+  // An API message, or null for the generic failure; kept as data so it shows in the language chosen when shown.
+  const [solutionError, setSolutionError] = useState<{ message: string | null } | null>(null);
+  const { t, rich, contentLang } = useI18n();
   useTitle(data?.project.title);
 
   if (error) return <div className="page"><ErrorState error={error} onRetry={reload} /></div>;
-  if (loading || !data) return <div className="page"><Loading label="Loading project" /></div>;
+  if (loading || !data) return <div className="page"><Loading label={t("project.loading")} /></div>;
   const p = data.project;
   const canSeeSolution = user?.role === "faculty" || user?.role === "admin";
 
@@ -46,57 +52,58 @@ export function ProjectPage({ trackSlug, projectId }: { trackSlug: string; proje
       const r = await api<{ solution: { files: ProjectFile[] } }>(`/api/projects/${encodeURIComponent(p.id)}/solution`);
       setSolution(r.solution.files);
     } catch (err) {
-      setSolutionError(err instanceof ApiError ? err.message : "Could not load the reference solution.");
+      setSolutionError({ message: err instanceof ApiError ? err.message : null });
     }
   };
 
   return (
     <div className="page page--narrow project">
-      <Crumbs items={[{ to: "/tracks", label: "Tracks" }, { to: `/tracks/${trackSlug}`, label: track.data?.summary.shortTitle ?? trackSlug }, { label: "Project" }]} />
-      <h1>{p.title}</h1>
+      <Crumbs items={[{ to: "/tracks", label: t("common.navTracks") }, { to: `/tracks/${trackSlug}`, label: track.data?.summary.shortTitle ?? trackSlug }, { label: t("project.crumb") }]} />
+      <h1 lang={contentLang}>{p.title}</h1>
       <p className="muted">
-        Mini-project · {p.level} · about {p.estimatedHours} hours · reviewed {p.lastReviewed}
+        {t("project.meta", { level: t(LEVEL_IN_TEXT[p.level]), hours: p.estimatedHours, date: p.lastReviewed })}
       </p>
       {p.prerequisites.length ? (
         <p>
-          Before you start:{" "}
-          {p.prerequisites.map((l, n) => (
-            <span key={l.id}>
-              {n ? ", " : ""}
-              <Link to={`/tracks/${l.track}/lessons/${l.id}`}>{l.title}</Link>
-            </span>
-          ))}
+          {rich("project.beforeYouStart", {
+            lessons: p.prerequisites.map((l, n) => (
+              <span key={l.id}>
+                {n ? ", " : ""}
+                <Link to={`/tracks/${l.track}/lessons/${l.id}`} lang={contentLang}>{l.title}</Link>
+              </span>
+            )),
+          })}
         </p>
       ) : null}
-      <div className="article" dangerouslySetInnerHTML={{ __html: p.html }} />
+      <div className="article" lang={contentLang} dangerouslySetInnerHTML={{ __html: p.html }} />
 
-      <h2 id="stories">User stories</h2>
-      <ul>
+      <h2 id="stories">{t("project.userStories")}</h2>
+      <ul lang={contentLang}>
         {p.userStories.map((s) => (
           <li key={s}>{s}</li>
         ))}
       </ul>
 
-      <h2 id="acceptance">Acceptance criteria</h2>
-      <p className="muted">Each one is a statement you can check. Your project is done when all of them are true.</p>
-      <ul className="project__criteria">
+      <h2 id="acceptance">{t("project.acceptance")}</h2>
+      <p className="muted">{t("project.acceptanceIntro")}</p>
+      <ul className="project__criteria" lang={contentLang}>
         {p.acceptanceCriteria.map((c) => (
           <li key={c}>{c}</li>
         ))}
       </ul>
 
-      <h2 id="rubric">Rubric</h2>
+      <h2 id="rubric">{t("project.rubric")}</h2>
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th scope="col">Criterion</th>
-              <th scope="col">Excellent</th>
-              <th scope="col">Good</th>
-              <th scope="col">Needs work</th>
+              <th scope="col">{t("project.colCriterion")}</th>
+              <th scope="col">{t("project.colExcellent")}</th>
+              <th scope="col">{t("project.colGood")}</th>
+              <th scope="col">{t("project.colNeedsWork")}</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody lang={contentLang}>
             {p.rubric.map((r) => (
               <tr key={r.criterion}>
                 <th scope="row">{r.criterion}</th>
@@ -109,45 +116,37 @@ export function ProjectPage({ trackSlug, projectId }: { trackSlug: string; proje
         </table>
       </div>
 
-      <h2 id="starter">Starter files</h2>
-      <p className="muted">
-        Copy these into a new folder (or repository) and work from there. They are in the DevForge repository under{" "}
-        <code>
-          content/projects/{p.track}/{p.id}/starter
-        </code>
-        .
-      </p>
-      <Files files={p.starterFiles} label="Starter files" />
+      <h2 id="starter">{t("project.starter")}</h2>
+      <p className="muted">{rich("project.starterIntro", { path: <code>{`content/projects/${p.track}/${p.id}/starter`}</code> })}</p>{/* i18n-ignore: a folder path */}
+      <Files files={p.starterFiles} label={t("project.starter")} />
 
       {p.checkScript ? (
         <>
-          <h2 id="check">Check your work</h2>
+          <h2 id="check">{t("project.checkHeading")}</h2>
           <p className="muted">
-            This script tests the acceptance criteria. Save it as <code>check.sh</code> next to your project folder and run{" "}
-            <code>bash check.sh path/to/your/project</code>; it prints PASS or FAIL for each criterion. DevForge's own tests run it
-            against the reference solution (all PASS) and the starter (FAIL).
+            {rich("project.checkIntro", { file: <code>check.sh</code>, command: <code>bash check.sh path/to/your/project</code> })}{/* i18n-ignore: a file name and a command */}
           </p>
-          <Files files={[{ path: "check.sh", content: p.checkScript }]} label="Check script" />
+          <Files files={[{ path: "check.sh", content: p.checkScript }]} label={t("project.checkScript")} />
         </>
       ) : null}
 
-      <h2 id="hints">Hints</h2>
-      <p className="muted">Stuck? Reveal one hint at a time — try on your own after each.</p>
-      <ol aria-live="polite">
+      <h2 id="hints">{t("project.hints")}</h2>
+      <p className="muted">{t("project.hintsIntro")}</p>
+      <ol aria-live="polite" lang={contentLang}>
         {p.hints.slice(0, hintsShown).map((h) => (
           <li key={h}>{h}</li>
         ))}
       </ol>
       {hintsShown < p.hints.length ? (
         <button type="button" className="btn" onClick={() => setHintsShown((n) => n + 1)}>
-          Show hint {hintsShown + 1} of {p.hints.length}
+          {t("project.showHint", { n: hintsShown + 1, total: p.hints.length })}
         </button>
       ) : (
-        <p className="muted">That was the last hint.</p>
+        <p className="muted">{t("project.lastHint")}</p>
       )}
 
-      <h2 id="stretch">Stretch goals</h2>
-      <ul>
+      <h2 id="stretch">{t("project.stretchGoals")}</h2>
+      <ul lang={contentLang}>
         {p.stretchGoals.map((s) => (
           <li key={s}>{s}</li>
         ))}
@@ -157,16 +156,16 @@ export function ProjectPage({ trackSlug, projectId }: { trackSlug: string; proje
 
       {canSeeSolution ? (
         <section aria-labelledby="solution">
-          <h2 id="solution">Reference solution (faculty)</h2>
-          <p className="muted">Visible to faculty and admins only, for marking and feedback.</p>
+          <h2 id="solution">{t("project.solutionHeading")}</h2>
+          <p className="muted">{t("project.solutionIntro")}</p>
           {solution ? (
-            <Files files={solution} label="Reference solution" />
+            <Files files={solution} label={t("project.solution")} />
           ) : (
             <button type="button" className="btn" onClick={loadSolution}>
-              Show the reference solution
+              {t("project.showSolution")}
             </button>
           )}
-          {solutionError ? <p className="field__error">{solutionError}</p> : null}
+          {solutionError ? <p className="field__error">{solutionError.message ?? t("project.solutionFailed")}</p> : null}
         </section>
       ) : null}
     </div>

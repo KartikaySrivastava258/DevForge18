@@ -1,3 +1,65 @@
 import type { Messages } from "../types.ts";
 
-export const playground = {} as const satisfies Messages;
+/**
+ * The Postman track's request playground. The validation reasons, explanations and example labels come from
+ * shared/simulations/postman/playground.ts and stay in English (content); methods, paths, headers and status codes
+ * are never translated.
+ */
+export const playground = {
+  pageTitle: "Request playground (Postman)",
+  title: "Request playground",
+  lede: "Send HTTP requests to DevForge's own API from your browser and read the status, the headers and the body — with an explanation when something goes wrong.",
+  warning: "Playground — these are real requests to this DevForge server, as you.",
+  signedIn: "You are signed in as {name}. With \"Send my session cookie\" ticked, requests carry your session, so they read — and can change — your own data.",
+  signedOut: "You are not signed in, so personal endpoints (under /api/me/) answer 401. Sign in to try them.",
+  checkingSignIn: "Checking whether you are signed in…",
+  notModelled: "Unlike the <link>request builder simulation</link>, nothing here is modelled.",
+
+  request: "Request",
+  method: "Method",
+  path: "Path",
+  pathHint: "Under /api/ on this server, such as /api/tracks/postman or /api/search?q=docker.",
+  headers: "Headers",
+  headersHint: "DevForge refuses writes (POST, PUT, PATCH, DELETE) without {header}. It is added for you — remove it to see the 403 that protects you from cross-site request forgery.",
+  headerName: "Header {n} name",
+  headerValue: "Header {n} value",
+  namePlaceholder: "Name",
+  valuePlaceholder: "Value",
+  removeHeader: "Remove header {name}",
+  remove: "Remove",
+  noHeaders: "No headers.",
+  addHeader: "Add header",
+  body: "Body",
+  bodyHintGet: "GET requests have no body.",
+  bodyHint: "Usually JSON. Invalid JSON is sent as it is, so you can see the server's 400.",
+  sendCookie: "Send my session cookie",
+  cookieHint: "Untick it to send the request as an anonymous visitor (credentials: \"omit\").",
+  sending: "Sending…",
+  send: "Send",
+  remaining: "{remaining} of {limit} requests left this minute",
+  examples: "Start from an example",
+
+  response: "Response",
+  notSent: "Not sent: {reason}",
+  offOrigin: "The path must stay on this DevForge server.",
+  limited: "Not sent: the playground sends at most 20 requests a minute. Try again in {seconds} s.",
+  timedOut: "No response: the server did not answer within 15 seconds.",
+  networkFailed: "No response: the request could not be sent. Check your connection.",
+  whatWentWrong: "What went wrong — {title}.",
+  idle: "Build a request and press Send. The answer appears here.",
+  noShownHeaders: "None of the headers shown here were sent.",
+  responseBody: "Response body",
+  noBody: "(no body)",
+  truncated: "Showing the first {shown} of {length} characters.",
+
+  limitsHeading: "How the playground is limited",
+  limitOrigin: "<strong>Only DevForge's own API, on this site.</strong> Requests go to paths under {api} on this server and nowhere else; the page's security policy would block any other address anyway.",
+  limitEndpoints: "<strong>Only the endpoints listed below.</strong> Reading the catalogue and your own data, a lesson self-check and bookmarking — never administration, the content editor, cohorts, account deletion, data export or signing in and out. A disallowed request is refused here, before anything is sent.",
+  limitRate: "<strong>At most {limit} requests a minute from this page.</strong> The server also limits every account (600 requests a minute by default) and every network address, across all your tabs; if you reach those limits, the answer is the server's own {status} with a {header} header.",
+  allowedSummary: "What you can send ({count} endpoints)",
+  endpointWrite: " — changes your own data",
+  endpointUnrouted: " — no such handler: the server answers 405",
+  endpointPersonal: " — signed in only",
+  pathParams: "{slug}, {id} and {type} stand for one part of the path, such as {example1} or {example2}.",
+  newToHttp: "New to HTTP? Start with the lesson {lesson}, which sends the same requests with curl and Postman.",
+} as const satisfies Messages;

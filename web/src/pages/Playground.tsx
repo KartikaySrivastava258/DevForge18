@@ -4,9 +4,10 @@
  * in shared/simulations/postman/playground.ts (unit-tested, and checked against the router in
  * server/test/postman-playground.test.ts). Same origin only, so the strict CSP (connect-src 'self') is unchanged.
  */
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { useAuth } from "../lib/auth.tsx";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 import { useTitle } from "../lib/useApi.ts";
 import {
@@ -30,10 +31,14 @@ const DEFAULT_HEADERS: HeaderRow[] = [
   { name: "Content-Type", value: "application/json" },
 ];
 
+/**
+ * What the last send did, kept as data so the page shows it in the language chosen when it is shown. A blocked
+ * request's reason comes from playground.ts (English content), or is null when the path left this server.
+ */
 type Result =
-  | { kind: "blocked"; field: "path" | "headers" | "body" | "method"; reason: string }
+  | { kind: "blocked"; field: "path" | "headers" | "body" | "method"; reason: string | null }
   | { kind: "limited"; retryAfterSeconds: number }
-  | { kind: "network"; message: string }
+  | { kind: "network"; timedOut: boolean }
   | {
       kind: "response";
       request: string;
@@ -44,21 +49,9 @@ type Result =
       explanation: Explanation;
     };
 
-function summary(r: Result): string {
-  switch (r.kind) {
-    case "blocked":
-      return `Not sent: ${r.reason}`;
-    case "limited":
-      return `Not sent: the playground sends at most 20 requests a minute. Try again in ${r.retryAfterSeconds} s.`;
-    case "network":
-      return `No response: ${r.message}`;
-    case "response":
-      return `${r.request} → ${r.status}${STATUS_TEXT[r.status] ? ` ${STATUS_TEXT[r.status]}` : ""}`;
-  }
-}
-
 export function PlaygroundPage() {
-  useTitle("Request playground (Postman)");
+  const { t, rich, contentLang } = useI18n();
+  useTitle(t("playground.pageTitle"));
   const { user } = useAuth();
   const [method, setMethod] = useState<Method>("GET");
   const [path, setPath] = useState("/api/health");
@@ -73,7 +66,20 @@ export function PlaygroundPage() {
   const [rowIds, setRowIds] = useState<number[]>(DEFAULT_HEADERS.map((_, i) => i));
 
   const blockedField = result?.kind === "blocked" ? result.field : null;
-  const fieldError = (field: string) => (result?.kind === "blocked" && result.field === field ? result.reason : null);
+  const reasonText = (reason: string | null): ReactNode => (reason === null ? t("playground.offOrigin") : <span lang={contentLang}>{reason}</span>);
+  const fieldError = (field: string): ReactNode => (result?.kind === "blocked" && result.field === field ? reasonText(result.reason) : null);
+  const summary = (r: Result): ReactNode => {
+    switch (r.kind) {
+      case "blocked":
+        return rich("playground.notSent", { reason: reasonText(r.reason) });
+      case "limited":
+        return t("playground.limited", { seconds: r.retryAfterSeconds });
+      case "network":
+        return t(r.timedOut ? "playground.timedOut" : "playground.networkFailed");
+      case "response":
+        return `${r.request} → ${r.status}${STATUS_TEXT[r.status] ? ` ${STATUS_TEXT[r.status]}` : ""}`;
+    }
+  };
 
   const setRows = (rows: HeaderRow[], ids: number[]) => {
     setHeaders(rows);
@@ -107,7 +113,7 @@ export function PlaygroundPage() {
     // Defence in depth: the validated path is resolved against this page's origin and must stay on it.
     const url = new URL(path.trim(), window.location.origin);
     if (url.origin !== window.location.origin || url.pathname !== v.pathname) {
-      setResult({ kind: "blocked", field: "path", reason: "The path must stay on this DevForge server." });
+      setResult({ kind: "blocked", field: "path", reason: null });
       return;
     }
     const slot = limiter.current.take(Date.now());
@@ -151,40 +157,41 @@ export function PlaygroundPage() {
       });
     } catch (err) {
       const timedOut = err instanceof DOMException && err.name === "TimeoutError";
-      setResult({ kind: "network", message: timedOut ? "the server did not answer within 15 seconds." : "the request could not be sent. Check your connection." });
+      setResult({ kind: "network", timedOut });
     } finally {
       setBusy(false);
     }
   };
 
+  const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
   const describedBy = (field: string, hint?: string) => [hint, fieldError(field) ? `pg-${field}-error` : null].filter(Boolean).join(" ") || undefined;
 
   return (
     <div className="page playground">
-      <Crumbs items={[{ label: "Tracks", to: "/tracks" }, { label: "Postman", to: "/tracks/postman" }, { label: "Request playground" }]} />
+      <Crumbs items={[{ label: t("common.navTracks"), to: "/tracks" }, { label: "Postman", to: "/tracks/postman" }, { label: t("playground.title") }]} />
       <header className="sim-page__head">
-        <h1>Request playground</h1>
-        <p className="lede">Send HTTP requests to DevForge&apos;s own API from your browser and read the status, the headers and the body — with an explanation when something goes wrong.</p>
+        <h1>{t("playground.title")}</h1>
+        <p className="lede">{t("playground.lede")}</p>
       </header>
 
       <div className="notice notice--warn playground__label" role="note">
         <p>
-          <strong>Playground — these are real requests to this DevForge server, as you.</strong>{" "}
+          <strong>{t("playground.warning")}</strong>{" "}
           {user
-            ? `You are signed in as ${user.displayName}. With "Send my session cookie" ticked, requests carry your session, so they read — and can change — your own data.`
+            ? t("playground.signedIn", { name: user.displayName })
             : user === null
-              ? "You are not signed in, so personal endpoints (under /api/me/) answer 401. Sign in to try them."
-              : "Checking whether you are signed in…"}{" "}
-          Unlike the <Link to="/tracks/postman/simulations/postman-request-builder">request builder simulation</Link>, nothing here is modelled.
+              ? t("playground.signedOut")
+              : t("playground.checkingSignIn")}{" "}
+          {rich("playground.notModelled", { link: (chunks) => <Link to="/tracks/postman/simulations/postman-request-builder">{chunks}</Link> })}
         </p>
       </div>
 
       <div className="playground__layout">
         <form className="playground__form" onSubmit={send} noValidate aria-labelledby="pg-request-h">
-          <h2 id="pg-request-h">Request</h2>
+          <h2 id="pg-request-h">{t("playground.request")}</h2>
           <div className="playground__line">
             <div className="field">
-              <label htmlFor="pg-method">Method</label>
+              <label htmlFor="pg-method">{t("playground.method")}</label>
               <select id="pg-method" className="select" value={method} onChange={(e) => setMethod(e.target.value as Method)} aria-invalid={blockedField === "method" || undefined} aria-describedby={describedBy("method")}>
                 {METHODS.map((m) => (
                   <option key={m} value={m}>
@@ -194,7 +201,7 @@ export function PlaygroundPage() {
               </select>
             </div>
             <div className="field playground__path">
-              <label htmlFor="pg-path">Path</label>
+              <label htmlFor="pg-path">{t("playground.path")}</label>
               <input
                 id="pg-path"
                 className="input"
@@ -206,7 +213,7 @@ export function PlaygroundPage() {
                 aria-describedby={describedBy("path", "pg-path-hint")}
               />
               <span id="pg-path-hint" className="field__hint">
-                Under /api/ on this server, such as /api/tracks/postman or /api/search?q=docker.
+                {t("playground.pathHint")}
               </span>
             </div>
           </div>
@@ -222,27 +229,27 @@ export function PlaygroundPage() {
           ) : null}
 
           <fieldset className="playground__headers" aria-describedby={describedBy("headers", "pg-headers-hint")}>
-            <legend>Headers</legend>
+            <legend>{t("playground.headers")}</legend>
             <p id="pg-headers-hint" className="field__hint">
-              DevForge refuses writes (POST, PUT, PATCH, DELETE) without <code>X-DevForge-CSRF: 1</code>. It is added for you — remove it to see the 403 that protects you from cross-site request forgery.
+              {rich("playground.headersHint", { header: <code>{"X-DevForge-CSRF: 1"}</code> })}{/* i18n-ignore: an HTTP header, sent exactly as written */}
             </p>
             {headers.length ? (
               <ul className="playground__rows">
                 {headers.map((h, i) => (
                   <li key={rowIds[i]} className="playground__row">
-                    <input className="input" aria-label={`Header ${i + 1} name`} value={h.name} placeholder="Name" spellCheck={false} autoComplete="off" onChange={(e) => editHeader(i, { name: e.target.value })} />
-                    <input className="input" aria-label={`Header ${i + 1} value`} value={h.value} placeholder="Value" spellCheck={false} autoComplete="off" onChange={(e) => editHeader(i, { value: e.target.value })} />
-                    <button type="button" className="btn btn--small btn--ghost" aria-label={`Remove header ${h.name || i + 1}`} onClick={() => removeHeader(i)}>
-                      Remove
+                    <input className="input" aria-label={t("playground.headerName", { n: i + 1 })} value={h.name} placeholder={t("playground.namePlaceholder")} spellCheck={false} autoComplete="off" onChange={(e) => editHeader(i, { name: e.target.value })} />
+                    <input className="input" aria-label={t("playground.headerValue", { n: i + 1 })} value={h.value} placeholder={t("playground.valuePlaceholder")} spellCheck={false} autoComplete="off" onChange={(e) => editHeader(i, { value: e.target.value })} />
+                    <button type="button" className="btn btn--small btn--ghost" aria-label={t("playground.removeHeader", { name: h.name || i + 1 })} onClick={() => removeHeader(i)}>
+                      {t("playground.remove")}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="small muted">No headers.</p>
+              <p className="small muted">{t("playground.noHeaders")}</p>
             )}
             <button type="button" className="btn btn--small" onClick={addHeader}>
-              Add header
+              {t("playground.addHeader")}
             </button>
             {fieldError("headers") ? (
               <p id="pg-headers-error" className="field__error">
@@ -252,7 +259,7 @@ export function PlaygroundPage() {
           </fieldset>
 
           <div className="field">
-            <label htmlFor="pg-body">Body</label>
+            <label htmlFor="pg-body">{t("playground.body")}</label>
             <textarea
               id="pg-body"
               className="input textarea playground__body"
@@ -265,7 +272,7 @@ export function PlaygroundPage() {
               aria-describedby={describedBy("body", "pg-body-hint")}
             />
             <span id="pg-body-hint" className="field__hint">
-              {method === "GET" ? "GET requests have no body." : "Usually JSON. Invalid JSON is sent as it is, so you can see the server's 400."}
+              {method === "GET" ? t("playground.bodyHintGet") : t("playground.bodyHint")}
             </span>
             {fieldError("body") ? (
               <p id="pg-body-error" className="field__error">
@@ -276,27 +283,27 @@ export function PlaygroundPage() {
 
           <div className="field">
             <label className="checkbox">
-              <input type="checkbox" checked={cookie} onChange={(e) => setCookie(e.target.checked)} aria-describedby="pg-cookie-hint" /> Send my session cookie
+              <input type="checkbox" checked={cookie} onChange={(e) => setCookie(e.target.checked)} aria-describedby="pg-cookie-hint" /> {t("playground.sendCookie")}
             </label>
             <span id="pg-cookie-hint" className="field__hint">
-              Untick it to send the request as an anonymous visitor (credentials: &quot;omit&quot;).
+              {t("playground.cookieHint")}
             </span>
           </div>
 
           <div className="playground__send">
             <button type="submit" className="btn btn--primary" disabled={busy}>
-              {busy ? "Sending…" : "Send"}
+              {busy ? t("playground.sending") : t("playground.send")}
             </button>
             <span className="small muted" id="pg-remaining">
-              {remaining} of {limiter.current.limit} requests left this minute
+              {t("playground.remaining", { remaining, limit: limiter.current.limit })}
             </span>
           </div>
 
-          <h3 className="playground__examples-h">Start from an example</h3>
+          <h3 className="playground__examples-h">{t("playground.examples")}</h3>
           <ul className="playground__examples">
             {EXAMPLES.map((ex) => (
               <li key={ex.label}>
-                <button type="button" className="btn btn--small" onClick={() => applyExample(ex.request)}>
+                <button type="button" className="btn btn--small" lang={contentLang} onClick={() => applyExample(ex.request)}>
                   {ex.label}
                 </button>
               </li>
@@ -305,31 +312,32 @@ export function PlaygroundPage() {
         </form>
 
         <section className="playground__result" aria-labelledby="pg-response-h">
-          <h2 id="pg-response-h">Response</h2>
+          <h2 id="pg-response-h">{t("playground.response")}</h2>
           {/* The live region holds only the short summary and the explanation; the headers and body follow it. */}
           <div role="status" className="playground__status">
             {result ? (
               <>
                 <p className="playground__summary" data-ok={result.kind === "response" ? String(result.status < 400) : "false"}>
                   <strong>{summary(result)}</strong>
-                  {result.kind === "response" ? <span className="small muted"> · {result.ms} ms</span> : null}
+                  {result.kind === "response" ? <span className="small muted"> · {result.ms} ms</span> : null}{/* i18n-ignore: a unit symbol */}
                 </p>
                 {result.kind === "response" && result.status >= 400 ? (
                   <div className="notice notice--danger playground__explain">
                     <p>
-                      <strong>What went wrong — {result.explanation.title}.</strong> {result.explanation.text}
+                      <strong>{rich("playground.whatWentWrong", { title: <span lang={contentLang}>{result.explanation.title}</span> })}</strong>{" "}
+                      <span lang={contentLang}>{result.explanation.text}</span>
                     </p>
                   </div>
                 ) : null}
-                {result.kind === "response" && result.status < 400 ? <p className="small">{result.explanation.text}</p> : null}
+                {result.kind === "response" && result.status < 400 ? <p className="small" lang={contentLang}>{result.explanation.text}</p> : null}
               </>
             ) : (
-              <p className="small muted">Build a request and press Send. The answer appears here.</p>
+              <p className="small muted">{t("playground.idle")}</p>
             )}
           </div>
           {result?.kind === "response" ? (
             <>
-              <h3>Headers</h3>
+              <h3>{t("playground.headers")}</h3>
               {result.headers.length ? (
                 <dl className="playground__resp-headers">
                   {result.headers.map(([name, value]) => (
@@ -340,53 +348,61 @@ export function PlaygroundPage() {
                   ))}
                 </dl>
               ) : (
-                <p className="small muted">None of the headers shown here were sent.</p>
+                <p className="small muted">{t("playground.noShownHeaders")}</p>
               )}
-              <h3>Body</h3>
+              <h3>{t("playground.body")}</h3>
               {result.body.length ? (
-                <pre className="playground__resp-body" tabIndex={0} role="region" aria-label="Response body">
+                <pre className="playground__resp-body" tabIndex={0} role="region" aria-label={t("playground.responseBody")}>
                   <code>{result.body.text}</code>
                 </pre>
               ) : (
-                <p className="small muted">(no body)</p>
+                <p className="small muted">{t("playground.noBody")}</p>
               )}
-              {result.body.truncated ? <p className="small muted">Showing the first 20,000 of {result.body.length.toLocaleString("en")} characters.</p> : null}
+              {result.body.truncated ? <p className="small muted">{t("playground.truncated", { shown: 20_000, length: result.body.length })}</p> : null}
             </>
           ) : null}
         </section>
       </div>
 
       <section className="section" aria-labelledby="pg-limits-h" style={{ maxWidth: "var(--measure)" }}>
-        <h2 id="pg-limits-h">How the playground is limited</h2>
+        <h2 id="pg-limits-h">{t("playground.limitsHeading")}</h2>
         <ul>
+          <li>{rich("playground.limitOrigin", { strong, api: <code>/api/</code> })}</li>{/* i18n-ignore: a path */}
+          <li>{rich("playground.limitEndpoints", { strong })}</li>
           <li>
-            <strong>Only DevForge&apos;s own API, on this site.</strong> Requests go to paths under <code>/api/</code> on this server and nowhere else; the page&apos;s security policy would block any other address anyway.
-          </li>
-          <li>
-            <strong>Only the endpoints listed below.</strong> Reading the catalogue and your own data, a lesson self-check and bookmarking — never administration, the content editor, cohorts, account deletion, data export or signing in and out. A disallowed request is refused here, before anything is sent.
-          </li>
-          <li>
-            <strong>At most {limiter.current.limit} requests a minute from this page.</strong> The server also limits every account (600 requests a minute by default) and every network address, across all your tabs; if you reach those limits, the answer is the server&apos;s own <code>429 Too Many Requests</code> with a <code>Retry-After</code> header.
+            {rich("playground.limitRate", { strong, limit: limiter.current.limit, status: <code>{"429 Too Many Requests"}</code>, header: <code>Retry-After</code> })}{/* i18n-ignore: HTTP status line and header name */}
           </li>
         </ul>
         <details className="playground__allowed">
-          <summary>What you can send ({ALLOWED.length} endpoints)</summary>
+          <summary>{t("playground.allowedSummary", { count: ALLOWED.length })}</summary>
           <ul>
             {ALLOWED.map((e) => (
               <li key={`${e.method} ${e.pattern}`}>
                 <code>
                   {e.method} {e.pattern}
                 </code>
-                {e.kind === "write" ? " — changes your own data" : e.kind === "unrouted" ? " — no such handler: the server answers 405" : e.personal ? " — signed in only" : ""}
+                {e.kind === "write" ? t("playground.endpointWrite") : e.kind === "unrouted" ? t("playground.endpointUnrouted") : e.personal ? t("playground.endpointPersonal") : ""}
               </li>
             ))}
           </ul>
           <p className="small muted">
-            <code>:slug</code>, <code>:id</code> and <code>:type</code> stand for one part of the path, such as <code>postman</code> or <code>postman-http-basics</code>.
+            {rich("playground.pathParams", {
+              slug: <code>{":slug"}</code>, // i18n-ignore: path parameters and example path parts
+              id: <code>{":id"}</code>, // i18n-ignore: path parameters and example path parts
+              type: <code>{":type"}</code>, // i18n-ignore: path parameters and example path parts
+              example1: <code>{"postman"}</code>, // i18n-ignore: path parameters and example path parts
+              example2: <code>{"postman-http-basics"}</code>, // i18n-ignore: path parameters and example path parts
+            })}
           </p>
         </details>
         <p>
-          New to HTTP? Start with the lesson <Link to="/tracks/postman/lessons/postman-http-basics">HTTP requests and responses</Link>, which sends the same requests with curl and Postman.
+          {rich("playground.newToHttp", {
+            lesson: (
+              <Link to="/tracks/postman/lessons/postman-http-basics" lang={contentLang}>
+                {"HTTP requests and responses"}{/* i18n-ignore: the lesson's own title (content, which stays in English) */}
+              </Link>
+            ),
+          })}
         </p>
       </section>
     </div>

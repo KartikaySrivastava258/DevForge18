@@ -1,22 +1,27 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link, useLocation } from "../lib/router.tsx";
 import type { CheckResponse, PublicLesson } from "../lib/types.ts";
+
+/** An error kept as data, so it is shown in the language chosen when it is shown. */
+type CheckError = { kind: "unanswered"; left: number } | { kind: "failed" } | { kind: "server"; message: string };
 
 export function SelfCheck({ lesson, onCompleted }: { lesson: PublicLesson; onCompleted?: () => void }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
+  const { t, rich, contentLang } = useI18n();
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<CheckResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<CheckError | null>(null);
   const [busy, setBusy] = useState(false);
   const unanswered = lesson.selfCheck.filter((q) => !answers[q.id]).length;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (unanswered > 0) {
-      setError(`Answer all ${lesson.selfCheck.length} questions first (${unanswered} left).`);
+      setError({ kind: "unanswered", left: unanswered });
       return;
     }
     setBusy(true);
@@ -26,27 +31,31 @@ export function SelfCheck({ lesson, onCompleted }: { lesson: PublicLesson; onCom
       setResult(r);
       if (r.passed && r.saved) onCompleted?.();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not check your answers. Try again.");
+      setError(err instanceof ApiError ? { kind: "server", message: err.message } : { kind: "failed" });
     } finally {
       setBusy(false);
     }
   };
 
   const feedbackFor = (id: string) => result?.results.find((r) => r.id === id);
+  const errorText = (e: CheckError): string =>
+    e.kind === "unanswered"
+      ? t("components.checkUnanswered", { total: lesson.selfCheck.length, left: e.left })
+      : e.kind === "failed"
+        ? t("components.checkFailed")
+        : e.message;
+  const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
 
   return (
     <form className="check" onSubmit={submit} aria-labelledby="check-title" noValidate>
-      <h2 id="check-title">Check your understanding</h2>
-      <p className="muted">
-        Answer every question. The lesson counts as complete only when all answers are right. A wrong answer shows no hint, so
-        re-read the relevant section and try again.
-      </p>
+      <h2 id="check-title">{t("components.checkTitle")}</h2>
+      <p className="muted">{t("components.checkIntro")}</p>
       {lesson.selfCheck.map((q, qi) => {
         const fb = feedbackFor(q.id);
         return (
           <fieldset key={q.id} aria-describedby={fb ? `fb-${q.id}` : undefined}>
             <legend>
-              {qi + 1}. {q.prompt}
+              {qi + 1}. <span lang={contentLang}>{q.prompt}</span>
             </legend>
             {q.options.map((o) => (
               <label className="option" key={o.id}>
@@ -60,20 +69,14 @@ export function SelfCheck({ lesson, onCompleted }: { lesson: PublicLesson; onCom
                     if (result) setResult({ ...result, results: result.results.filter((r) => r.id !== q.id) });
                   }}
                 />
-                <span>{o.text}</span>
+                <span lang={contentLang}>{o.text}</span>
               </label>
             ))}
             {fb ? (
               <div id={`fb-${q.id}`} className={`feedback ${fb.correct ? "feedback--ok" : "feedback--no"}`}>
-                {fb.correct ? (
-                  <>
-                    <strong>Correct.</strong> {fb.explanation}
-                  </>
-                ) : (
-                  <>
-                    <strong>Not quite.</strong> Revisit the lesson and choose again.
-                  </>
-                )}
+                {fb.correct
+                  ? rich("components.checkCorrect", { strong, explanation: <span lang={contentLang}>{fb.explanation}</span> })
+                  : rich("components.checkNotQuite", { strong })}
               </div>
             ) : null}
           </fieldset>
@@ -81,29 +84,27 @@ export function SelfCheck({ lesson, onCompleted }: { lesson: PublicLesson; onCom
       })}
 
       <div aria-live="polite">
-        {error ? <p className="field__error">{error}</p> : null}
+        {error ? <p className="field__error">{errorText(error)}</p> : null}
         {result?.passed ? (
           <div className="notice notice--ok">
             {result.saved ? (
-              <p>
-                <strong>Lesson complete.</strong> It now counts towards your progress.{" "}
-                <Link to="/dashboard">See your progress</Link>
-              </p>
+              <p>{rich("components.checkComplete", { strong, link: (chunks) => <Link to="/dashboard">{chunks}</Link> })}</p>
             ) : (
               <p>
-                <strong>All correct.</strong> <Link to={`/login?next=${encodeURIComponent(pathname)}`}>Sign in</Link> or{" "}
-                <Link to={`/register?next=${encodeURIComponent(pathname)}`}>create an account</Link> to record completed lessons.
+                {rich("components.checkAllCorrect", {
+                  strong,
+                  signin: (chunks) => <Link to={`/login?next=${encodeURIComponent(pathname)}`}>{chunks}</Link>,
+                  register: (chunks) => <Link to={`/register?next=${encodeURIComponent(pathname)}`}>{chunks}</Link>,
+                })}
               </p>
             )}
           </div>
         ) : result ? (
-          <p>
-            {result.correct} of {result.total} correct. {user ? "Your best score is saved." : ""}
-          </p>
+          <p>{t(user ? "components.checkScoreSaved" : "components.checkScore", { correct: result.correct, total: result.total })}</p>
         ) : null}
       </div>
       <button type="submit" className="btn btn--primary" disabled={busy}>
-        {busy ? "Checking…" : result ? "Check again" : "Check answers"}
+        {busy ? t("components.checkChecking") : result ? t("components.checkAgain") : t("components.checkAnswers")}
       </button>
     </form>
   );

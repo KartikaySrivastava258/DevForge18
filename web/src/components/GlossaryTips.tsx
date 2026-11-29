@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 import type { GlossaryTerm } from "../lib/types.ts";
 
@@ -24,6 +25,7 @@ interface Open {
  * - Escape or a click elsewhere closes it, and Escape returns focus to the term.
  */
 export function GlossaryTips({ root, terms, announce }: { root: RefObject<HTMLElement | null>; terms: GlossaryTerm[]; announce: (message: string) => void }) {
+  const { t, rich, locale, contentLang } = useI18n();
   const [open, setOpen] = useState<Open | null>(null);
   const byId = useRef(new Map<string, GlossaryTerm>());
   byId.current = new Map(terms.map((t) => [t.id, t]));
@@ -132,14 +134,17 @@ export function GlossaryTips({ root, terms, announce }: { root: RefObject<HTMLEl
   const wrap = open.button.closest(".term-wrap");
   if (!term || !wrap) return null;
   return createPortal(
-    <span className="term-tip" id={`term-tip-${term.id}`} ref={tipRef}>
-      <strong className="term-tip__term">{term.term}</strong>
-      <span className="term-tip__def">{term.definition}</span>
+    // Portalled into the (English) lesson text, so the definition's own links name the interface language.
+    <span className="term-tip" id={`term-tip-${term.id}`} ref={tipRef} lang={contentLang ? locale : undefined}>
+      <strong className="term-tip__term" lang={contentLang}>{term.term}</strong>
+      <span className="term-tip__def" lang={contentLang}>{term.definition}</span>
       <span className="term-tip__links">
         {term.lesson ? (
-          <Link to={`/tracks/${term.lesson.track}/lessons/${term.lesson.id}`}>From: {term.lesson.title}</Link>
+          <Link to={`/tracks/${term.lesson.track}/lessons/${term.lesson.id}`}>
+            {rich("components.tipFrom", { title: <span lang={contentLang}>{term.lesson.title}</span> })}
+          </Link>
         ) : null}
-        <Link to={`/glossary#${term.id}`}>Glossary</Link>
+        <Link to={`/glossary#${term.id}`}>{t("components.tipGlossary")}</Link>
       </span>
     </span>,
     wrap,

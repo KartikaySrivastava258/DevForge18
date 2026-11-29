@@ -1,4 +1,36 @@
 import type { Translation } from "../types.ts";
 import type { project as en } from "../en/project.ts";
 
-export const project: Translation<typeof en> = {};
+export const project: Translation<typeof en> = {
+  loading: "प्रोजेक्ट लोड हो रहा है",
+  crumb: "प्रोजेक्ट",
+  meta: "मिनी-प्रोजेक्ट · {level} · लगभग {hours} घंटे · {date} को समीक्षा की गई",
+  levelBeginner: "शुरुआती",
+  levelIntermediate: "मध्यम",
+  levelAdvanced: "उन्नत",
+  beforeYouStart: "शुरू करने से पहले: {lessons}",
+  userStories: "यूज़र स्टोरी",
+  acceptance: "स्वीकृति मानदंड",
+  acceptanceIntro: "हर मानदंड एक ऐसा कथन है जिसे आप जाँच सकते हैं। जब सभी सही हों, तब आपका प्रोजेक्ट पूरा है।",
+  rubric: "रूब्रिक",
+  colCriterion: "मानदंड",
+  colExcellent: "उत्कृष्ट",
+  colGood: "अच्छा",
+  colNeedsWork: "सुधार की ज़रूरत",
+  starter: "स्टार्टर फ़ाइलें",
+  starterIntro: "इन्हें एक नए फ़ोल्डर (या रिपॉज़िटरी) में कॉपी करें और वहीं से काम करें। ये DevForge रिपॉज़िटरी में {path} के अंतर्गत हैं।",
+  checkHeading: "अपना काम जाँचें",
+  checkIntro:
+    "यह स्क्रिप्ट स्वीकृति मानदंडों की जाँच करती है। इसे अपने प्रोजेक्ट फ़ोल्डर के बगल में {file} नाम से सहेजें और {command} चलाएँ; यह हर मानदंड के लिए PASS या FAIL छापती है। DevForge के अपने टेस्ट इसे संदर्भ समाधान (सभी PASS) और स्टार्टर (FAIL) पर चलाते हैं।",
+  checkScript: "जाँच स्क्रिप्ट",
+  hints: "संकेत",
+  hintsIntro: "अटक गए? एक बार में एक संकेत खोलें — हर संकेत के बाद खुद कोशिश करें।",
+  showHint: "{total} में से संकेत {n} दिखाएँ",
+  lastHint: "यह आखिरी संकेत था।",
+  stretchGoals: "अतिरिक्त लक्ष्य",
+  solutionHeading: "संदर्भ समाधान (शिक्षक)",
+  solutionIntro: "केवल शिक्षकों और एडमिन को दिखता है, मूल्यांकन और फ़ीडबैक के लिए।",
+  solution: "संदर्भ समाधान",
+  showSolution: "संदर्भ समाधान दिखाएँ",
+  solutionFailed: "संदर्भ समाधान लोड नहीं हो सका।",
+};
