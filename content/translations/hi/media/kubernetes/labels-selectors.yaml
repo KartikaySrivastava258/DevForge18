@@ -1,0 +1,15 @@
+figure: kubernetes/labels-selectors
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '81cc94de2213'
+title: 'Selector, Pod को कैसे चुनते हैं'
+alt: 'namespace team-a के अंदर, web नाम का एक Deployment और web नाम की एक Service, दोनों selector app=web का इस्तेमाल करते हैं। दोनों app=web लेबल वाले दो Pod की ओर इशारा करते हैं। तीसरे Pod का लेबल बदलकर app=debug कर दिया गया है, जो किसी भी selector से मेल नहीं खाता, इसलिए उसे कोई ट्रैफ़िक नहीं मिलता, और Deployment का ReplicaSet, जो मेल खाते Pod गिनता है, उसकी जगह एक नया Pod बनाता है। Quota और नाम हर namespace के लिए अलग-अलग लागू होते हैं।'
+caption: 'Kubernetes में कोई भी चीज़ अपने Pod की सूची नहीं रखती; वह हर बार उन्हें लेबल से चुनती है।'
+steps:
+  - 'namespace नामों और कई नीतियों, जैसे ResourceQuota, का दायरा तय करता है। यहाँ सब कुछ team-a में है, इसलिए कोई दूसरी टीम अपने namespace में वही नाम इस्तेमाल कर सकती है।'
+  - 'Deployment web, app=web लेबल वाले Pod चुनता है। इसका ReplicaSet उस selector से मेल खाने वाले Pod की संख्या को वांछित संख्या पर, यहाँ दो पर, बनाए रखता है।'
+  - 'Service web वही selector, app=web, इस्तेमाल करती है और उससे मेल खाने वाले ready Pod को ट्रैफ़िक भेजती है।'
+  - 'आप एक Pod का लेबल बदलकर app=debug कर देते हैं। अब वह किसी भी selector से मेल नहीं खाता: Service उसे ट्रैफ़िक नहीं भेजती, और ReplicaSet उसे अब नहीं गिनता। जाँच के लिए Pod ख़ुद चलता रहता है।'
+  - 'ReplicaSet ने app=web वाला केवल एक Pod गिना, इसलिए उसने एक प्रतिस्थापन Pod बनाया। अब फिर से दो हैं, और Service दोनों को चुनती है।'

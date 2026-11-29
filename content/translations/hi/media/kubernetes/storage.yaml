@@ -1,0 +1,17 @@
+figure: kubernetes/storage
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '03558a2d47b8'
+title: 'Claim, वॉल्यूम और एक StatefulSet'
+alt: 'ऊपर: Pod writer 64 mebibyte का claim notes इस्तेमाल करता है, जो तब तक Pending रहता है जब तक कोई Pod उसे इस्तेमाल न करे; फिर StorageClass standard एक PersistentVolume प्रोविज़न करती है। Pod बदले जाने पर डेटा बना रहता है; reclaim policy Delete होने पर claim हटाने से डेटा भी मिट जाता है। नीचे: headless Service db वाला StatefulSet db, Pod db-0 और db-1 चलाता है, जिन तक db-0.db और db-1.db नामों से पहुँचा जा सकता है, और हर एक का अपना claim है, data-db-0 और data-db-1।'
+caption: 'Pod आते-जाते रहते हैं; claim डेटा को बचाए रखते हैं, और StatefulSet अपने हर सदस्य को उसका अपना नाम और अपना claim देता है।'
+steps:
+  - 'PersistentVolumeClaim एक आकार और एक access mode का अनुरोध करता है: यहाँ notes, 64Mi। volumeBindingMode WaitForFirstConsumer होने पर यह Pending रहता है, क्योंकि जब तक किसी Pod को इसकी ज़रूरत न हो, कुछ भी प्रोविज़न नहीं किया जाता।'
+  - 'Pod writer इस claim का इस्तेमाल करता है। StorageClass standard अपने-आप (dynamically) एक मेल खाता PersistentVolume प्रोविज़न करती है, claim Bound हो जाता है, और Pod जो पंक्ति लिखता है, वह उसी वॉल्यूम पर संग्रहीत होती है।'
+  - 'writer Pod हटा दिया जाता है और एक नया Pod उसी claim का इस्तेमाल करता है। उसे वह पंक्ति मिलती है जो उसके पहले वाले Pod ने लिखी थी: डेटा Pod के बाद भी बना रहता है।'
+  - 'reclaimPolicy Delete होने पर claim हटाने से PersistentVolume और उसका स्टोरेज भी हट जाता है: claim गया, डेटा गया।'
+  - 'StatefulSet अपने Pod क्रम से बनाता है, शुरुआत db-0 से। volumeClaimTemplates उसे उसका अपना claim, data-db-0, देते हैं और headless Service db उसे एक DNS नाम, db-0.db, देती है।'
+  - 'इसके बाद db-1 आता है, अपने claim data-db-1 और नाम db-1.db के साथ।'
+  - 'db-0 हटाइए, तो उसकी जगह आने वाले Pod को वही नाम, वही claim data-db-0 और वही DNS नाम db-0.db मिलता है, इसलिए उसे वह डेटा मिल जाता है जो उसके पहले वाले Pod ने लिखा था।'

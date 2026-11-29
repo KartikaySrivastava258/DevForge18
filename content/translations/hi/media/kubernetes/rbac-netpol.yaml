@@ -1,0 +1,15 @@
+figure: kubernetes/rbac-netpol
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '3477eaef5d31'
+title: 'RBAC और NetworkPolicy, चरण-दर-चरण'
+alt: 'बाईं ओर, RBAC: ServiceAccount reporter को namespace rbac-lab में एक RoleBinding द्वारा Role pod-reader से जोड़ा गया है, जो pods पर get, list और watch की अनुमति देता है; Pod हटाना या Secret पढ़ना Forbidden है। डिफ़ॉल्ट रूप से किसी पहचान के पास तब तक कोई अधिकार नहीं होता, जब तक उसे दिया न जाए। दाईं ओर, NetworkPolicy: web Pod अलग-थलग (isolated) है और केवल app=frontend लेबल वाले Pod से कनेक्शन स्वीकार करता है, इसलिए frontend को अनुमति है और intruder रोका जाता है। डिफ़ॉल्ट रूप से हर Pod तब तक कनेक्ट कर सकता है, जब तक कोई नीति उसे चुन न ले।'
+caption: 'RBAC सीमित करता है कि कोई पहचान API के ज़रिए क्या कर सकती है; NetworkPolicy सीमित करती हैं कि कौन-से Pod कनेक्ट कर सकते हैं।'
+steps:
+  - 'ServiceAccount, यहाँ reporter, Pod के लिए एक पहचान है। जब तक कोई उसे अधिकार न दे, उसके पास कोई अधिकार नहीं होता।'
+  - 'namespace rbac-lab में एक RoleBinding, Role pod-reader को reporter से जोड़ता है। Role उस namespace के संसाधनों पर अनुमत क्रियाओं (verbs) की सूची देता है: pods पर get, list और watch।'
+  - 'अनुमतियाँ केवल जुड़ती हैं, इसलिए इसके अलावा कुछ भी अनुमत नहीं है: Pod हटाने या Secret की सूची देखने के लिए kubectl auth can-i का उत्तर no है, और reporter के रूप में Pod हटाने की कोशिश Forbidden के साथ विफल होती है।'
+  - 'डिफ़ॉल्ट रूप से Pod कहीं से भी कनेक्शन स्वीकार करता है: frontend और intruder, दोनों web तक पहुँचते हैं।'
+  - 'एक NetworkPolicy app=web को चुनती है और Ingress सूचीबद्ध करती है, इसलिए web अलग-थलग हो जाता है: केवल app=frontend लेबल वाले Pod कनेक्ट कर सकते हैं। intruder रोका जाता है।'

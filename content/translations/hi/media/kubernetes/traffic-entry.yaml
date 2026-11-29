@@ -1,0 +1,15 @@
+figure: kubernetes/traffic-entry
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'e1843241648e'
+title: 'Gateway से होकर जाता एक अनुरोध'
+alt: 'क्लस्टर के बाहर का एक क्लाइंट Gateway campus से कनेक्ट होता है, जो पोर्ट 80 पर सुनता है और इंफ्रास्ट्रक्चर प्रदाता द्वारा सेट की गई एक GatewayClass से जुड़ा है; Gateway को क्लस्टर ऑपरेटर चलाता है। एप्लिकेशन डेवलपरों द्वारा लिखा गया एक HTTPRoute path और headers पर मिलान करता है और /library तथा x-campus header वाले अनुरोधों को library Service को, और बाकी सब को timetable Service को भेजता है। ClusterIP Service तक केवल क्लस्टर के अंदर से पहुँचा जा सकता है; LoadBalancer Service हर Service के लिए एक पता देती है; Ingress एक frozen API है जिसमें host और path के नियम होते हैं; Gateway API उसका उत्तराधिकारी है।'
+caption: 'एक प्रवेश बिंदु, typed routing नियम, और gateway चलाने वालों तथा route लिखने वालों के लिए अलग-अलग संसाधन।'
+steps:
+  - 'GatewayClass बताती है कि कौन-सा कंट्रोलर gateway चलाता है। इसे इंफ्रास्ट्रक्चर प्रदाता सेट करता है।'
+  - 'Gateway campus प्रवेश बिंदु है, जिसमें पोर्ट 80 पर एक listener है। इसे क्लस्टर ऑपरेटर चलाता है, और क्लस्टर के बाहर के क्लाइंट इससे कनेक्ट होते हैं।'
+  - 'एप्लिकेशन डेवलपरों द्वारा लिखा गया एक HTTPRoute, Gateway से नियम जोड़ता है: /library के अनुरोध, या जिनमें header x-campus का मान north हो, library Service को जाते हैं, और बाकी सब timetable को।'
+  - '/library का एक अनुरोध Gateway से अंदर आता है; HTTPRoute उसके path का मिलान करता है और उसे library को भेजता है।'
+  - 'कोई भी दूसरा अनुरोध "बाकी सब" वाले नियम से मेल खाता है और timetable को जाता है। जब कई नियम मेल खाते हैं, तो सबसे विशिष्ट नियम जीतता है।'
