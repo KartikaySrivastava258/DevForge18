@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BODIES, ENDPOINTS, requestBuilder, type Body, type BuilderAction, type BuilderState } from "../../../shared/simulations/postman/request-builder.ts";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
@@ -10,6 +11,7 @@ function command(a: BuilderAction): string {
 }
 
 function RequestBuilderView({ state, dispatch }: ViewProps<BuilderState, BuilderAction>) {
+  const { t, rich, contentLang } = useI18n();
   const [endpoint, setEndpoint] = useState(0);
   const [csrf, setCsrf] = useState(false);
   const [cookie, setCookie] = useState(false);
@@ -19,16 +21,16 @@ function RequestBuilderView({ state, dispatch }: ViewProps<BuilderState, Builder
     <div className="req-sim">
       <dl className="k8s-sim__summary">
         <div>
-          <dt>Session cookie</dt>
-          <dd>{state.session ? "held (signed in)" : "none"}</dd>
+          <dt>{t("sims.postmanSessionCookie")}</dt>
+          <dd>{state.session ? t("sims.postmanCookieHeld") : t("sims.postmanNone")}</dd>
         </div>
         <div>
-          <dt>Bookmarks</dt>
-          <dd>{state.bookmarks.join(", ") || "none"}</dd>
+          <dt>{t("sims.postmanBookmarks")}</dt>
+          <dd>{state.bookmarks.join(", ") || t("sims.postmanNone")}</dd>
         </div>
       </dl>
       <div className="prom-sim__query">
-        <Field label="Request">
+        <Field label={t("sims.postmanRequest")}>
           {(id) => (
             <select id={id} value={endpoint} onChange={(e) => setEndpoint(Number(e.target.value))}>
               {ENDPOINTS.map((e, i) => (
@@ -39,11 +41,11 @@ function RequestBuilderView({ state, dispatch }: ViewProps<BuilderState, Builder
             </select>
           )}
         </Field>
-        <Field label="Body">
+        <Field label={t("sims.postmanBody")}>
           {(id) => (
             <select id={id} value={body} onChange={(e) => setBody(e.target.value as Body)}>
               {BODIES.map((b) => (
-                <option key={b} value={b}>
+                <option key={b} value={b} lang={contentLang}>
                   {b}
                 </option>
               ))}
@@ -51,13 +53,13 @@ function RequestBuilderView({ state, dispatch }: ViewProps<BuilderState, Builder
           )}
         </Field>
         <label className="n8n-sim__rule">
-          <input type="checkbox" checked={csrf} onChange={(e) => setCsrf(e.target.checked)} /> X-DevForge-CSRF header
+          <input type="checkbox" checked={csrf} onChange={(e) => setCsrf(e.target.checked)} /> {t("sims.postmanCsrfHeader")}
         </label>
         <label className="n8n-sim__rule">
-          <input type="checkbox" checked={cookie} onChange={(e) => setCookie(e.target.checked)} /> Send the session cookie
+          <input type="checkbox" checked={cookie} onChange={(e) => setCookie(e.target.checked)} /> {t("sims.postmanSendCookie")}
         </label>
         <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "send", request: { endpoint, csrf, cookie, body } })}>
-          Send
+          {t("sims.postmanSend")}
         </button>
       </div>
       {last ? (
@@ -68,13 +70,13 @@ function RequestBuilderView({ state, dispatch }: ViewProps<BuilderState, Builder
             </strong>
           </p>
           <pre>{last.response.body}</pre>
-          <p className="small">{last.response.explain}</p>
+          <p className="small" lang={contentLang}>{last.response.explain}</p>
         </div>
       ) : (
-        <p className="small muted">Build a request and press Send.</p>
+        <p className="small muted">{t("sims.postmanEmpty")}</p>
       )}
       {state.history.length > 1 ? (
-        <ol className="ngx-sim__log" aria-label="Earlier requests">
+        <ol className="ngx-sim__log" aria-label={t("sims.postmanEarlier")}>
           {state.history.slice(0, -1).slice(-6).map((h, i) => (
             <li key={i}>
               <code>
@@ -86,7 +88,7 @@ function RequestBuilderView({ state, dispatch }: ViewProps<BuilderState, Builder
         </ol>
       ) : null}
       <p className="small muted">
-        This is a model of the API. To send real requests to this server, as you, open the <Link to="/tracks/postman/playground">request playground</Link>.
+        {rich("sims.postmanPlayground", { link: (text) => <Link to="/tracks/postman/playground">{text}</Link> })}
       </p>
     </div>
   );

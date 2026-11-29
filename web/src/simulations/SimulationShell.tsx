@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 import type { PublicSimulation, VerifyResponse } from "../lib/types.ts";
 import { Field } from "./Field.tsx";
@@ -23,7 +24,8 @@ function usePrefersReducedMotion(): boolean {
 
 interface LogEntry {
   id: number;
-  command: string;
+  /** null for the scenario's opening entry, labelled in the interface language when drawn. */
+  command: string | null;
   lines: string[];
   refused?: boolean;
 }
@@ -37,6 +39,8 @@ interface Props {
   headingLevel: 2 | 3;
   /** Embedded in a lesson: show a link to the full simulation page. */
   embedded?: boolean;
+  /** Interface heading shown instead of the simulation's (content) title. */
+  title?: string;
 }
 
 /**
@@ -46,9 +50,10 @@ interface Props {
  * log that explains every change, and challenges whose completion is
  * verified by the server replaying the same actions (ADR 0008).
  */
-export function SimulationShell({ sim, entry, completed: initiallyCompleted, initialScenario, headingLevel, embedded }: Props) {
+export function SimulationShell({ sim, entry, completed: initiallyCompleted, initialScenario, headingLevel, embedded, title }: Props) {
   const { model, View, command } = entry;
   const { user } = useAuth();
+  const { t, rich, contentLang } = useI18n();
   const reducedMotion = usePrefersReducedMotion();
   const timeBased = model.tick !== undefined;
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -90,8 +95,8 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
     setPlaying(false);
     setResult("idle");
     reported.current = false;
-    setLog([{ id: nextLogId.current++, command: "Scenario", lines: start.events }]);
-    setAnnouncement(`Scenario reset: ${scenario?.title ?? ""}.`);
+    setLog([{ id: nextLogId.current++, command: null, lines: start.events }]);
+    setAnnouncement(translate("simulation.announceReset", { title: scenario?.title ?? "" }));
   }, [start, scenario]);
   useEffect(reset, [reset]);
 
@@ -101,7 +106,7 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
       const label = command(action);
       if (r.error) {
         setLog((l) => [{ id: nextLogId.current++, command: label, lines: [r.error ?? ""], refused: true }, ...l].slice(0, 80));
-        setAnnouncement(`Not possible: ${r.error}`);
+        setAnnouncement(translate("simulation.announceRefused", { error: r.error }));
         return;
       }
       commit(r.state);
@@ -139,14 +144,14 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
       if (res.passed) {
         setCompleted(res.completed.length ? res.completed : completed);
         setResult(res.saved ? "saved" : "solved");
-        setAnnouncement(`Challenge complete: ${challenge.title}.${res.saved ? " Saved to your progress." : ""}`);
+        setAnnouncement(translate(res.saved ? "simulation.announceSolvedSaved" : "simulation.announceSolved", { title: challenge.title }));
       } else {
         reported.current = false;
       }
     } catch (err) {
       reported.current = false;
       setResult("error");
-      setAnnouncement(err instanceof ApiError ? err.message : "Could not check the challenge.");
+      setAnnouncement(err instanceof ApiError ? err.message : translate("simulation.checkFailed"));
     }
   }, [challenge, actions, sim.id, completed]);
 
@@ -190,13 +195,13 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
     <section ref={root} className="sim" aria-labelledby={titleId} data-simulation-ready="true">
       <header className="sim__head">
         <div className="sim__title">
-          <Heading id={titleId}>{sim.title}</Heading>
-          <span className="tag tag--sim">Simulation</span>
+          <Heading id={titleId} lang={title ? undefined : contentLang}>{title ?? sim.title}</Heading>
+          <span className="tag tag--sim">{t("simulation.badge")}</span>
         </div>
-        <p className="muted">{sim.concept}</p>
+        <p className="muted" lang={contentLang}>{sim.concept}</p>
         <details className="sim__limits">
-          <summary>A teaching model, not the real tool: what it simplifies</summary>
-          <ul>
+          <summary>{t("simulation.limitsSummary")}</summary>
+          <ul lang={contentLang}>
             {sim.simplifications.map((s) => (
               <li key={s}>{s}</li>
             ))}
@@ -204,17 +209,17 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
         </details>
         {embedded ? (
           <p className="small">
-            <Link to={`/tracks/${sim.track}/simulations/${sim.id}`}>Open the full simulation page</Link> for every scenario and challenge.
+            {rich("simulation.openFullPage", { link: (text) => <Link to={`/tracks/${sim.track}/simulations/${sim.id}`}>{text}</Link> })}
           </p>
         ) : null}
       </header>
 
-      <div className="sim__bar" role="group" aria-label="Simulation controls">
-        <Field label="Scenario">
+      <div className="sim__bar" role="group" aria-label={t("simulation.controls")}>
+        <Field label={t("simulation.scenario")}>
           {(id) => (
             <select id={id} value={scenarioId} onChange={(e) => chooseScenario(e.target.value)}>
               {sim.scenarios.map((s) => (
-                <option key={s.id} value={s.id}>
+                <option key={s.id} value={s.id} lang={contentLang}>
                   {s.title}
                 </option>
               ))}
@@ -222,24 +227,24 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
           )}
         </Field>
         <button type="button" className="btn btn--small" onClick={reset}>
-          Reset
+          {t("simulation.reset")}
         </button>
         {timeBased ? (
           <>
             <button type="button" className="btn btn--small" onClick={() => { setPlaying(false); dispatch(model.tick); }}>
-              Step
+              {t("simulation.step")}
             </button>
             {reducedMotion ? null : (
               <>
                 <button type="button" className="btn btn--small" onClick={() => setPlaying((p) => !p)}>
-                  {playing ? "Pause" : "Play"}
+                  {playing ? t("simulation.pause") : t("simulation.play")}
                 </button>
-                <Field label="Speed">
+                <Field label={t("simulation.speed")}>
                   {(id) => (
                     <select id={id} value={speed} onChange={(e) => setSpeed(e.target.value as Speed)}>
-                      <option value="slow">Slow</option>
-                      <option value="normal">Normal</option>
-                      <option value="fast">Fast</option>
+                      <option value="slow">{t("simulation.speedSlow")}</option>
+                      <option value="normal">{t("simulation.speedNormal")}</option>
+                      <option value="fast">{t("simulation.speedFast")}</option>
                     </select>
                   )}
                 </Field>
@@ -247,16 +252,16 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
             )}
           </>
         ) : null}
-        <button type="button" className="btn btn--small btn--ghost" aria-pressed={textMode} onClick={() => setTextMode((t) => !t)}>
-          Text mode
+        <button type="button" className="btn btn--small btn--ghost" aria-pressed={textMode} onClick={() => setTextMode((on) => !on)}>
+          {t("simulation.textMode")}
         </button>
       </div>
-      <p className="small muted sim__scenario">{scenario?.description}</p>
+      <p className="small muted sim__scenario" lang={contentLang}>{scenario?.description}</p>
 
       <div className="sim__body">
         <div className="sim__stage">
           {textMode ? (
-            <ul className="sim__text">
+            <ul className="sim__text" lang={contentLang}>
               {model.describe(state).map((line: string, i: number) => (
                 <li key={i}>{line}</li>
               ))}
@@ -269,13 +274,13 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
         <aside className="sim__side">
           {sim.challenges.length ? (
             <div className="sim__challenges">
-              <Heading className="sim__side-title">Challenges</Heading>
+              <Heading className="sim__side-title">{t("simulation.challenges")}</Heading>
               <ul className="sim__challenge-list">
                 {sim.challenges.map((c) => (
                   <li key={c.id}>
                     <button type="button" className="sim__challenge" aria-pressed={c.id === challengeId} onClick={() => chooseChallenge(c.id)}>
-                      <span>{c.title}</span>
-                      {done(c.id) ? <span className="tag tag--done">Done</span> : null}
+                      <span lang={contentLang}>{c.title}</span>
+                      {done(c.id) ? <span className="tag tag--done">{t("simulation.done")}</span> : null}
                     </button>
                   </li>
                 ))}
@@ -283,43 +288,43 @@ export function SimulationShell({ sim, entry, completed: initiallyCompleted, ini
               {challengeHere ? (
                 <div className="sim__goal">
                   <p>
-                    <strong>Goal:</strong> {challengeHere.goal}
+                    <strong>{t("simulation.goal")}</strong> <span lang={contentLang}>{challengeHere.goal}</span>
                   </p>
                   <details>
-                    <summary>Hint</summary>
-                    <p>{challengeHere.hint}</p>
+                    <summary>{t("simulation.hint")}</summary>
+                    <p lang={contentLang}>{challengeHere.hint}</p>
                   </details>
                   <p className="sim__status" data-state={result}>
                     {result === "saved"
-                      ? "Solved and saved to your progress."
+                      ? t("simulation.statusSaved")
                       : result === "solved"
                         ? user
-                          ? "Solved."
-                          : "Solved. Sign in to save your progress."
+                          ? t("simulation.statusSolved")
+                          : t("simulation.statusSolvedSignIn")
                         : result === "error"
-                          ? "Could not check right now; keep going and it will retry."
+                          ? t("simulation.statusError")
                           : done(challengeHere.id)
-                            ? "You have solved this before. Reset to try again."
-                            : "Not solved yet."}
+                            ? t("simulation.statusSolvedBefore")
+                            : t("simulation.statusNotSolved")}
                   </p>
                 </div>
               ) : (
-                <p className="small muted">Pick a challenge, or explore this scenario freely.</p>
+                <p className="small muted">{t("simulation.pickChallenge")}</p>
               )}
             </div>
           ) : null}
 
           <div className="sim__log">
             <Heading className="sim__side-title" id={`${titleId}-log`}>
-              What happened
+              {t("simulation.log")}
             </Heading>
             {/* The log scrolls when long, so it must be reachable with the keyboard (WCAG 2.1.1; axe scrollable-region-focusable). */}
             <ol reversed tabIndex={0} aria-labelledby={`${titleId}-log`}>
               {log.map((entry) => (
                 <li key={entry.id} data-refused={entry.refused ? "true" : undefined}>
-                  <code>{entry.command}</code>
+                  <code>{entry.command ?? t("simulation.logScenario")}</code>
                   {entry.lines.map((line, i) => (
-                    <p key={i}>{line}</p>
+                    <p key={i} lang={contentLang}>{line}</p>
                   ))}
                 </li>
               ))}

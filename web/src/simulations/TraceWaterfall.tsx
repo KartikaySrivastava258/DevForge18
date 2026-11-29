@@ -12,6 +12,7 @@ import {
   type WaterfallAction,
   type WaterfallState,
 } from "../../../shared/simulations/opentelemetry/trace-waterfall.ts";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
@@ -22,13 +23,13 @@ function command(a: WaterfallAction): string {
     case "send":
       return "curl /checkout";
     case "setCache":
-      return a.hit ? "cache: hit" : "cache: miss";
+      return a.hit ? translate("sims.otelCacheHitCommand") : translate("sims.otelCacheMissCommand");
     case "setParallel":
-      return a.parallel ? "calls: in parallel" : "calls: one after the other";
+      return a.parallel ? translate("sims.otelParallelCommand") : translate("sims.otelSequentialCommand");
     case "setLatency":
       return `${a.service}: +${a.ms} ms`;
     case "select":
-      return "select span";
+      return translate("sims.otelSelectCommand");
   }
 }
 
@@ -40,8 +41,9 @@ const depth = (t: Trace, span: Span): number => {
 function Waterfall({ trace, selected, onSelect }: { trace: Trace; selected: string | null; onSelect: (id: string) => void }) {
   const total = duration(trace);
   const path = new Set(criticalPath(trace));
+  const { t } = useI18n();
   return (
-    <ol className="otel-sim__waterfall" aria-label={`Trace ${trace.traceId}, ${total} ms. Select a span to inspect it.`}>
+    <ol className="otel-sim__waterfall" aria-label={t("sims.otelWaterfall", { id: trace.traceId, ms: String(total) })}>
       {trace.spans.map((span) => {
         const onPath = path.has(span.spanId);
         const own = selfTime(trace, span);
@@ -61,9 +63,10 @@ function Waterfall({ trace, selected, onSelect }: { trace: Trace; selected: stri
                 <span className="otel-sim__bar" style={{ left: `${(span.start / total) * 100}%`, width: `${Math.max(0.6, ((span.end - span.start) / total) * 100)}%` }} />
               </span>
               <span className="otel-sim__time">
+                {/* i18n-ignore-next-line: duration value and unit */}
                 {span.end - span.start} ms
-                <span className="otel-sim__own">own {own} ms</span>
-                {onPath ? <span className="otel-sim__critical">critical path</span> : null}
+                <span className="otel-sim__own">{t("sims.otelOwn", { ms: String(own) })}</span>
+                {onPath ? <span className="otel-sim__critical">{t("sims.otelCriticalPath")}</span> : null}
               </span>
             </button>
           </li>
@@ -74,37 +77,39 @@ function Waterfall({ trace, selected, onSelect }: { trace: Trace; selected: stri
 }
 
 function TraceWaterfallView({ state, dispatch }: ViewProps<WaterfallState, WaterfallAction>) {
-  const t = latest(state);
+  const trace = latest(state);
+  const { t, rich } = useI18n();
   return (
     <div className="otel-sim">
       <div className="prom-sim__query">
         <button type="button" className="btn btn--primary btn--small" onClick={() => dispatch({ type: "send" })}>
-          Send a checkout request
+          {t("sims.otelSend")}
         </button>
-        <Field label="Cache">
+        <Field label={t("sims.otelCache")}>
           {(id) => (
             <select id={id} value={state.cacheHit ? "hit" : "miss"} onChange={(e) => dispatch({ type: "setCache", hit: e.target.value === "hit" })}>
-              <option value="miss">miss (query the database)</option>
-              <option value="hit">hit (skip the database)</option>
+              <option value="miss">{t("sims.otelCacheMiss")}</option>
+              <option value="hit">{t("sims.otelCacheHit")}</option>
             </select>
           )}
         </Field>
-        <Field label="Database and payment calls">
+        <Field label={t("sims.otelCalls")}>
           {(id) => (
             <select id={id} value={state.parallel ? "parallel" : "sequential"} onChange={(e) => dispatch({ type: "setParallel", parallel: e.target.value === "parallel" })}>
-              <option value="sequential">one after the other</option>
-              <option value="parallel">in parallel</option>
+              <option value="sequential">{t("sims.otelSequential")}</option>
+              <option value="parallel">{t("sims.otelParallel")}</option>
             </select>
           )}
         </Field>
       </div>
       <div className="prom-sim__query">
         {TUNABLE.map((service) => (
-          <Field key={service} label={`Extra latency: ${service}`}>
+          <Field key={service} label={t("sims.otelExtraLatency", { service })}>
             {(id) => (
               <select id={id} value={state.extra[service]} onChange={(e) => dispatch({ type: "setLatency", service, ms: Number(e.target.value) as Latency })}>
                 {LATENCIES.map((ms) => (
                   <option key={ms} value={ms}>
+                    {/* i18n-ignore-next-line: latency value and unit */}
                     +{ms} ms
                   </option>
                 ))}
@@ -114,18 +119,18 @@ function TraceWaterfallView({ state, dispatch }: ViewProps<WaterfallState, Water
         ))}
       </div>
 
-      {t ? (
+      {trace ? (
         <>
           <p className="otel-sim__summary">
-            Latest trace <code>{t.traceId}</code>: <strong>{duration(t)} ms</strong>
+            {rich("sims.otelLatest", { id: trace.traceId, ms: String(duration(trace)), code: (text) => <code>{text}</code>, strong: (text) => <strong>{text}</strong> })}
             {state.traces.length > 1 ? (
-              <span className="muted"> · earlier: {state.traces.slice(0, -1).map((x) => `${duration(x)} ms`).join(", ")}</span>
+              <span className="muted">{t("sims.otelEarlier", { list: state.traces.slice(0, -1).map((x) => `${duration(x)} ms`).join(", ") })}</span>
             ) : null}
           </p>
-          <Waterfall trace={t} selected={state.selected} onSelect={(spanId) => dispatch({ type: "select", spanId })} />
+          <Waterfall trace={trace} selected={state.selected} onSelect={(spanId) => dispatch({ type: "select", spanId })} />
         </>
       ) : (
-        <p className="muted">No request yet. Send one to see its trace.</p>
+        <p className="muted">{t("sims.otelNoRequest")}</p>
       )}
     </div>
   );

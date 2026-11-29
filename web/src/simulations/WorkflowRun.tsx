@@ -1,43 +1,46 @@
 import { DURATION, JOBS, workflowRun, type JobId, type WorkflowRunAction, type WorkflowRunState } from "../../../shared/simulations/github-actions/workflow-run.ts";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
 function command(a: WorkflowRunAction): string {
   switch (a.type) {
     case "toggleNeed":
-      return `jobs.${a.job}.needs: toggle ${a.on}`;
+      return translate("sims.ghaCmdToggleNeed", { job: a.job, on: a.on });
     case "setUnitMode":
-      return a.mode === "matrix" ? "jobs.unit.strategy.matrix.node: [20, 22, 24]" : "jobs.unit: test Node 20, 22 and 24 in one job";
+      return a.mode === "matrix" ? "jobs.unit.strategy.matrix.node: [20, 22, 24]" : translate("sims.ghaCmdSequential");
     case "setFailing":
-      return `(make ${a.job} ${a.failing ? "fail" : "pass"})`;
+      return translate(a.failing ? "sims.ghaCmdMakeFail" : "sims.ghaCmdMakePass", { job: a.job });
     case "run":
-      return "(push: the workflow runs)";
+      return translate("sims.ghaCmdRun");
   }
 }
 
 function WorkflowRunView({ state, dispatch }: ViewProps<WorkflowRunState, WorkflowRunAction>) {
+  const { t, contentLang } = useI18n();
   const r = state.last;
   const scale = Math.max(12, r?.total ?? 12);
   return (
     <div className="ghrun-sim">
       <dl className="k8s-sim__summary">
         <div>
-          <dt>Run time</dt>
-          <dd className={r ? (r.total <= 12 ? "rag-sim__ok" : "rag-sim__bad") : undefined}>{r ? `${r.total} min` : "not run yet"}</dd>
+          <dt>{t("sims.ghaRunTime")}</dt>
+          <dd className={r ? (r.total <= 12 ? "rag-sim__ok" : "rag-sim__bad") : undefined}>{r ? t("common.minutes", { n: r.total }) : t("sims.ghaNotRunYet")}</dd>
         </div>
         <div>
-          <dt>Unit tests</dt>
-          <dd>{state.unitMode === "matrix" ? "matrix: Node 20, 22, 24 side by side" : "one job: Node 20, 22, 24 in turn"}</dd>
+          <dt>{t("sims.ghaUnitTests")}</dt>
+          <dd>{state.unitMode === "matrix" ? t("sims.ghaUnitMatrix") : t("sims.ghaUnitSequential")}</dd>
         </div>
       </dl>
 
       <table className="airflow-sim__runs ghrun-sim__needs">
-        <caption className="sr-only">Each job, its duration and the jobs it needs</caption>
+        <caption className="sr-only">{t("sims.ghaCaption")}</caption>
         <thead>
           <tr>
-            <th scope="col">Job</th>
+            <th scope="col">{t("sims.ghaJob")}</th>
+            {/* i18n-ignore-next-line: the workflow keyword `needs` */}
             <th scope="col">needs</th>
             <th scope="col">
-              <span className="sr-only">Fail on purpose</span>
+              <span className="sr-only">{t("sims.ghaFailOnPurpose")}</span>
             </th>
           </tr>
         </thead>
@@ -46,7 +49,7 @@ function WorkflowRunView({ state, dispatch }: ViewProps<WorkflowRunState, Workfl
             <tr key={j}>
               <th scope="row">
                 {j}
-                <span className="airflow-sim__detail">{j === "unit" ? (state.unitMode === "matrix" ? `${DURATION.unit} min × 3` : `${DURATION.unit * 3} min`) : `${DURATION[j]} min`}</span>
+                <span className="airflow-sim__detail">{j === "unit" ? (state.unitMode === "matrix" ? t("sims.ghaMinutesTimesThree", { n: DURATION.unit }) : t("common.minutes", { n: DURATION.unit * 3 })) : t("common.minutes", { n: DURATION[j] })}</span>
               </th>
               <td>
                 <span className="ghrun-sim__chips">
@@ -59,7 +62,7 @@ function WorkflowRunView({ state, dispatch }: ViewProps<WorkflowRunState, Workfl
               </td>
               <td>
                 <label className="n8n-sim__rule">
-                  <input type="checkbox" checked={state.failing.includes(j as JobId)} onChange={(e) => dispatch({ type: "setFailing", job: j, failing: e.target.checked })} /> fails
+                  <input type="checkbox" checked={state.failing.includes(j as JobId)} onChange={(e) => dispatch({ type: "setFailing", job: j, failing: e.target.checked })} /> {t("sims.ghaFails")}
                 </label>
               </td>
             </tr>
@@ -69,15 +72,15 @@ function WorkflowRunView({ state, dispatch }: ViewProps<WorkflowRunState, Workfl
 
       <div className="prom-sim__query">
         <label className="n8n-sim__rule">
-          <input type="checkbox" checked={state.unitMode === "matrix"} onChange={(e) => dispatch({ type: "setUnitMode", mode: e.target.checked ? "matrix" : "sequential" })} /> Run unit as a matrix
+          <input type="checkbox" checked={state.unitMode === "matrix"} onChange={(e) => dispatch({ type: "setUnitMode", mode: e.target.checked ? "matrix" : "sequential" })} /> {t("sims.ghaRunAsMatrix")}
         </label>
         <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "run" })}>
-          Run the workflow
+          {t("sims.ghaRunWorkflow")}
         </button>
       </div>
 
       {r ? (
-        <ol className="ghrun-sim__timeline" aria-label={`Timeline: ${r.total} minutes`}>
+        <ol className="ghrun-sim__timeline" aria-label={t("sims.ghaTimeline", { n: r.total })}>
           {r.jobs.map((j) => (
             <li key={j.name} data-result={j.result}>
               <span className="ghrun-sim__name">{j.name}</span>
@@ -87,14 +90,15 @@ function WorkflowRunView({ state, dispatch }: ViewProps<WorkflowRunState, Workfl
                     {j.start}–{j.end}
                   </span>
                 ) : (
-                  <span className="muted small">skipped</span>
+                  // i18n-ignore-next-line: GitHub Actions job status, as the tool shows it
+                  <span className="muted small" lang={contentLang}>skipped</span>
                 )}
               </span>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="small muted">Press “Run the workflow” to see the timeline.</p>
+        <p className="small muted">{t("sims.ghaPressRun")}</p>
       )}
     </div>
   );

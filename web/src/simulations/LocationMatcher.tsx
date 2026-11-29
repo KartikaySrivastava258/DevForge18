@@ -1,22 +1,24 @@
 import { useState } from "react";
 import { byId, label, locationMatcher, match, outcome, PALETTE, PATH, type MatcherAction, type MatcherState } from "../../../shared/simulations/nginx/location-matcher.ts";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
 function command(a: MatcherAction): string {
   switch (a.type) {
     case "add":
-      return `add: ${label(byId(a.id)!)} { … }`;
+      return translate("sims.nginxCmdAdd", { location: label(byId(a.id)!) });
     case "remove":
-      return `remove: ${label(byId(a.id)!)}`;
+      return translate("sims.nginxCmdRemove", { location: label(byId(a.id)!) });
     case "moveUp":
-      return `move up: ${label(byId(a.id)!)}`;
+      return translate("sims.nginxCmdMoveUp", { location: label(byId(a.id)!) });
     case "request":
       return `curl http://localhost${a.path}`;
   }
 }
 
 function LocationMatcherView({ state, dispatch }: ViewProps<MatcherState, MatcherAction>) {
+  const { t, contentLang } = useI18n();
   const [path, setPath] = useState("/api/docs/index.html");
   const [pick, setPick] = useState(PALETTE[0]!.id);
   const last = state.requests.at(-1);
@@ -25,8 +27,8 @@ function LocationMatcherView({ state, dispatch }: ViewProps<MatcherState, Matche
     <div className="ngx-sim">
       <div className="mlflow-sim__layout">
         <div>
-          <strong>server {"{"}</strong>
-          <ol className="layer-sim__file" aria-label="Location blocks in file order">
+          <strong>server {"{"}</strong>{/* i18n-ignore: Nginx configuration syntax */}
+          <ol className="layer-sim__file" aria-label={t("sims.nginxLocations")}>
             {state.locations.map((id, i) => {
               const l = byId(id)!;
               return (
@@ -34,13 +36,13 @@ function LocationMatcherView({ state, dispatch }: ViewProps<MatcherState, Matche
                   <code>
                     {label(l)} → {l.target}
                   </code>
-                  <span className="layer-sim__result">{last?.location === id ? "answered" : ""}</span>
+                  <span className="layer-sim__result">{last?.location === id ? t("sims.nginxAnswered") : ""}</span>
                   <span className="layer-sim__buttons">
-                    <button type="button" className="btn btn--small btn--ghost" aria-label={`Move ${label(l)} up`} disabled={i === 0} onClick={() => dispatch({ type: "moveUp", id })}>
+                    <button type="button" className="btn btn--small btn--ghost" aria-label={t("sims.nginxMoveUp", { location: label(l) })} disabled={i === 0} onClick={() => dispatch({ type: "moveUp", id })}>
                       ↑
                     </button>
-                    <button type="button" className="btn btn--small btn--ghost" aria-label={`Remove ${label(l)}`} onClick={() => dispatch({ type: "remove", id })}>
-                      Remove
+                    <button type="button" className="btn btn--small btn--ghost" aria-label={t("sims.nginxRemoveLocation", { location: label(l) })} onClick={() => dispatch({ type: "remove", id })}>
+                      {t("sims.nginxRemove")}
                     </button>
                   </span>
                 </li>
@@ -49,7 +51,7 @@ function LocationMatcherView({ state, dispatch }: ViewProps<MatcherState, Matche
           </ol>
           <strong>{"}"}</strong>
           <div className="prom-sim__query">
-            <Field label="Add a location">
+            <Field label={t("sims.nginxAddLocation")}>
               {(id) => (
                 <select id={id} value={pick} onChange={(e) => setPick(e.target.value)}>
                   {PALETTE.filter((l) => !state.locations.includes(l.id)).map((l) => (
@@ -61,31 +63,31 @@ function LocationMatcherView({ state, dispatch }: ViewProps<MatcherState, Matche
               )}
             </Field>
             <button type="button" className="btn btn--small btn--ghost" onClick={() => dispatch({ type: "add", id: state.locations.includes(pick) ? (PALETTE.find((l) => !state.locations.includes(l.id))?.id ?? pick) : pick })}>
-              Add
+              {t("sims.nginxAdd")}
             </button>
           </div>
         </div>
         <div>
           <div className="prom-sim__query">
-            <Field label="Request path">{(id) => <input id={id} value={path} onChange={(e) => setPath(e.target.value.trim())} />}</Field>
+            <Field label={t("sims.nginxRequestPath")}>{(id) => <input id={id} value={path} onChange={(e) => setPath(e.target.value.trim())} />}</Field>
             <button type="button" className="btn btn--small" disabled={!PATH.test(path)} onClick={() => dispatch({ type: "request", path })}>
-              Send request
+              {t("sims.nginxSendRequest")}
             </button>
           </div>
           {preview ? (
-            <ol className="ngx-sim__steps" aria-label="How Nginx chooses">
+            <ol className="ngx-sim__steps" aria-label={t("sims.nginxHowChooses")}>
               {preview.steps.map((s) => (
-                <li key={s}>{s}</li>
+                <li key={s} lang={contentLang}>{s}</li>
               ))}
             </ol>
           ) : (
-            <p className="small rag-sim__bad">Use a path such as /api/v1/users.</p>
+            <p className="small rag-sim__bad">{t("sims.nginxPathHint")}</p>
           )}
           {state.requests.length ? (
             <ul className="ngx-sim__log">
               {state.requests.slice(-6).map((r, i) => (
                 <li key={i}>
-                  <code>{r.path}</code> → {outcome(r)}
+                  <code>{r.path}</code> → <span lang={contentLang}>{outcome(r)}</span>
                 </li>
               ))}
             </ul>
