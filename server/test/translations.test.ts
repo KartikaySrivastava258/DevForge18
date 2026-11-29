@@ -46,7 +46,7 @@ describe("translated lessons API (v1.1)", () => {
 
   it("answers 404 for a language or lesson without a translation", async () => {
     assert.equal((await c.get(`/api/lessons/${LESSON}/translations/fr`)).status, 404);
-    assert.equal((await c.get(`/api/lessons/docker-volumes-and-bind-mounts/translations/hi`)).status, 404);
+    assert.equal((await c.get(`/api/lessons/airflow-dags-and-tasks/translations/hi`)).status, 404, "a lesson not translated yet");
     assert.equal((await c.get(`/api/lessons/no-such-lesson/translations/hi`)).status, 404);
   });
 
@@ -70,9 +70,12 @@ describe("translated lessons API (v1.1)", () => {
     assert.equal(res.status, 200);
     const lessons = res.json.track?.lessons ?? res.json.lessons;
     const translated = lessons.find((l: { id: string }) => l.id === LESSON);
-    const other = lessons.find((l: { id: string }) => l.id !== LESSON);
     assert.equal(translated.translations[0].language, "hi");
     assert.ok(DEVANAGARI.test(translated.translations[0].title));
-    assert.equal("translations" in other, false);
+    // A track whose lessons are not translated yet answers exactly as before.
+    const airflow = await c.get(`/api/tracks/airflow`);
+    const untranslated = airflow.json.track?.lessons ?? airflow.json.lessons;
+    assert.ok(untranslated.length > 0);
+    for (const l of untranslated) assert.equal("translations" in l, false);
   });
 });

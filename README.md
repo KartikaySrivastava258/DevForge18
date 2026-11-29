@@ -4,7 +4,7 @@
 
 DevForge 18 is an interactive developer engineering academy. It teaches 18 industry technology tracks — from Git and Docker to Kafka, OpenTelemetry and MLflow — the way they are actually used: as parts of one system. Every track starts with a plain-language explanation, shows where the tool sits in an architecture and how it connects to the others, and leads into lessons with graded self-checks, labs and projects.
 
-> **Project status: v1.0.** All 18 tracks are complete: 134 lessons (beginner to advanced), 19 simulations, 48 labs, 18 quizzes, 54 mini-projects, 7 capstones, 17 integrations between tracks and 10 reference architectures, plus cohorts, reviews, portfolios and certificates for colleges. Every command in 132 of the 134 lessons is run by the test suite against the real tool and CI confirms the output; the two lessons about the hosted Jira service are checked against Atlassian's documentation instead, and say so. Simulations are labelled as simulations. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) for the evidence and [`CHANGELOG.md`](CHANGELOG.md) for the release notes.
+> **Project status: v1.1** (2026-11-29). Adds a step-through in every lesson, a glossary, private notes, printable cheat sheets and a Hindi interface with 47 Hindi lessons (a machine draft, not yet reviewed). See the [changelog](CHANGELOG.md). v1.0: All 18 tracks are complete: 134 lessons (beginner to advanced), 19 simulations, 48 labs, 18 quizzes, 54 mini-projects, 7 capstones, 17 integrations between tracks and 10 reference architectures, plus cohorts, reviews, portfolios and certificates for colleges. Every command in 132 of the 134 lessons is run by the test suite against the real tool and CI confirms the output; the two lessons about the hosted Jira service are checked against Atlassian's documentation instead, and say so. Simulations are labelled as simulations. See [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) for the evidence and [`CHANGELOG.md`](CHANGELOG.md) for the release notes.
 
 ![DevForge 18 home page with the interactive system map](docs/screenshots/home-dark.jpg)
 
@@ -43,7 +43,7 @@ Screenshots are regenerated from the built app with `node --disable-warning=Expe
 | 8 learning paths with ordered modules, prerequisites, alternate routes and time estimates | Working |
 | Search across tracks, curriculum topics, lessons and paths, with typo tolerance and abbreviations (`k8s`, `pg`, `otel`) | Working |
 | Lesson reader with objectives, table of contents, copyable code blocks, expected output and a server-graded self-check | Working (134 lessons: 54 beginner, 43 intermediate, 37 advanced; 132 executed in CI, 2 Jira lessons checked against documentation; grouped by level on each track page with completion ticks) |
-| Figures in every lesson, and step-through diagrams (Previous/Next, arrow keys, Play); both themes, reduced motion respected | Working (135 figures in 134 lessons, 22 lessons with step-throughs) |
+| Figures in every lesson, and step-through diagrams (Previous/Next, arrow keys, Play); both themes, reduced motion respected | Working (every lesson's "How it works" is a step-through; 108 animate what travels) |
 | Interactive simulations with challenges, verified by the server and saved to progress, at least one per track, each labelled as a simulation and saying what it simplifies; the Nginx, PostgreSQL isolation and Redis eviction models are compared with the real servers in CI; a Postman playground that sends real requests to this server | Working (19) |
 | Labs: local labs with a check script, simulation labs with server-verified challenges, and a read-through lab graded on the server; progress records whether completion was checked or self-reported; every other practice item on a track page links to the executed lesson or CI-checked project that does it | Working (48 labs: 29 local, 17 simulation, 2 read-through) |
 | Quizzes: one per track mixing all levels, six question types, graded on the server (answers never sent before grading), attempts saved | Working (18 quizzes, 230 questions) |
@@ -53,6 +53,9 @@ Screenshots are regenerated from the built app with `node --disable-warning=Expe
 | Accounts, sign-in, progress tracking (a lesson completes only when its self-check is passed), bookmarks, dashboard | Working |
 | For colleges: cohorts with join codes, assignments with due dates, submissions reviewed against rubrics, opt-in public portfolios, certificates anyone can verify, data export and account deletion | Working |
 | Roles (student, faculty, admin), admin screens (roles, disable/enable, audit log), and a content editor for faculty that opens GitHub pull requests | Working (the editor is covered by tests against a fake GitHub API and was tested once against the real GitHub API) |
+| Glossary: 169 terms; the first use in a lesson opens an accessible definition, and every definition quotes its lesson; a `/glossary` page | Working |
+| Private notes per lesson (in the data export, never visible to teachers) and a printable cheat sheet generated from each lesson | Working |
+| Hindi: the whole interface, and lessons for Docker, Git and GitHub, Kubernetes, PostgreSQL, Redis and Nginx (commands and output identical to English); English content is marked `lang="en"` | Working (machine draft, not yet reviewed by a Hindi speaker; English is authoritative; [docs/translations.md](docs/translations.md)) |
 | Dark and light themes, keyboard navigation, mobile layout; automated accessibility audit of every page type | Working (80 audits; manual screen-reader pass with Orca: 20 of 20 items pass) |
 
 ## The 18 tracks
@@ -251,6 +254,8 @@ Found a vulnerability? Please report it privately to the maintainers rather than
 - **Screen readers:** the automated audit covers every page type; the manual pass with Orca 46.1 and Firefox 161 (2026-11-28) passed all 20 items ([results](docs/accessibility.md#manual-screen-reader-pass)). Orca 46 prints an internal error on some lists; this is an Orca bug, not invalid markup (same page). Other screen readers (NVDA, VoiceOver, TalkBack) have not been tried.
 - **External links** are checked weekly by the *Link check* workflow; four sites refuse automated checks and were confirmed by hand (`content/link-check-exceptions.yaml`, re-check every 90 days).
 - Jira lessons cannot run commands against the hosted service; they are checked against Atlassian's documentation and taught with a labelled simulation.
+- **Hindi** is a machine draft that no Hindi-speaking reviewer has checked; 87 lessons in 12 tracks, labs, quizzes, projects, simulation content, glossary definitions and cheat sheets are still English in the Hindi interface.
+- **Videos:** the player is built, but no video is added until a person has watched it in full.
 - The full list, with workarounds, is in [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md#known-issues-and-limitations).
 
 ## Licence

@@ -2,6 +2,39 @@
 
 All notable changes to DevForge 18. Dates are UTC. The project follows [Semantic Versioning](https://semver.org/); the content (`content/`) is versioned per item with `content_version`.
 
+## [1.1.0] — 2026-11-29
+
+Learning-experience release (REMAINING_WORK.md section 10, owner's order of 2026-11-28). Evidence is in [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md), section "v1.1".
+
+### Added
+
+- **Every "How it works" section has a step-through.** That means 134 of 134 lessons, and the build now requires one. 108 of them animate what travels (requests, messages, commits, jobs) with `data-move`. The animation runs only on a step the learner starts, never under reduced motion, and the step captions remain the text alternative. `npm run media:coverage` reports per track: lessons, sections with figures, step-throughs and animations.
+- **Videos (infrastructure):** a lesson can list up to three videos that a person has watched in full. Each records who watched it and when, its captions, and a text summary. The player loads from youtube-nocookie.com only after the learner presses Play. The CSP gains `frame-src` for that one origin only once a video exists. **No videos are added yet:** each needs a person to watch it first.
+- **Glossary:** 169 terms across the 18 tracks.
+  - Every definition quotes its lesson word for word, and the build checks it.
+  - In lessons, the first use of each term is an accessible toggletip (keyboard, Escape, hover with delay, WCAG 1.4.13).
+  - There is a `/glossary` page.
+- **Notes per lesson:** private to the learner. Teachers and admins cannot read them. Notes are included in the data export and deleted with the account.
+- **Cheat sheets per lesson:** generated from the lesson (idea, commands from its executed blocks, common mistakes), printable and saved as PDF from the browser, optionally with the learner's note.
+- **Hindi:**
+  - **Interface:** fully translated (about 1,300 messages) with an in-house i18n layer and no new dependency ([ADR 0012](docs/adr/0012-in-house-interface-translations.md)). A language switch sits in the header, or in the menu on phones. It sets `<html lang>`, and English content inside the Hindi interface is marked `lang="en"`. Server error messages are shown in Hindi.
+  - **Lessons:** 47 lessons in Hindi, covering Docker, Git and GitHub, Kubernetes, PostgreSQL, Redis and Nginx, with 53 translated figures.
+    - The build keeps every code block, inline code, link, figure and heading level identical to English, so the commands are the ones CI runs.
+    - The self-check explains answers in Hindi.
+  - **Review status:** all Hindi text is a **machine draft that no Hindi-speaking reviewer has checked yet**, and the site says so. English stays authoritative.
+- **Maintenance:** a monthly scheduled workflow runs the full CI suite and the link check, and opens a pinned-version review issue with every pin, the files that use it and its official release page (`npm run maintenance:pins`).
+
+### Fixed
+
+- **Lesson runs leaked Docker anonymous volumes and built images**, about 2.2 GB a full run. The runner now removes only what it created.
+- **The link check counted GitHub's throttling as broken links.** It now sends at most two requests per host at a time and retries 429, 502, 503 and 504.
+- **Three figures were inaccurate:** Redis cache-aside, Kafka replication, and the alt text of the Git pull-request flow.
+- **Phones:** header buttons could overlap or wrap. A quiz with long command output made the page scroll sideways, because a fieldset grows to fit its content.
+
+### Not in this release
+
+- Hindi lessons for the other 12 tracks (87 lessons) are shown in English with a note in Hindi. Glossary tooltips, cheat sheets, search, labs, quizzes, projects and simulation content are also still English in the Hindi interface (marked `lang="en"`). The translation layer and its checks are ready for them (`npm run translations -- status`).
+
 ## [1.0.0] — 2026-11-28
 
 The first release: all 18 tracks complete, with college features. Evidence for every item below is in [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md) (section "v1.0 release checklist").

@@ -450,6 +450,22 @@ For facts: every new external claim has a source URL and a `checked_on` date; ru
 - ✅ Track pages: lessons grouped by level with completion ticks; all 18 tracks marked complete; PostgreSQL and Kubernetes lesson order ascends by level (§6.1).
 - ✅ A build warning (and a GitHub Actions annotation in CI) for content whose `last_reviewed` is more than 12 months old, also in `npm run content:audit` (§9).
 
+### Built for v1.1 (2026-11-29, owner's order of 2026-11-28)
+
+- ✅ Media: every lesson's "How it works" has a step-through (134/134, required by the build); 108 animate what travels; reduced-motion fallback and captions as text alternatives; per-track coverage with `npm run media:coverage`. Videos: the player and the record of who watched each video are built; **none added yet**, because a person must watch each first (§4.8).
+- ✅ Glossary with accessible toggletips in lessons (169 terms; definitions quote their lessons).
+- ✅ Notes per lesson, private to the learner.
+- ✅ Cheat sheets per lesson, printable, generated from the lesson.
+- ✅ Translations: the Hindi interface, then lessons with the same validation rules (docs/translations.md). **Partly done:** 47 lessons in 6 tracks (Docker, Git and GitHub, Kubernetes, PostgreSQL, Redis, Nginx). The owner asked on 2026-11-29 to wrap up, so the other 87 lessons (12 tracks) remain; the build, checks and `npm run translations -- status` are ready for them. All Hindi is a machine draft until a Hindi-speaking reviewer records a review.
+- ✅ Monthly maintenance workflow (full CI and link check) and the pinned-version review issue.
+
+### Still open after v1.1
+
+- Hindi lessons for airflow, github-actions, jenkins, jira, kafka, langchain-llamaindex, mlflow, n8n, opentelemetry, postman, prometheus-grafana, terraform; then Hindi labs, quizzes, projects, simulation content, glossary and cheat sheets.
+- A Hindi-speaking reviewer for the interface and the 47 lessons (status `reviewed` needs their name and date).
+- Videos, each watched in full by a person first.
+- Path-aware "next lesson" recommendations, the command explorer, setup lessons per OS, photographs of real tools, origin facts (below).
+
 ### After v1.0 (approved by the owner on 2026-11-28)
 
 - Learning-experience features: glossary with tooltips and the command explorer (§3, §4.1, §6.2), notes per lesson, path-aware "next lesson" recommendations, printable cheat sheets, translations.

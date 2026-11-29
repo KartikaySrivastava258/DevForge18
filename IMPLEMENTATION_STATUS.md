@@ -519,7 +519,7 @@ CI run 45767962549 failed on the Redis memory lesson: the lesson claimed the key
 
 ## Current work
 
-The v1.0 release checklist (owner's message of 2026-11-28); see "v1.0 release checklist" below.
+v1.1 (owner's message of 2026-11-28, wrap-up request of 2026-11-29); see "v1.1" below. v1.0 is released.
 
 ## v1.0 release checklist
 
@@ -601,6 +601,67 @@ Built after the owner's scope decisions (REMAINING_WORK.md section 10), each by 
 - **Docker `docker-multi-stage-builds`** (order 4, executed; measured 287 MB single-stage vs 4.72 MB multi-stage on x86-64); **vector stores** as `complements` (own list, own heading; Weaviate's licence note flags the enterprise directory); **review-age warning** in the content build, CI annotations and the audit.
 - **Accessibility**: an audit of a simulation after a dozen steps found the event log was not keyboard-reachable in every simulation; fixed in `SimulationShell`. 38 pages, 76 audits.
 - **CI**: the shard-1 step runs the Nginx, PostgreSQL and Redis comparisons with Docker and fails if any is skipped.
+
+## v1.1 (2026-11-29)
+
+The owner's order of 2026-11-28: REMAINING_WORK.md section 10 as v1.1, in the order media, glossary, notes, cheat sheets, translations, plus monthly maintenance. On 2026-11-29 the owner asked to wrap up and deliver as soon as possible, so the Hindi lessons stop at the six tracks finished by then.
+
+| # | Item | State | Evidence |
+|---|---|---|---|
+| 1 | Media | ✅ | Step-throughs and animation: 134/134 lessons have a step-through in "How it works", which the content build requires; 108 animate what travels (`data-move`, Web Animations API, only on a learner's step, never under reduced motion). Per track (lessons / step-through / animated): airflow 8/8/6, docker 8/8/5, git-github 8/8/7, github-actions 8/8/7, jenkins 7/7/5, jira 5/5/5, kafka 10/10/8, kubernetes 8/8/6, langchain-llamaindex 7/7/6, mlflow 6/6/5, n8n 7/7/7, nginx 7/7/6, opentelemetry 7/7/5, postgresql 8/8/6, postman 7/7/7, prometheus-grafana 8/8/5, redis 8/8/6, terraform 7/7/6 (`npm run media:coverage`). Every step screenshotted in both themes and reviewed (`scripts/step-screenshots.ts`); three inaccurate figures corrected. Videos: schema, player, CSP switch and tests are built; **none added**, because a person must watch each in full and record it (§4.8) |
+| 2 | Glossary | ✅ | 169 terms; each definition's `source.quote` is checked verbatim against its lesson; first prose use becomes a toggletip; `/glossary`; unit, API and e2e tests |
+| 3 | Notes | ✅ | Migration 0008; GET/PUT/DELETE `/api/me/notes/:lessonId`; private (tests: teachers and admins get 404); in the export; deleted with the account |
+| 4 | Cheat sheets | ✅ | Generated from each lesson at build time; `/tracks/:slug/lessons/:id/cheat-sheet`; print CSS; optional note; tests |
+| 5 | Translations | ✅ interface, partly lessons | **Interface:** about 1,300 messages in 24 namespaces; no hard-coded interface text in `web/src` (scanner test); every server message translated (166 entries); 17 e2e tests in Hindi (switch, `<html lang>`, persistence, focus, English content marked `lang="en"` on 12 page types, axe in Hindi, phone width, server errors, lessons). **Lessons:** 47 of 134 (docker, git-github, kubernetes, nginx, postgresql, redis) and 53 figure translations; the build checks code, inline code, links, figures, headings and tables against English. All Hindi is `machine-draft` |
+| M | Maintenance | ✅ | `.github/workflows/monthly-maintenance.yml` (1st of the month, 04:00 UTC: full CI, link check, pinned-version issue); `npm run maintenance:pins` (77 pins) |
+
+### Decisions (v1.1)
+
+1. **Hindi is a machine draft and says so.**
+   - The footer on every Hindi page, and a notice on every Hindi lesson, say that no Hindi-speaking reviewer has checked the text and that English is authoritative.
+   - `reviewed` needs a reviewer's name and date; the build enforces it.
+2. **In-house i18n, no dependency** ([ADR 0012](docs/adr/0012-in-house-interface-translations.md)).
+3. **Language choice is explicit.**
+   - English is the default; the interface never guesses from the browser, because English is the reviewed text.
+   - The choice is kept in `localStorage` and never sent to the server. The server answers in English, and the client translates its messages.
+4. **Translations never block English.**
+   - A translation is published marked out of date while its structure matches the new English, and left out with a warning when it no longer does.
+   - Figure translations carry a hash of the English words and fall back to English when those change.
+5. **Translations keep the English heading ids,** so links to sections work in both languages.
+6. **On phones the language switch sits in the menu.** The axe audit found the header overlapping once it held one more button.
+7. **Lesson translations stop at six tracks.** This is the owner's wrap-up request of 2026-11-29; the remaining 87 lessons are listed in REMAINING_WORK.md §10.
+
+### Found during v1.1 and left open (not fixed: the owner asked to wrap up)
+
+- **`content/media/postgresql/backup-migrations` names the wrong file.** It shows `002_add_category_column.sql`, but the lesson creates `002_add_category_to_products.sql`. The correct name does not fit the figure's box, so the fix needs a small layout change, plus a `content_version` bump and a new `source_hash` in the Hindi figure file.
+- **Four Kubernetes lessons (orders 4–8) say they "continue on the kind cluster from *Deployments and self-healing*".** But lesson 2 deletes that cluster, and each lesson creates and deletes its own. The commands are executed in CI and pass, so only the sentence is misleading. `kubernetes-namespaces-labels-selectors` step 1 also calls `default web 5` "the one from the first lesson".
+- **Wording a reviewer should check:**
+  - redis-pubsub-and-streams step 4: "processed exactly by someone" could be read as exactly-once delivery.
+  - The git-branches-and-merging self-check simplifies the check `git branch -d` makes: it compares against the upstream if one is set, otherwise HEAD.
+- **Pages wider than a phone, in English as well as Hindi:** the capstone architecture figure, the faculty cohort page (long titles in a select) and the admin table.
+- **The Airflow executors figure** may lack a worker → API-server arrow (from the media review).
+
+### Handoff
+
+- **Main stays green:** the `i18n` branch was merged after `npm run verify` passed locally; the full CI ran on the release commit before the tag.
+- **To continue the Hindi lessons:**
+  1. Create one worktree per track.
+  2. Give an agent the brief: the "Lessons" and "Hindi style" sections of docs/translations.md, with the Docker lesson as the example.
+  3. Check with `npm run content:build` and `npm run translations -- status`.
+- **To record a review:** set `status: reviewed`, `reviewed_by` and `reviewed_on` in the lesson's front matter. For the interface, set the same fields in `status` in `web/src/i18n/hi/index.ts`.
+
+### Time log (v1.1)
+
+| Date (UTC) | Item | Minutes working | Minutes waiting | Notes |
+|---|---|---|---|---|
+| 2026-11-28 | Monthly maintenance workflow, pinned-version script | 40 | 5 | |
+| 2026-11-28 | Animation infrastructure, coverage report, runner leak fix (disk at 4.7 GB) | 70 | 15 | |
+| 2026-11-28 | Step-throughs for every lesson (six helper agents, reviewed and merged), figure fixes | 60 | 55 | waiting = helpers |
+| 2026-11-28 | Videos infrastructure, glossary (two helpers for terms), notes | 120 | 30 | |
+| 2026-11-28 | Link-check throttling fix, cheat sheets, "How it works" rule | 75 | 15 | |
+| 2026-11-29 | i18n core, scanner, catalogue tests, ADR 0012, style guide | 60 | 0 | |
+| 2026-11-29 | Interface conversion (four helpers), lesson translation layer and API, Docker exemplar | 70 | 20 | waiting = helpers |
+| 2026-11-29 | Lessons for six tracks (six helpers), merges, lesson page, phone header, e2e in Hindi, docs | 60 | 35 | waiting = helpers and verify |
 
 ## Decisions made
 
