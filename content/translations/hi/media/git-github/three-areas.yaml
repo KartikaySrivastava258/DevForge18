@@ -1,0 +1,14 @@
+figure: git-github/three-areas
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '85a6cc5309fc'
+title: 'एक बदलाव Git के तीन क्षेत्रों से कैसे गुज़रता है'
+alt: 'तीन कॉलम: working tree, staging area और रिपॉज़िटरी। git add लिखा एक तीर working tree से staging area तक जाता है, git commit staging area से रिपॉज़िटरी तक जाता है, और git restore या git switch फ़ाइलों को रिपॉज़िटरी से वापस working tree में लाते हैं।'
+caption: 'Git के तीन क्षेत्र। कोई बदलाव git add से आपकी फ़ाइलों से staging area में जाता है, और git commit से इतिहास में।'
+steps:
+  - 'आप अपने प्रोजेक्ट फ़ोल्डर की सामान्य फ़ाइलों, यानी working tree, को किसी भी एडिटर से बदलते हैं।'
+  - 'git add उन बदलावों को staging area में रखता है जो आप अगले कमिट में चाहते हैं; इसे index भी कहते हैं। दूसरे बदलाव बाद के लिए पीछे रह सकते हैं।'
+  - 'git commit stage किए गए बदलावों को रिपॉज़िटरी, यानी छिपे हुए .git फ़ोल्डर, में एक नए कमिट में बदल देता है। Git कमिट को उसकी सामग्री से गणना किए गए एक हैश से पहचानता है, जैसे 3f2c1a9…।'
+  - 'git restore या git switch फ़ाइलों को रिपॉज़िटरी से वापस working tree में लाते हैं।'

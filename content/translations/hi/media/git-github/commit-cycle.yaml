@@ -1,0 +1,15 @@
+figure: git-github/commit-cycle
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'ece91313115d'
+title: 'एक बदलाव कमिट कैसे बनता है'
+alt: 'Git में किसी फ़ाइल की स्थितियों के लिए चार बॉक्स — untracked, staged, committed और modified — जो git add, git commit, "आप फ़ाइल बदलते हैं" और फिर से git add लिखे तीरों से जुड़े हैं, और modified से वापस staged तक एक चक्र बनाते हैं।'
+caption: 'काम करते समय कोई फ़ाइल जिन स्थितियों से गुज़रती है। git status बताता है कि हर फ़ाइल किस स्थिति में है।'
+steps:
+  - 'आप README.md बनाते हैं। Git उसे फ़ोल्डर में देखता है, लेकिन उसे ट्रैक नहीं कर रहा, इसलिए git status उसे untracked दिखाता है।'
+  - 'git add README.md फ़ाइल की मौजूदा सामग्री को staging area में कॉपी करता है। अब वह staged है और अगले कमिट का हिस्सा होगी।'
+  - 'git commit, stage की गई हर चीज़ को इतिहास में एक स्नैपशॉट के रूप में दर्ज करता है। फ़ाइल committed है और उसमें कोई बदलाव नहीं है।'
+  - 'आप फ़ाइल बदलते हैं। अब वह modified है — ट्रैक की हुई, लेकिन पिछले कमिट के बाद बदली हुई और अभी stage नहीं की गई।'
+  - 'git add नए वर्ज़न को stage करता है, और अगला git commit उसे दर्ज करता है। हर बदलाव बदलने, add और commit के इसी चक्र से गुज़रता है।'

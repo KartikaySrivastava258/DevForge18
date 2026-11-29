@@ -1,0 +1,15 @@
+figure: git-github/pull-request-flow
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '264ba4fe0321'
+title: 'pull request से होकर किसी बदलाव का रास्ता'
+alt: 'बाएँ से दाएँ पाँच चरण: 1 git switch -c से ब्रांच; 2 git push -u origin से कमिट और पुश; 3 compare ब्रांच से base ब्रांच में pull request खोलना; 4 समीक्षा और checks, टिप्पणियों और CI के साथ; 5 तीन में से किसी एक तरीके से मर्ज: merge commit, squash या rebase। एक तीर समीक्षा से वापस खुले pull request तक जाता है, जिस पर लिखा है changes requested, push more commits: ब्रांच पर नए कमिट pull request को अपडेट करते हैं। एक नोट कहता है कि pull request three-dot diff दिखाता है: main से अलग होने के बाद ब्रांच ने क्या बदला।'
+caption: 'pull request किसी ब्रांच के बारे में एक बातचीत है: समीक्षक और CI ब्रांच के अपने बदलाव देखते हैं, और मर्ज होने तक नए पुश उसे अपडेट करते रहते हैं।'
+steps:
+  - 'आप git switch -c से एक ब्रांच बनाते हैं, अपना काम कमिट करते हैं और git push -u से ब्रांच पुश करते हैं।'
+  - 'आप ब्रांच (compare ब्रांच) से किसी base ब्रांच, आमतौर पर main, में pull request खोलते हैं। यह three-dot diff दिखाता है: merge base, यानी जहाँ ब्रांच main से अलग हुई, और ब्रांच के नवीनतम कमिट के बीच के बदलाव।'
+  - 'समीक्षक टिप्पणी करते हैं, approve करते हैं या बदलाव माँगते हैं, और GitHub Actions जैसे checks चलते हैं।'
+  - 'जब बदलाव माँगे जाते हैं, तो आप ब्रांच पर और कमिट पुश करते हैं, और वे pull request में दिखते हैं।'
+  - 'pull request को GitHub के तीन मर्ज तरीकों में से किसी एक से मर्ज किया जाता है: merge commit, squash and merge (एक नया कमिट), या rebase and merge (हर कमिट base पर दोबारा लागू किया जाता है)।'
