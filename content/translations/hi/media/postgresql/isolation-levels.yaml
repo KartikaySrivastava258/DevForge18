@@ -1,0 +1,8 @@
+figure: postgresql/isolation-levels
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '2f191de9a99e'
+alt: 'एक टेबल। Read committed, जो डिफ़ॉल्ट है: nonrepeatable reads, phantom reads और serialization anomalies संभव हैं। Repeatable read: nonrepeatable reads नहीं, PostgreSQL में phantom reads भी नहीं, serialization anomalies संभव। Serializable: इनमें से कोई नहीं। एक नोट बताता है कि PostgreSQL में dirty reads कभी नहीं होते, जहाँ read uncommitted, read committed की तरह व्यवहार करता है।'
+caption: 'हर ज़्यादा सख़्त level एक और तरह के अनचाहे नतीजे को हटाता है — इस कीमत पर कि ट्रांज़ैक्शन को फिर से चलाना पड़ सकता है।'

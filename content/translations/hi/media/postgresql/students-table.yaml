@@ -1,0 +1,14 @@
+figure: postgresql/students-table
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '32786840363e'
+title: 'नई पंक्तियों का सामना constraints से'
+alt: 'students टेबल एक ग्रिड के रूप में, जिसमें कॉलम id, name, email और study_year हैं और तीन पंक्तियाँ हैं, Asha Rao, Ravi Kumar और Meera Iyer, जिनके id 1 से 3 हैं। तीर लेबलों से कॉलमों की ओर इशारा करते हैं: id वह PRIMARY KEY है जो पंक्ति को पहचानती है, email UNIQUE है इसलिए दोहराव नहीं होते, और study_year पर एक CHECK है जो केवल 1 से 4 की अनुमति देता है। Asha के ईमेल वाली एक नई पंक्ति अस्वीकार होती है, study_year 7 वाली एक पंक्ति अस्वीकार होती है, और Nikhil Shah की सुधारी गई पंक्ति id 7 के साथ सहेजी जाती है।'
+caption: 'कॉलमों के टाइप होते हैं, पंक्तियाँ रिकॉर्ड होती हैं, और constraints तय करते हैं कि टेबल कौन-से मान स्वीकार करेगी।'
+steps:
+  - 'students के हर कॉलम का एक नाम और एक टाइप है, और हर पंक्ति एक विद्यार्थी है। primary key, id, किसी पंक्ति को पहचानती है; PostgreSQL इसे बनाता है (GENERATED ALWAYS AS IDENTITY), इसलिए INSERT इसे नहीं देता।'
+  - 'Asha के ईमेल वाला एक नया विद्यार्थी अस्वीकार कर दिया जाता है: email UNIQUE है, जो दोहराव की अनुमति नहीं देता। PostgreSQL उस constraint का नाम बताता है जो उसने लागू किया, students_email_key।'
+  - '7 का study_year CHECK (study_year BETWEEN 1 AND 4) को तोड़ता है, इसलिए वह पंक्ति भी अस्वीकार होती है, वैसे ही जैसे NOT NULL बिना नाम वाले विद्यार्थी को अस्वीकार करता है। इनमें से कोई भी पंक्ति सहेजी नहीं जाती।'
+  - 'मान ठीक करने पर INSERT सफल होता है। Nikhil को id 4 नहीं, 7 मिलता है: हर असफल INSERT अगला identity मान पहले ही ले चुका था, और वे मान कभी दोबारा इस्तेमाल नहीं होते।'

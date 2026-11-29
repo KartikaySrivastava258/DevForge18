@@ -1,0 +1,14 @@
+figure: postgresql/savepoint
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'd990e81912f8'
+title: 'savepoint वाला एक ट्रांज़ैक्शन'
+alt: 'एक सेशन चलाता है: BEGIN; एक INSERT जो Meera (विद्यार्थी 3) का NW301 में नामांकन करता है; SAVEPOINT before_nikhil; एक INSERT जो Nikhil (विद्यार्थी 7) का नामांकन करता है; ROLLBACK TO SAVEPOINT before_nikhil, जो Nikhil का नामांकन पूर्ववत करता है; एक UPDATE जो NW301 से एक सीट घटाता है; और COMMIT। ट्रांज़ैक्शन के अंदर Meera का नामांकन और सीट का बदलाव बने रहते हैं। COMMIT पर ट्रांज़ैक्शन के रिकॉर्ड स्थायी स्टोरेज पर write-ahead log में जाते हैं, और फिर COMMIT लौटता है।'
+caption: 'savepoint आपको ट्रांज़ैक्शन का एक हिस्सा पूर्ववत करने देता है; COMMIT बाकी को एक साथ स्थायी बना देता है।'
+steps:
+  - 'BEGIN एक ट्रांज़ैक्शन शुरू करता है। पहला INSERT Meera (विद्यार्थी 3) का NW301 में नामांकन करता है; COMMIT तक दूसरे सेशन यह नया नामांकन नहीं देख सकते।'
+  - 'SAVEPOINT before_nikhil ट्रांज़ैक्शन के अंदर एक बिंदु चिह्नित करता है। फिर Nikhil (विद्यार्थी 7) का भी NW301 में नामांकन होता है।'
+  - 'Nikhil का अनुरोध गलती से किया गया था। ROLLBACK TO SAVEPOINT before_nikhil केवल savepoint के बाद आए काम को पूर्ववत करता है: Meera का नामांकन बना रहता है।'
+  - 'UPDATE NW301 से एक सीट घटाता है, और COMMIT बाकी सभी बदलावों को एक साथ स्थायी बना देता है। डिफ़ॉल्ट रूप से COMMIT तभी लौटता है जब write-ahead log (WAL) में ट्रांज़ैक्शन के रिकॉर्ड स्थायी स्टोरेज पर पहुँच चुके हों, इसलिए कमिट हुआ ट्रांज़ैक्शन क्रैश के बाद भी बचा रहता है।'

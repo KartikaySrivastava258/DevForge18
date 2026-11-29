@@ -1,0 +1,14 @@
+figure: postgresql/join
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '6cd8852324b5'
+title: 'JOIN से foreign keys का अनुसरण'
+alt: 'तीन टेबल: students (1 Asha Rao, 2 Ravi Kumar), enrolments (1 CS101, 1 DB201, 2 DB201) और courses (CS101 Programming Basics, DB201 Database Systems)। तीर दिखाते हैं कि हर नामांकन का student_id एक विद्यार्थी की ओर और उसका course_code एक कोर्स की ओर इशारा करता है। नीचे, जॉइन का नतीजा हर विद्यार्थी के नाम को एक कोर्स के शीर्षक के साथ जोड़ता है।'
+caption: 'linking table एक many-to-many संबंध को दो one-to-many संबंधों में बदल देती है, और JOIN उन कड़ियों का अनुसरण करता है।'
+steps:
+  - 'तीन टेबल। linking table enrolments की हर पंक्ति एक विद्यार्थी को एक कोर्स के साथ जोड़ती है; उसकी primary key (student_id, course_code) एक ही जोड़ी को दो बार रखे जाने से रोकती है।'
+  - 'enrolments.student_id एक foreign key है: हर मान students.id में मौजूद होना चाहिए। Asha के दोनों नामांकन विद्यार्थी 1 की ओर इशारा करते हैं।'
+  - 'enrolments.course_code भी एक foreign key है, इसलिए हर नामांकन courses की ठीक एक पंक्ति की ओर भी इशारा करता है।'
+  - 'JOIN इन कड़ियों का अनुसरण करता है — ON s.id = e.student_id और ON c.code = e.course_code — और ऐसी पंक्तियाँ बनाता है जो विद्यार्थी के नाम को कोर्स के शीर्षक के साथ जोड़ती हैं।'
