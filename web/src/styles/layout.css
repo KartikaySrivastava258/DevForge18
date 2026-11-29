@@ -70,4 +70,9 @@ main:focus { outline: none; }
 
 /* Interface language (web/src/lib/i18n.tsx). Devanagari glyphs come from the Devanagari fonts in --font-sans. */
 .lang-switch { white-space: nowrap; }
+.btn.lang-switch--menu { display: none; }
+@media (max-width: 860px) {
+  .btn.lang-switch--header { display: none; }
+  .nav .btn.lang-switch--menu { display: inline-flex; align-self: flex-start; margin-top: var(--space-2); }
+}
 .site-footer .translation-note { flex-basis: 100%; color: var(--muted); }

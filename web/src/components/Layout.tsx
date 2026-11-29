@@ -37,16 +37,17 @@ function ThemeToggle() {
 
 /**
  * Switches the interface between English and Hindi. The button is labelled with the other language's own name,
- * marked with its lang so screen readers pronounce it correctly, and keeps focus after the switch.
+ * marked with its lang so screen readers pronounce it correctly, and keeps focus after the switch. It sits in the
+ * header on wide screens and in the menu on phones; CSS shows exactly one of the two.
  */
-function LanguageSwitch() {
+function LanguageSwitch({ place }: { place: "header" | "menu" }) {
   const { locale, t } = useI18n();
   const other = LOCALES.find((l) => l.code !== locale) ?? LOCALES[0];
   if (!other) return null;
   return (
     <button
       type="button"
-      className="btn btn--ghost btn--small lang-switch"
+      className={`btn btn--ghost btn--small lang-switch lang-switch--${place}`}
       lang={other.code}
       aria-label={other.name}
       title={t("common.switchLanguage", { language: other.name })}
@@ -185,10 +186,12 @@ export function Layout({ children }: { children: ReactNode }) {
                 {t("common.navAdmin")}
               </Link>
             ) : null}
+            {/* On phones the header has no room for it, so the switch moves into the menu (CSS shows one of the two). */}
+            <LanguageSwitch place="menu" />
           </nav>
           {pathname !== "/search" ? <HeaderSearch /> : null}
           <div className="header-actions">
-            <LanguageSwitch />
+            <LanguageSwitch place="header" />
             <ThemeToggle />
             <AccountArea />
             <button
