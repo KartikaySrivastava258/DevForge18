@@ -97,9 +97,13 @@ describe("request playground (Postman track)", () => {
   it("refuses a disallowed path before sending anything", async () => {
     const { page, problems } = await h.newPage();
     await signIn(page);
+    // The app's own start-up requests: the session, then (once it is known) the bookmarks. Wait for the last one
+    // explicitly; "network idle" can come between the two on a busy machine.
+    const bookmarksLoaded = page.waitForResponse((r) => new URL(r.url()).pathname === "/api/me/bookmarks");
     await page.goto("/tracks/postman/playground");
     await page.getByRole("heading", { level: 1, name: "Request playground" }).waitFor();
-    await page.waitForLoadState("networkidle"); // the app's own start-up requests (session, bookmarks) are done
+    await bookmarksLoaded;
+    await page.waitForLoadState("networkidle");
     const sent: string[] = [];
     page.on("request", (r) => {
       if (new URL(r.url()).pathname.startsWith("/api/")) sent.push(`${r.method()} ${new URL(r.url()).pathname}`);
