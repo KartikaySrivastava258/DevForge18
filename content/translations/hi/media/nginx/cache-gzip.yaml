@@ -1,0 +1,15 @@
+figure: nginx/cache-gzip
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '2f23c8695b7c'
+title: 'MISS, HIT और gzip'
+alt: 'gzip स्वीकार करने वाला एक ब्राउज़र Nginx से माँगता है, जिसमें एक बैकएंड के आगे proxy कैश और gzip कंप्रेशन है। कैश HIT का जवाब बैकएंड तक पहुँचे बिना दिया जाता है, इसलिए बैकएंड को तीन में से केवल एक अनुरोध दिखता है; gzip 2823 बाइट के JSON रिस्पॉन्स को 260 बाइट का कर देता है। एक नोट बताता है कि बैकएंड का Cache-Control: private, no-store, या Set-Cookie हेडर, किसी रिस्पॉन्स को कैश से बाहर रख सकता है।'
+caption: 'बैकएंड के आगे लगा कैश दोहराए गए अनुरोधों का जवाब ख़ुद देता है; कंप्रेशन नेटवर्क पर जाने वाले हर जवाब को छोटा कर देता है।'
+steps:
+  - 'Accept-Encoding: gzip भेजने वाला एक ब्राउज़र Nginx से रिस्पॉन्स माँगता है। location में proxy_cache इस्तेमाल होता है, और कैश को proxy_cache_path तय करता है।'
+  - 'पहला अनुरोध MISS है: $upstream_cache_status बताता है कि रिस्पॉन्स बैकएंड से लाया गया।'
+  - 'proxy_cache_valid 200 30s सफल रिस्पॉन्स को 30 सेकंड तक कैश में रखता है। वापसी में gzip on उसे इस क्लाइंट के लिए कंप्रेस करता है: JSON के 2823 बाइट 260 रह जाते हैं, और gzip_vary on, Vary: Accept-Encoding जोड़ता है।'
+  - 'अगले अनुरोध HIT हैं, जिनका जवाब कैश से दिया जाता है: HIT कभी बैकएंड तक नहीं पहुँचता, इसलिए बैकएंड को तीन में से केवल एक अनुरोध दिखता है।'
+  - 'बैकएंड के Cache-Control और Expires हेडर कैशिंग तय कर सकते हैं या उसे रोक सकते हैं — private, no-store लिखा रिस्पॉन्स कभी नहीं सहेजा जाता — और Set-Cookie वाला रिस्पॉन्स कैश नहीं होता, जब तक proxy_ignore_headers कुछ और न कहे।'

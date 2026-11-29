@@ -1,0 +1,14 @@
+figure: nginx/reverse-proxy
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '18e670734454'
+title: 'Nginx से गुज़रते एक अनुरोध के साथ'
+alt: 'एक क्लाइंट पोर्ट 8088 पर Nginx को GET /api/ भेजता है। Nginx में तीन location ब्लॉक हैं: /api/ अनुरोध को पोर्ट 8080 पर DevForge तक proxy करता है, / site फ़ोल्डर से फ़ाइलें सर्व करता है, और /balanced/ एक upstream समूह तक proxy करता है, जो बारी-बारी से पोर्ट 8091 पर बैकएंड A और पोर्ट 8092 पर बैकएंड B को चुनता है।'
+caption: 'Nginx अनुरोध के पाथ से location ब्लॉक चुनता है, फिर कोई फ़ाइल सर्व करता है या अनुरोध को आगे भेजता है।'
+steps:
+  - 'एक क्लाइंट पोर्ट 8088 पर सुन रहे Nginx को GET /api/… भेजता है।'
+  - 'Nginx वह location ब्लॉक चुनता है जो पाथ से मेल खाता है। location /api/ अनुरोध को upstream devforge — पोर्ट 8080 पर DevForge — तक आगे भेजता है और उसका रिस्पॉन्स वापस पहुँचाता है।'
+  - 'जो पाथ किसी अधिक विशिष्ट ब्लॉक से मेल नहीं खाता, जैसे /index.html, उसे location / सँभालता है, जो site/ फ़ोल्डर से फ़ाइलें सर्व करता है।'
+  - 'location /balanced/ अनुरोध को upstream समूह demo_backends तक आगे भेजता है। डिफ़ॉल्ट रूप से Nginx अनुरोध उसके सर्वरों को बारी-बारी से भेजता है (round robin): पहले बैकएंड A, फिर बैकएंड B।'
