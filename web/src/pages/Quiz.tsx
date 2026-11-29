@@ -3,11 +3,11 @@ import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
+import { levelLabel } from "../lib/format.ts";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link, useLocation } from "../lib/router.tsx";
 import type { PublicQuiz, PublicQuizQuestion, QuizAnswer, QuizGradeResponse, TrackResponse } from "../lib/types.ts";
 import { useApi, useTitle } from "../lib/useApi.ts";
-
-const LEVEL_LABEL = { beginner: "Beginner", intermediate: "Intermediate", advanced: "Advanced" } as const;
 
 function isAnswered(q: PublicQuizQuestion, a: QuizAnswer | undefined): boolean {
   if (a === undefined) return false;
@@ -28,20 +28,21 @@ function isAnswered(q: PublicQuizQuestion, a: QuizAnswer | undefined): boolean {
 
 /** One question, in the control that suits its type. Every control works with the keyboard alone. */
 function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: QuizAnswer | undefined; onChange: (v: QuizAnswer) => void }) {
+  const { t, contentLang } = useI18n();
   switch (q.type) {
     case "output":
     case "single":
       return (
         <>
           {q.type === "output" ? (
-            <pre className="quiz__output" aria-label="Command and its output">
-              <code>{`$ ${q.command}\n${q.output}`}</code>
+            <pre className="quiz__output" aria-label={t("quiz.commandOutput")}>
+              <code>{/* i18n-ignore: a terminal prompt, the command and its output */}{`$ ${q.command}\n${q.output}`}</code>
             </pre>
           ) : null}
           {q.options.map((o) => (
             <label className="option" key={o.id}>
               <input type="radio" name={q.id} value={o.id} checked={value === o.id} onChange={() => onChange(o.id)} />
-              <span>{o.text}</span>
+              <span lang={contentLang}>{o.text}</span>
             </label>
           ))}
         </>
@@ -50,7 +51,7 @@ function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: Q
       const chosen = Array.isArray(value) ? value : [];
       return (
         <>
-          <p className="muted quiz__hint">Select all that apply.</p>
+          <p className="muted quiz__hint">{t("quiz.selectAll")}</p>
           {q.options.map((o) => (
             <label className="option" key={o.id}>
               <input
@@ -59,7 +60,7 @@ function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: Q
                 checked={chosen.includes(o.id)}
                 onChange={(e) => onChange(e.target.checked ? [...chosen, o.id] : chosen.filter((x) => x !== o.id))}
               />
-              <span>{o.text}</span>
+              <span lang={contentLang}>{o.text}</span>
             </label>
           ))}
         </>
@@ -76,16 +77,16 @@ function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: Q
       };
       return (
         <>
-          <p className="muted quiz__hint">Put these in order, first at the top, with the buttons.</p>
+          <p className="muted quiz__hint">{t("quiz.orderHint")}</p>
           <ol className="quiz__order">
             {order.map((id, n) => (
               <li key={id}>
-                <span>{text(id)}</span>
+                <span lang={contentLang}>{text(id)}</span>
                 <span className="quiz__order-buttons">
-                  <button type="button" className="btn btn--small" disabled={n === 0} onClick={() => move(n, n - 1)} aria-label={`Move "${text(id)}" up`}>
+                  <button type="button" className="btn btn--small" disabled={n === 0} onClick={() => move(n, n - 1)} aria-label={t("quiz.moveUp", { item: text(id) })}>
                     ↑
                   </button>
-                  <button type="button" className="btn btn--small" disabled={n === order.length - 1} onClick={() => move(n, n + 1)} aria-label={`Move "${text(id)}" down`}>
+                  <button type="button" className="btn btn--small" disabled={n === order.length - 1} onClick={() => move(n, n + 1)} aria-label={t("quiz.moveDown", { item: text(id) })}>
                     ↓
                   </button>
                 </span>
@@ -102,17 +103,17 @@ function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: Q
       const choices = q.type === "matching" ? q.right : q.labels;
       return (
         <>
-          {q.type === "diagram" ? <div className="quiz__figure" dangerouslySetInnerHTML={{ __html: q.figureHtml }} /> : null}
+          {q.type === "diagram" ? <div className="quiz__figure" lang={contentLang} dangerouslySetInnerHTML={{ __html: q.figureHtml }} /> : null}
           <div className="quiz__pairs">
             {rows.map((row) => (
               <div className="field quiz__pair" key={row.id}>
-                <label className="field__label" htmlFor={`${q.id}-${row.id}`}>
+                <label className="field__label" htmlFor={`${q.id}-${row.id}`} lang={contentLang}>
                   {row.text}
                 </label>
                 <select id={`${q.id}-${row.id}`} value={pairs[row.id] ?? ""} onChange={(e) => onChange({ ...pairs, [row.id]: e.target.value })}>
-                  <option value="">Choose…</option>
+                  <option value="">{t("quiz.choose")}</option>
                   {choices.map((c) => (
-                    <option key={c.id} value={c.id}>
+                    <option key={c.id} value={c.id} lang={contentLang}>
                       {c.text}
                     </option>
                   ))}
@@ -127,6 +128,7 @@ function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: Q
 }
 
 export function QuizPage({ trackSlug }: { trackSlug: string }) {
+  const { t, rich, contentLang } = useI18n();
   const quiz = useApi<{ quiz: PublicQuiz }>(`/api/tracks/${trackSlug}/quiz`);
   const track = useApi<TrackResponse>(`/api/tracks/${trackSlug}`, { cache: true });
   const { user } = useAuth();
@@ -138,7 +140,7 @@ export function QuizPage({ trackSlug }: { trackSlug: string }) {
   useTitle(quiz.data?.quiz.title);
 
   if (quiz.error) return <div className="page"><ErrorState error={quiz.error} onRetry={quiz.reload} /></div>;
-  if (quiz.loading || !quiz.data) return <div className="page"><Loading label="Loading quiz" /></div>;
+  if (quiz.loading || !quiz.data) return <div className="page"><Loading label={t("quiz.loading")} /></div>;
   const q = quiz.data.quiz;
   const unanswered = q.questions.filter((x) => !isAnswered(x, answers[x.id])).length;
 
@@ -149,7 +151,7 @@ export function QuizPage({ trackSlug }: { trackSlug: string }) {
     for (const x of q.questions) if (x.type === "ordering" && !filled[x.id]) filled[x.id] = x.items.map((i) => i.id);
     const missing = q.questions.filter((x) => !isAnswered(x, filled[x.id])).length;
     if (missing > 0) {
-      setError(`Answer all ${q.questions.length} questions first (${missing} left).`);
+      setError(t("quiz.answerAll", { total: q.questions.length, left: missing }));
       return;
     }
     setBusy(true);
@@ -157,7 +159,7 @@ export function QuizPage({ trackSlug }: { trackSlug: string }) {
     try {
       setResult(await api<QuizGradeResponse>(`/api/tracks/${trackSlug}/quiz/grade`, { method: "POST", body: { answers: filled } }));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not grade the quiz. Try again.");
+      setError(err instanceof ApiError ? err.message : t("quiz.gradeFailed"));
     } finally {
       setBusy(false);
     }
@@ -165,19 +167,25 @@ export function QuizPage({ trackSlug }: { trackSlug: string }) {
 
   return (
     <div className="page page--narrow">
-      <Crumbs items={[{ to: "/tracks", label: "Tracks" }, { to: `/tracks/${trackSlug}`, label: track.data?.summary.shortTitle ?? trackSlug }, { label: "Quiz" }]} />
-      <h1>{q.title}</h1>
-      <p className="lead">{q.description}</p>
-      <p className="muted">
-        {q.questions.length} questions · pass mark {Math.round(q.passMark * 100)}% · reviewed {q.lastReviewed}
+      <Crumbs
+        items={[
+          { to: "/tracks", label: t("common.navTracks") },
+          { to: `/tracks/${trackSlug}`, label: track.data?.summary.shortTitle ?? trackSlug },
+          { label: t("quiz.crumb") },
+        ]}
+      />
+      <h1 lang={contentLang}>{q.title}</h1>
+      <p className="lead" lang={contentLang}>
+        {q.description}
       </p>
+      <p className="muted">{t("quiz.meta", { questions: q.questions.length, pass: Math.round(q.passMark * 100), date: q.lastReviewed })}</p>
       <form className="check quiz" onSubmit={submit} noValidate aria-label={q.title}>
         {q.questions.map((x, n) => {
           const fb = result?.results.find((r) => r.id === x.id);
           return (
             <fieldset key={x.id} className="quiz__question" aria-describedby={fb ? `fb-${x.id}` : undefined}>
               <legend>
-                {n + 1}. {x.prompt} <span className="tag">{LEVEL_LABEL[x.level]}</span>
+                {n + 1}. <span lang={contentLang}>{x.prompt}</span> <span className="tag">{levelLabel(x.level)}</span>
               </legend>
               <QuestionInput
                 q={x}
@@ -191,13 +199,19 @@ export function QuizPage({ trackSlug }: { trackSlug: string }) {
                 <div id={`fb-${x.id}`} className={`feedback ${fb.correct ? "feedback--ok" : "feedback--no"}`}>
                   {fb.correct ? (
                     <>
-                      <strong>Correct.</strong> {fb.explanation}
+                      <strong>{t("quiz.correct")}</strong> <span lang={contentLang}>{fb.explanation}</span>
                     </>
+                  ) : fb.review ? (
+                    rich("quiz.notQuiteReview", {
+                      strong: (text) => <strong>{text}</strong>,
+                      lesson: (
+                        <Link to={`/tracks/${trackSlug}/lessons/${fb.review.id}`} lang={contentLang}>
+                          {fb.review.title}
+                        </Link>
+                      ),
+                    })
                   ) : (
-                    <>
-                      <strong>Not quite.</strong> Revisit{" "}
-                      {fb.review ? <Link to={`/tracks/${trackSlug}/lessons/${fb.review.id}`}>{fb.review.title}</Link> : "the lesson"} and try again.
-                    </>
+                    rich("quiz.notQuite", { strong: (text) => <strong>{text}</strong> })
                   )}
                 </div>
               ) : null}
@@ -210,27 +224,27 @@ export function QuizPage({ trackSlug }: { trackSlug: string }) {
             <div className={`notice ${result.passed ? "notice--ok" : "notice--warn"}`}>
               <p>
                 <strong>
-                  {result.correct} of {result.total} correct ({Math.round(result.score * 100)}%) — {result.passed ? "passed" : "not passed yet"}.
+                  {t(result.passed ? "quiz.resultPassed" : "quiz.resultNotPassed", {
+                    correct: result.correct,
+                    total: result.total,
+                    score: Math.round(result.score * 100),
+                  })}
                 </strong>{" "}
                 {result.saved
                   ? result.passed
-                    ? "On learning paths this track now shows as skippable."
-                    : "Your attempt is saved; revisit the lessons linked above and try again."
+                    ? t("quiz.savedPassed")
+                    : t("quiz.savedNotPassed")
                   : user
                     ? null
-                    : (
-                        <>
-                          <Link to={`/login?next=${encodeURIComponent(pathname)}`}>Sign in</Link> to save your result.
-                        </>
-                      )}
+                    : rich("quiz.signInToSave", { signin: (text) => <Link to={`/login?next=${encodeURIComponent(pathname)}`}>{text}</Link> })}
               </p>
             </div>
           ) : unanswered > 0 && Object.keys(answers).length > 0 ? (
-            <p className="muted">{unanswered} question(s) left.</p>
+            <p className="muted">{t("quiz.left", { left: unanswered })}</p>
           ) : null}
         </div>
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          {busy ? "Grading…" : result ? "Grade again" : "Grade my answers"}
+          {busy ? t("quiz.grading") : result ? t("quiz.gradeAgain") : t("quiz.grade")}
         </button>
       </form>
     </div>

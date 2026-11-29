@@ -2,11 +2,13 @@ import { HeaderSearch } from "../components/Layout.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { SystemMap } from "../components/SystemMap.tsx";
 import { useAuth } from "../lib/auth.tsx";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link } from "../lib/router.tsx";
 import type { PathsResponse, ProgressResponse, TracksResponse } from "../lib/types.ts";
 import { useApi, useTitle } from "../lib/useApi.ts";
 
 function ContinueLearning() {
+  const { rich, contentLang } = useI18n();
   const { user } = useAuth();
   const progress = useApi<ProgressResponse>(user ? "/api/me/progress" : null);
   const recent = progress.data?.recent.filter((r) => r.status === "in_progress") ?? [];
@@ -16,50 +18,55 @@ function ContinueLearning() {
   return (
     <div className="notice">
       <p>
-        <strong>Continue where you left off:</strong>{" "}
-        <Link to={`/tracks/${item.track}/lessons/${item.lessonId}`}>{item.title}</Link>
+        {rich("home.continueLearning", {
+          strong: (text) => <strong>{text}</strong>,
+          lesson: (
+            <Link to={`/tracks/${item.track}/lessons/${item.lessonId}`} lang={contentLang}>
+              {item.title}
+            </Link>
+          ),
+        })}
       </p>
     </div>
   );
 }
 
 export function HomePage() {
+  const { t, contentLang } = useI18n();
   useTitle(undefined);
   const tracks = useApi<TracksResponse>("/api/tracks", { cache: true });
   const paths = useApi<PathsResponse>("/api/paths", { cache: true });
-  const lessonCount = tracks.data?.tracks.reduce((n, t) => n + t.lessonCount, 0);
+  const lessonCount = tracks.data?.tracks.reduce((n, tr) => n + tr.lessonCount, 0);
 
   return (
     <div className="page">
       <section className="hero" aria-labelledby="hero-title">
         <div>
           <h1 id="hero-title">
-            <span>Learn the tools.</span>
-            <span>Understand the systems.</span>
-            <span>Build like an engineer.</span>
+            <span>{t("home.heroLine1")}</span>
+            <span>{t("home.heroLine2")}</span>
+            <span>{t("home.heroLine3")}</span>
           </h1>
           <HeaderSearch large />
         </div>
         <div className="hero__side">
-          <p>
-            Eighteen industry technologies, taught the way they are used: as parts of one system. Start from a plain-language
-            explanation, see how each tool connects to the others, then practise.
-          </p>
+          <p>{t("home.heroIntro")}</p>
           <div className="hero__facts">
             <div>
-              <b>18</b>technology tracks
+              <b>18</b>
+              {t("home.factTracks")}
             </div>
             <div>
-              <b>{paths.data?.paths.length ?? 8}</b>learning paths
+              <b>{paths.data?.paths.length ?? 8}</b>
+              {t("home.factPaths")}
             </div>
             <div>
               <b>{lessonCount ?? "–"}</b>
-              {lessonCount === 1 ? "published lesson" : "published lessons"}
+              {t("home.factLessons", { count: lessonCount ?? 0 })}
             </div>
           </div>
           <p className="small faint" style={{ marginTop: "var(--space-4)" }}>
-            DevForge is built in phases. Every track has its full curriculum outline; lessons, labs and projects are published as they
-            pass review.
+            {t("home.phasesNote")}
           </p>
         </div>
       </section>
@@ -68,22 +75,22 @@ export function HomePage() {
 
       <section className="section" aria-labelledby="map-title">
         <div className="section__head">
-          <h2 id="map-title">How the 18 tracks connect</h2>
-          <Link to="/tracks">Browse the catalogue</Link>
+          <h2 id="map-title">{t("home.mapTitle")}</h2>
+          <Link to="/tracks">{t("home.browseCatalogue")}</Link>
         </div>
         {tracks.error ? (
           <ErrorState error={tracks.error} onRetry={tracks.reload} />
         ) : tracks.data ? (
           <SystemMap tracks={tracks.data.tracks} />
         ) : (
-          <Loading label="Loading the system map" />
+          <Loading label={t("home.loadingMap")} />
         )}
       </section>
 
       <section className="section" aria-labelledby="paths-title">
         <div className="section__head">
-          <h2 id="paths-title">Choose a learning path</h2>
-          <Link to="/paths">All paths</Link>
+          <h2 id="paths-title">{t("home.pathsTitle")}</h2>
+          <Link to="/paths">{t("home.allPaths")}</Link>
         </div>
         {paths.error ? <ErrorState error={paths.error} onRetry={paths.reload} /> : null}
         {paths.data ? (
@@ -91,10 +98,12 @@ export function HomePage() {
             {paths.data.paths.map((p) => (
               <div key={p.slug}>
                 <h3 style={{ fontSize: "var(--step-0)", marginBottom: "var(--space-1)" }}>
-                  <Link to={`/paths/${p.slug}`}>{p.title}</Link>
+                  <Link to={`/paths/${p.slug}`} lang={contentLang}>
+                    {p.title}
+                  </Link>
                 </h3>
                 <p className="small muted" style={{ marginBottom: 0 }}>
-                  {p.modules.length} tracks, about {p.estimatedHours.min}–{p.estimatedHours.max} hours
+                  {t("home.pathSummary", { tracks: p.modules.length, min: p.estimatedHours.min, max: p.estimatedHours.max })}
                 </p>
               </div>
             ))}

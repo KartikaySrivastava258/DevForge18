@@ -8,6 +8,7 @@ import { api, ApiError } from "../lib/api.ts";
 import { ArticleBody, useArticleClick } from "../lib/article.tsx";
 import { useAuth } from "../lib/auth.tsx";
 import { formatDate } from "../lib/format.ts";
+import { useI18n } from "../lib/i18n.tsx";
 import { Link, useLocation } from "../lib/router.tsx";
 import type { LabCompleteResponse, LabMode, LabProgress, LabResponse, PublicLab } from "../lib/types.ts";
 import { useApi, useTitle } from "../lib/useApi.ts";
@@ -15,20 +16,22 @@ import { useScrollSpy } from "../lib/useScrollSpy.ts";
 import { LazySimulation } from "../simulations/LazySimulation.tsx";
 import { ResourceItem } from "./Track.tsx";
 
-export const LAB_MODE_LABEL: Record<LabMode, string> = {
-  local: "On your machine",
-  simulation: "In the browser (simulation)",
-  "read-through": "Read and interpret",
-};
+/** Message keys for each lab mode, translated at render time. */
+export const LAB_MODE_LABEL = {
+  local: "lab.modeLocal",
+  simulation: "lab.modeSimulation",
+  "read-through": "lab.modeReadThrough",
+} as const satisfies Record<LabMode, string>;
 
 export function LabPage({ trackSlug, labId }: { trackSlug: string; labId: string }) {
+  const { t, rich, contentLang } = useI18n();
   const { data, error, loading, reload } = useApi<LabResponse>(`/api/labs/${encodeURIComponent(labId)}`);
   const [announce, setAnnounce] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
   const [diagrams, setDiagrams] = useState<HTMLElement[]>([]);
   const [simulations, setSimulations] = useState<HTMLElement[]>([]);
   useTitle(data?.lab.title);
-  const active = useScrollSpy(data?.lab.toc.map((t) => t.id) ?? [], Boolean(data));
+  const active = useScrollSpy(data?.lab.toc.map((item) => item.id) ?? [], Boolean(data));
   const onArticleClick = useArticleClick(setAnnounce);
 
   const loadedId = data?.lab.id;
@@ -40,7 +43,7 @@ export function LabPage({ trackSlug, labId }: { trackSlug: string; labId: string
   }, [loadedId]);
 
   if (error) return <div className="page"><ErrorState error={error} onRetry={reload} /></div>;
-  if (loading || !data) return <div className="page"><Loading label="Loading lab" /></div>;
+  if (loading || !data) return <div className="page"><Loading label={t("lab.loading")} /></div>;
   const { lab, track } = data;
   if (lab.track !== trackSlug) return <div className="page"><NotFoundState /></div>;
 
@@ -48,74 +51,76 @@ export function LabPage({ trackSlug, labId }: { trackSlug: string; labId: string
     <div className="page">
       <Crumbs
         items={[
-          { label: "Tracks", to: "/tracks" },
+          { label: t("common.navTracks"), to: "/tracks" },
           { label: track?.shortTitle ?? lab.track, to: `/tracks/${lab.track}` },
-          { label: "Labs", to: `/tracks/${lab.track}#practice` },
+          { label: t("lab.labs"), to: `/tracks/${lab.track}#practice` },
           { label: lab.title },
         ]}
       />
       <div className="doc">
-        <nav className="doc__aside" aria-label="Lab contents">
-          <h2>In this lab</h2>
+        <nav className="doc__aside" aria-label={t("lab.contents")}>
+          <h2>{t("lab.inThisLab")}</h2>
           <ul>
-            {lab.toc.map((t) => (
-              <li key={t.id}>
-                <a href={`#${t.id}`} aria-current={active === t.id ? "true" : undefined}>
-                  {t.text}
+            {lab.toc.map((item) => (
+              <li key={item.id}>
+                <a href={`#${item.id}`} aria-current={active === item.id ? "true" : undefined} lang={contentLang}>
+                  {item.text}
                 </a>
               </li>
             ))}
             <li>
-              <a href="#lab-done-h">Finish the lab</a>
+              <a href="#lab-done-h">{t("lab.finishLab")}</a>
             </li>
           </ul>
         </nav>
 
         <div>
           <header style={{ maxWidth: "var(--measure)" }}>
-            <p className="small faint">Lab</p>
-            <h1>{lab.title}</h1>
+            <p className="small faint">{t("lab.kicker")}</p>
+            <h1 lang={contentLang}>{lab.title}</h1>
             <div className="tags" style={{ marginBottom: "var(--space-5)", alignItems: "center" }}>
               <LevelTag level={lab.level} />
-              <span className="tag">{LAB_MODE_LABEL[lab.mode]}</span>
-              <span className="tag">{lab.estimatedMinutes} min</span>
-              <span className="small faint">Reviewed {formatDate(lab.lastReviewed)}</span>
+              <span className="tag">{t(LAB_MODE_LABEL[lab.mode])}</span>
+              <span className="tag">{t("common.minutes", { n: lab.estimatedMinutes })}</span>
+              <span className="small faint">{t("lab.reviewed", { date: formatDate(lab.lastReviewed) })}</span>
             </div>
           </header>
 
           <p className={`verified verified--${lab.verification.method}`}>
             <strong>
               {lab.verification.method === "executed"
-                ? "Tested steps."
+                ? t("lab.verifiedExecuted")
                 : lab.verification.method === "pending"
-                  ? "Automated test pending."
-                  : "Checked against official documentation."}
+                  ? t("lab.verifiedPending")
+                  : t("lab.verifiedDocs")}
             </strong>{" "}
-            {lab.verification.details}
+            <span lang={contentLang}>{lab.verification.details}</span>
           </p>
 
           <section className="objectives" aria-labelledby="lab-objectives-h">
-            <h2 id="lab-objectives-h">You will</h2>
-            <ul>
+            <h2 id="lab-objectives-h">{t("lab.objectives")}</h2>
+            <ul lang={contentLang}>
               {lab.objectives.map((o) => (
                 <li key={o}>{o}</li>
               ))}
             </ul>
             {lab.prerequisites.length ? (
               <p className="small">
-                Finish these lessons first:{" "}
-                {lab.prerequisites.map((p, i) => (
-                  <span key={p.id}>
-                    {i ? ", " : ""}
-                    <Link to={`/tracks/${p.track}/lessons/${p.id}`}>{p.title}</Link>
-                  </span>
-                ))}
-                .
+                {rich("lab.prerequisites", {
+                  lessons: lab.prerequisites.map((p, i) => (
+                    <span key={p.id}>
+                      {i ? ", " : ""}
+                      <Link to={`/tracks/${p.track}/lessons/${p.id}`} lang={contentLang}>
+                        {p.title}
+                      </Link>
+                    </span>
+                  )),
+                })}
               </p>
             ) : null}
           </section>
 
-          <div ref={bodyRef}>
+          <div ref={bodyRef} lang={contentLang}>
             <ArticleBody html={lab.html} onClick={onArticleClick} />
           </div>
           {diagrams.map((root) => {
@@ -133,17 +138,17 @@ export function LabPage({ trackSlug, labId }: { trackSlug: string; labId: string
 
           {lab.resources.length ? (
             <section className="section" style={{ maxWidth: "var(--measure)" }} aria-labelledby="lab-res-h">
-              <h2 id="lab-res-h">Resources</h2>
+              <h2 id="lab-res-h">{t("lab.resources")}</h2>
               {lab.resources.map((r) => (
                 <ResourceItem key={r.url} r={r} />
               ))}
             </section>
           ) : null}
 
-          <nav className="pager" aria-label="Lab navigation">
+          <nav className="pager" aria-label={t("lab.navigation")}>
             <Link to={`/tracks/${lab.track}#practice`}>
-              <small>Back to the track</small>
-              All {track?.shortTitle ?? lab.track} labs
+              <small>{t("lab.backToTrack")}</small>
+              {rich("lab.allLabs", { track: <span lang={contentLang}>{track?.shortTitle ?? lab.track}</span> })}
             </Link>
           </nav>
         </div>
@@ -158,6 +163,7 @@ export function LabPage({ trackSlug, labId }: { trackSlug: string; labId: string
  * challenges and read-through answers are checked by the server.
  */
 function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: PublicLab; initial: LabProgress | null; challengesDone: string[]; onChange: () => void }) {
+  const { t, rich, contentLang } = useI18n();
   const { user } = useAuth();
   const { pathname } = useLocation();
   const [ticked, setTicked] = useState<Set<string>>(new Set());
@@ -170,11 +176,11 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (lab.mode === "local" && ticked.size < lab.checkpoints.length) {
-      setError(`Tick every checkpoint once you have seen it (${lab.checkpoints.length - ticked.size} left).`);
+      setError(t("lab.tickEvery", { left: lab.checkpoints.length - ticked.size }));
       return;
     }
     if (lab.mode === "read-through" && lab.questions.some((q) => !answers[q.id])) {
-      setError("Answer every question first.");
+      setError(t("lab.answerEvery"));
       return;
     }
     setBusy(true);
@@ -185,7 +191,7 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
       setResult(r);
       if (r.completed) onChange();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not record the lab. Try again.");
+      setError(err instanceof ApiError ? err.message : t("lab.recordFailed"));
     } finally {
       setBusy(false);
     }
@@ -193,31 +199,33 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
 
   const signIn = (
     <p className="small">
-      <Link to={`/login?next=${encodeURIComponent(pathname)}`}>Sign in</Link> or <Link to={`/register?next=${encodeURIComponent(pathname)}`}>create an account</Link> to record
-      finished labs.
+      {rich("lab.signIn", {
+        signin: (text) => <Link to={`/login?next=${encodeURIComponent(pathname)}`}>{text}</Link>,
+        register: (text) => <Link to={`/register?next=${encodeURIComponent(pathname)}`}>{text}</Link>,
+      })}
     </p>
   );
 
   return (
     <form className="check" onSubmit={submit} aria-labelledby="lab-done-h" noValidate>
-      <h2 id="lab-done-h">Finish the lab</h2>
+      <h2 id="lab-done-h">{t("lab.finishLab")}</h2>
       {progress ? (
         <div className="notice notice--ok" role="status">
           <p>
-            <strong>Lab complete</strong> ({progress.evidence === "verified" ? "checked by DevForge" : "self-reported"}), {formatDate(progress.completedAt)}.{" "}
-            <Link to="/dashboard">See your progress</Link>
+            {rich(progress.evidence === "verified" ? "lab.completeVerified" : "lab.completeSelf", {
+              strong: (text) => <strong>{text}</strong>,
+              date: formatDate(progress.completedAt),
+            })}{" "}
+            <Link to="/dashboard">{t("lab.seeProgress")}</Link>
           </p>
         </div>
       ) : null}
 
       {progress ? null : lab.mode === "local" ? (
         <>
-          <p className="muted">
-            Run the check script above; when it passes, tick what you saw. DevForge cannot see your machine, so a local lab is recorded as{" "}
-            <strong>self-reported</strong>.
-          </p>
+          <p className="muted">{rich("lab.localIntro", { strong: (text) => <strong>{text}</strong> })}</p>
           <fieldset>
-            <legend>Checkpoints</legend>
+            <legend>{t("lab.checkpoints")}</legend>
             {lab.checkpoints.map((c) => (
               <label className="option" key={c.id}>
                 <input
@@ -232,7 +240,7 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
                     })
                   }
                 />
-                <span>{c.text}</span>
+                <span lang={contentLang}>{c.text}</span>
               </label>
             ))}
           </fieldset>
@@ -241,13 +249,13 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
 
       {!progress && lab.mode === "simulation" && lab.simulation ? (
         <>
-          <p className="muted">Complete these challenges in the simulation above. The server replays your actions to check each one.</p>
+          <p className="muted">{t("lab.simulationIntro")}</p>
           <ul className="lab-challenges">
             {lab.simulation.challenges.map((c) => {
               const done = challengesDone.includes(c.id);
               return (
                 <li key={c.id}>
-                  <span className={`tag ${done ? "tag--done" : ""}`}>{done ? "Done" : "To do"}</span> {c.title}
+                  <span className={`tag ${done ? "tag--done" : ""}`}>{done ? t("lab.done") : t("lab.toDo")}</span> <span lang={contentLang}>{c.title}</span>
                 </li>
               );
             })}
@@ -261,24 +269,22 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
             return (
               <fieldset key={q.id} aria-describedby={fb ? `labfb-${q.id}` : undefined}>
                 <legend>
-                  {qi + 1}. {q.prompt}
+                  {qi + 1}. <span lang={contentLang}>{q.prompt}</span>
                 </legend>
                 {q.options.map((o) => (
                   <label className="option" key={o.id}>
                     <input type="radio" name={`lab-${q.id}`} value={o.id} checked={answers[q.id] === o.id} onChange={() => setAnswers((a) => ({ ...a, [q.id]: o.id }))} />
-                    <span>{o.text}</span>
+                    <span lang={contentLang}>{o.text}</span>
                   </label>
                 ))}
                 {fb ? (
                   <div id={`labfb-${q.id}`} className={`feedback ${fb.correct ? "feedback--ok" : "feedback--no"}`}>
                     {fb.correct ? (
                       <>
-                        <strong>Correct.</strong> {fb.explanation}
+                        <strong>{t("lab.correct")}</strong> <span lang={contentLang}>{fb.explanation}</span>
                       </>
                     ) : (
-                      <>
-                        <strong>Not quite.</strong> Look at the output again and choose again.
-                      </>
+                      rich("lab.notQuite", { strong: (text) => <strong>{text}</strong> })
                     )}
                   </div>
                 ) : null}
@@ -290,14 +296,12 @@ function LabCompletion({ lab, initial, challengesDone, onChange }: { lab: Public
       <div aria-live="polite">
         {error ? <p className="field__error">{error}</p> : null}
         {result && !result.completed && result.grade ? (
-          <p>
-            {result.grade.correct} of {result.grade.total} correct.
-          </p>
+          <p>{t("lab.score", { correct: result.grade.correct, total: result.grade.total })}</p>
         ) : null}
       </div>
       {progress ? null : user ? (
         <button type="submit" className="btn btn--primary" disabled={busy}>
-          {busy ? "Recording…" : lab.mode === "read-through" ? "Check answers" : lab.mode === "simulation" ? "Record the lab as done" : "Mark the lab as done"}
+          {busy ? t("lab.recording") : lab.mode === "read-through" ? t("lab.checkAnswers") : lab.mode === "simulation" ? t("lab.recordDone") : t("lab.markDone")}
         </button>
       ) : (
         signIn
