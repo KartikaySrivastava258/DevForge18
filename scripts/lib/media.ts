@@ -10,6 +10,7 @@
  * HTML at build time; the lesson page adds Previous/Next/Play controls to
  * step-throughs (web/src/components/StepDiagram.tsx).
  */
+import { ENGLISH_LABELS, type RenderLabels } from "./render-labels.ts";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { MediaMetaSchema, StepDiagramSchema, type MediaMeta, type Simulation, type StepDiagram } from "../../shared/content-schema.ts";
@@ -128,22 +129,36 @@ export function loadMedia(root: string, trackSlugs: Set<string>, errors: string[
   return lib;
 }
 
-function svgElement(figure: Figure, titleId: string, title: string): string {
+function svgElement(figure: Figure, titleId: string, title: string, lang = ""): string {
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${escapeHtml(figure.svg.viewBox)}" class="figure__svg" role="img" aria-labelledby="${titleId}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${escapeHtml(figure.svg.viewBox)}" class="figure__svg" role="img" aria-labelledby="${titleId}"${lang}>` +
     `<title id="${titleId}">${escapeHtml(title)}</title>${figure.svg.inner}</svg>`
   );
 }
 
-function scrollBox(svg: string): string {
+function scrollBox(svg: string, labels: RenderLabels): string {
   // Figures keep a minimum width so their text stays readable; on narrow screens the
   // figure (not the page) scrolls sideways, so the scroll area must be keyboard-focusable.
-  return `<div class="figure__scroll" tabindex="0" role="group" aria-label="Figure; scroll sideways if it is cut off">${svg}</div>`;
+  return `<div class="figure__scroll" tabindex="0" role="group" aria-label="${escapeHtml(labels.figureScroll)}">${svg}</div>`;
 }
 
-function credit(meta: MediaMeta): string {
+function credit(meta: MediaMeta, labels: RenderLabels): string {
   if (meta.licence === "project-content") return "";
-  return ` <span class="figure__credit">Credit: <a href="${escapeHtml(meta.source_url ?? "")}" rel="noopener noreferrer" target="_blank">${escapeHtml(meta.credit)}<span class="sr-only"> (opens in a new tab)</span></a>, ${escapeHtml(meta.licence)}.</span>`;
+  return ` <span class="figure__credit">${escapeHtml(labels.credit)} <a href="${escapeHtml(meta.source_url ?? "")}" rel="noopener noreferrer" target="_blank">${escapeHtml(meta.credit)}<span class="sr-only">${escapeHtml(labels.opensInNewTab)}</span></a>, ${escapeHtml(meta.licence)}.</span>`;
+}
+
+/** A figure's words in another language (content/translations/<lang>/media/…; scripts/lib/translations.ts). */
+export interface FigureText {
+  title?: string;
+  alt: string;
+  caption: string;
+  steps?: string[];
+}
+
+export interface ResolverOptions {
+  labels?: RenderLabels;
+  /** Translated words for a figure, or undefined to show its English words (marked lang="en"). */
+  figureText?: (key: string) => FigureText | undefined;
 }
 
 /**
@@ -151,7 +166,11 @@ function credit(meta: MediaMeta): string {
  * files can be reported) and refuses to put the same figure on a page twice,
  * which would duplicate its element ids.
  */
-export function mediaResolver(lib: MediaLibrary, used: Set<string>, simulations: Map<string, Simulation> = new Map()): MediaResolver {
+export function mediaResolver(lib: MediaLibrary, used: Set<string>, simulations: Map<string, Simulation> = new Map(), options: ResolverOptions = {}): MediaResolver {
+  const labels = options.labels ?? ENGLISH_LABELS;
+  const translated = labels.lang !== "en";
+  /** In a translation, English words that have no translation yet are marked as English. */
+  const enLang = translated ? ' lang="en"' : "";
   const onPage = new Set<string>();
   const once = (figure: Figure) => {
     if (onPage.has(figure.key)) throw new Error(`figure ${figure.key} appears twice in this lesson (directly or through a step-through)`);
@@ -167,9 +186,15 @@ export function mediaResolver(lib: MediaLibrary, used: Set<string>, simulations:
       once(figure);
       used.add(`figure:${figure.key}`);
       const id = domId(figure.key);
+      // A translated lesson writes its own alt text and caption in the Markdown; otherwise the figure's own words.
+      const text = translated ? options.figureText?.(figure.key) : undefined;
+      const altText = alt || text?.alt || figure.meta.alt;
+      const captionText = caption || text?.caption || figure.meta.caption;
+      const altLang = translated && !alt && !text ? enLang : "";
+      const captionLang = translated && !caption && !text ? enLang : "";
       return (
-        `<figure class="figure" id="figure-${id}">${scrollBox(svgElement(figure, `${id}-title`, alt || figure.meta.alt))}` +
-        `<figcaption>${escapeHtml(caption || figure.meta.caption)}${credit(figure.meta)}</figcaption></figure>\n`
+        `<figure class="figure" id="figure-${id}">${scrollBox(svgElement(figure, `${id}-title`, altText, altLang), labels)}` +
+        `<figcaption${captionLang}>${escapeHtml(captionText)}${credit(figure.meta, labels)}</figcaption></figure>\n`
       );
     },
     simulation(id, scenario) {
@@ -183,7 +208,7 @@ export function mediaResolver(lib: MediaLibrary, used: Set<string>, simulations:
       // The lesson page replaces the link with the interactive simulation, loaded on demand.
       return (
         `<div class="sim-embed" data-simulation="${escapeHtml(sim.id)}"${scenario ? ` data-scenario="${escapeHtml(scenario)}"` : ""}>` +
-        `<p class="sim-embed__fallback"><a href="${escapeHtml(href)}">Open the simulation: ${escapeHtml(sim.title)}</a></p></div>\n`
+        `<p class="sim-embed__fallback"><a href="${escapeHtml(href)}">${escapeHtml(labels.openSimulation)} ${translated ? `<span lang="en">${escapeHtml(sim.title)}</span>` : escapeHtml(sim.title)}</a></p></div>\n`
       );
     },
     stepDiagram(ref) {
@@ -194,13 +219,17 @@ export function mediaResolver(lib: MediaLibrary, used: Set<string>, simulations:
       used.add(`figure:${diagram.figure.key}`);
       const id = domId(diagram.figure.key);
       const { def } = diagram;
-      const steps = def.steps.map((s) => `<li>${escapeHtml(s.caption)}</li>`).join("");
+      const text = translated ? options.figureText?.(diagram.key) : undefined;
+      const lang = translated && !text ? enLang : "";
+      const title = text?.title ?? def.title;
+      const captions = text?.steps ?? def.steps.map((s) => s.caption);
+      const steps = captions.map((c) => `<li${lang}>${escapeHtml(c)}</li>`).join("");
       return (
         `<figure class="figure step-diagram" id="steps-${domId(diagram.key)}" data-step-diagram data-steps="${def.steps.length}">` +
-        scrollBox(svgElement(diagram.figure, `${id}-title`, `${def.title}. ${diagram.figure.meta.alt}`)) +
+        scrollBox(svgElement(diagram.figure, `${id}-title`, `${title}. ${text?.alt ?? diagram.figure.meta.alt}`, lang), labels) +
         `<div class="step-diagram__controls" data-controls></div>` +
-        `<figcaption><strong class="figure__title">${escapeHtml(def.title)}</strong>${credit(diagram.figure.meta)}` +
-        `<details class="step-diagram__all"><summary>All ${def.steps.length} steps as text</summary><ol>${steps}</ol></details></figcaption></figure>\n`
+        `<figcaption><strong class="figure__title"${lang}>${escapeHtml(title)}</strong>${credit(diagram.figure.meta, labels)}` +
+        `<details class="step-diagram__all"><summary>${escapeHtml(labels.allSteps(def.steps.length))}</summary><ol>${steps}</ol></details></figcaption></figure>\n`
       );
     },
   };

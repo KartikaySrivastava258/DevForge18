@@ -296,6 +296,62 @@ export const LessonMetaSchema = z
   .strict();
 export type LessonMeta = z.infer<typeof LessonMetaSchema>;
 
+/** Languages lessons can be translated into (docs/translations.md). English is the source and stays authoritative. */
+export const TRANSLATION_LANGUAGES = ["hi"] as const;
+export type TranslationLanguage = (typeof TRANSLATION_LANGUAGES)[number];
+
+/** Who translated a text and whether a fluent reviewer has checked it; "reviewed" needs both reviewer fields. */
+const translationRecord = {
+  language: z.enum(TRANSLATION_LANGUAGES),
+  status: z.enum(["machine-draft", "reviewed"]),
+  translated_by: z.string().min(2),
+  translated_on: isoDate,
+  reviewed_by: z.string().min(2).optional(),
+  reviewed_on: isoDate.optional(),
+};
+const reviewComplete = (t: { status: string; reviewed_by?: string | undefined; reviewed_on?: string | undefined }) =>
+  t.status === "reviewed" ? Boolean(t.reviewed_by && t.reviewed_on) : !t.reviewed_by && !t.reviewed_on;
+const REVIEW_MESSAGE = 'status "reviewed" needs reviewed_by and reviewed_on; a machine draft has neither';
+
+/**
+ * Front matter of a translated lesson (content/translations/<language>/lessons/<track>/<lesson>.md). The body is
+ * the lesson in that language with every code block, inline code, link, figure and heading level exactly as in
+ * English (scripts/lib/translations.ts).
+ */
+export const LessonTranslationMetaSchema = z
+  .object({
+    lesson: slug,
+    track: slug,
+    ...translationRecord,
+    /** The English lesson's content_version this translation was made from. */
+    translates_version: z.number().int().positive(),
+    title: z.string().min(3),
+    learning_objectives: z.array(z.string().min(5)).min(1),
+    self_check: z.array(z.object({ id: slug, prompt: z.string().min(5), options: z.array(OptionSchema).min(2).max(6), explanation: z.string().min(10) }).strict()),
+  })
+  .strict()
+  .refine(reviewComplete, REVIEW_MESSAGE);
+export type LessonTranslationMeta = z.infer<typeof LessonTranslationMetaSchema>;
+
+/**
+ * A figure's words in another language (content/translations/<language>/media/<track>/<name>.yaml): its text
+ * alternative, caption and, for a step-through, title and step captions. Text inside the SVG stays English.
+ */
+export const FigureTranslationSchema = z
+  .object({
+    figure: z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+$/),
+    ...translationRecord,
+    /** Hash of the English words translated; when they change, the English words are shown until this is updated. */
+    source_hash: z.string({ error: "source_hash must be a quoted string, as npm run translations -- figure prints it" }).regex(/^[0-9a-f]{12}$/),
+    title: z.string().min(3).optional(),
+    alt: z.string().min(20),
+    caption: z.string().min(10),
+    steps: z.array(z.string().min(10)).optional(),
+  })
+  .strict()
+  .refine(reviewComplete, REVIEW_MESSAGE);
+export type FigureTranslation = z.infer<typeof FigureTranslationSchema>;
+
 /**
  * Front matter of a lab (content/labs/<track>/<id>.md) — REMAINING_WORK.md §4.4.
  * A lab is longer than a lesson's "Try it yourself": a goal, steps, checkpoints
@@ -689,6 +745,29 @@ export interface CompiledLesson extends LessonMeta {
   };
 }
 
+/** A translated lesson after compilation (scripts/lib/translations.ts). */
+export interface CompiledLessonTranslation {
+  lesson: string;
+  track: string;
+  language: TranslationLanguage;
+  status: "machine-draft" | "reviewed";
+  translated_by: string;
+  translated_on: string;
+  reviewed_by?: string | undefined;
+  reviewed_on?: string | undefined;
+  translates_version: number;
+  /** The English lesson has changed since (a higher content_version): shown with a notice and a link to English. */
+  stale: boolean;
+  title: string;
+  learning_objectives: string[];
+  self_check: { id: string; prompt: string; options: { id: string; text: string }[]; explanation: string }[];
+  html: string;
+  toc: { id: string; text: string }[];
+  word_count: number;
+  /** Figures shown with their English words, because their translation is missing or out of date. */
+  untranslated_figures: string[];
+}
+
 export interface CompiledGlossaryEntry extends GlossaryEntry {
   track: string;
 }
@@ -705,6 +784,8 @@ export interface ContentBundle {
   tracks: Track[];
   paths: LearningPath[];
   lessons: CompiledLesson[];
+  /** Lessons in other languages (v1.1); absent in bundles built before translations existed. */
+  lesson_translations?: CompiledLessonTranslation[];
   /** Scenario params are normalised by the model's schema; solutions stay server-side. */
   simulations: Simulation[];
   case_studies: CaseStudy[];

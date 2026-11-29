@@ -1,0 +1,13 @@
+figure: docker/image-and-containers
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'b680a3f51888'
+title: 'एक इमेज से दो कंटेनर'
+alt: 'एक इमेज, nginx:1.27-alpine, जिसे तीन read-only लेयरों और कॉन्फ़िगरेशन के ढेर के रूप में दिखाया गया है। docker run लिखे दो तीर उससे दो कंटेनरों, web1 और web2, तक जाते हैं; हर कंटेनर की अपनी writable layer, प्रोसेस, नेटवर्क और hostname है।'
+caption: 'एक read-only इमेज से कई कंटेनर शुरू हो सकते हैं। हर कंटेनर केवल अपनी writable layer जोड़ता है।'
+steps:
+  - 'इमेज लेयरों का एक read-only ढेर है, साथ में डिफ़ॉल्ट कमांड जैसा कॉन्फ़िगरेशन। यह आपको docker build या docker pull से मिलती है।'
+  - 'docker run कंटेनर web1 बनाता है: इमेज की read-only लेयरों के ऊपर एक नई writable layer, जो अपने नेटवर्क और hostname वाले एक अलग-थलग प्रोसेस के रूप में शुरू होती है।'
+  - 'दूसरा docker run उसी इमेज से web2 बनाता है। हर कंटेनर केवल अपनी लेयर में लिखता है, इसलिए इमेज साझा रहती है और कभी नहीं बदलती।'

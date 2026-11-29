@@ -12,6 +12,7 @@
  * Because the output is produced at build time, no Markdown parser ships to the browser.
  */
 import { Marked, type Token, type Tokens } from "marked";
+import { ENGLISH_LABELS, type RenderLabels } from "./render-labels.ts";
 import type { GlossaryMatcher } from "./glossary.ts";
 import hljs from "highlight.js/lib/core";
 import bash from "highlight.js/lib/languages/bash";
@@ -98,7 +99,23 @@ export interface MediaResolver {
 
 const isMediaImage = (t: Token) => t.type === "image" && (t as Tokens.Image).href.startsWith("media:");
 
-export function renderMarkdown(source: string, options: { media?: MediaResolver; glossary?: GlossaryMatcher } = {}): RenderResult {
+export interface RenderOptions {
+  media?: MediaResolver;
+  glossary?: GlossaryMatcher;
+  /** Interface words written into the HTML; English unless a translation is rendered. */
+  labels?: RenderLabels;
+  /**
+   * Heading ids to use in order instead of ids made from the heading text. A translation keeps the English
+   * lesson's ids, so links to #how-it-works and the like work in every language.
+   */
+  headingIds?: string[];
+}
+
+export function renderMarkdown(source: string, options: RenderOptions = {}): RenderResult {
+  const labels = options.labels ?? ENGLISH_LABELS;
+  let headingIndex = 0;
+  // In a translation, code stays as written (commands, names, output): mark it English for screen readers.
+  const codeLang = labels.lang === "en" ? "" : ' lang="en"';
   const toc: { id: string; text: string }[] = [];
   // Glossary terms are marked in prose only: never inside headings (they are navigation targets), links (a
   // button inside a link is invalid and confusing) or bold text (where a lesson defines the term itself).
@@ -139,8 +156,9 @@ export function renderMarkdown(source: string, options: { media?: MediaResolver;
       heading({ tokens, depth }: Tokens.Heading): string {
         const inner = inline(() => this.parser.parseInline(tokens));
         const plain = inner.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
-        const base = slugifyHeading(plain);
-        const seen = usedIds.get(base) ?? 0;
+        const given = options.headingIds?.[headingIndex++];
+        const base = given ?? slugifyHeading(plain);
+        const seen = given ? 0 : (usedIds.get(base) ?? 0);
         usedIds.set(base, seen + 1);
         const id = seen === 0 ? base : `${base}-${seen}`;
         if (depth === 2) toc.push({ id, text: plain });
@@ -177,16 +195,19 @@ export function renderMarkdown(source: string, options: { media?: MediaResolver;
         const requested = words[0] ?? "";
         const isOutput = words.includes("output");
         const language = isOutput ? "plaintext" : (ALIASES[requested] ?? (requested in LANGUAGES ? requested : "plaintext"));
-        const label = isOutput ? "Expected output" : requested || "text";
+        const label = isOutput ? labels.expectedOutput : requested || "text";
         const highlighted = hljs.highlight(text, { language, ignoreIllegals: true }).value;
         return (
           `<div class="code-block${isOutput ? " code-block--output" : ""}" data-lang="${escapeHtml(isOutput ? "output" : label)}">` +
           `<div class="code-block__bar"><span class="code-block__lang">${escapeHtml(label)}</span>` +
-          `<button type="button" class="code-block__copy" data-copy>Copy</button></div>` +
+          `<button type="button" class="code-block__copy" data-copy>${escapeHtml(labels.copy)}</button></div>` +
           // tabindex="0": long lines scroll sideways (always on phones), and keyboard users can only scroll a
           // region that can take focus (WCAG 2.1.1; axe: scrollable-region-focusable).
-          `<pre tabindex="0"><code class="hljs language-${language}">${highlighted}</code></pre></div>\n`
+          `<pre tabindex="0"${codeLang}><code class="hljs language-${language}">${highlighted}</code></pre></div>\n`
         );
+      },
+      codespan({ text }: Tokens.Codespan): string {
+        return `<code${codeLang}>${escapeHtml(text)}</code>`;
       },
       // Bold text is where a lesson introduces a term, so the explanation is already there; mark a later use.
       strong({ tokens }: Tokens.Strong): string {
@@ -203,7 +224,7 @@ export function renderMarkdown(source: string, options: { media?: MediaResolver;
         const external = /^https?:/i.test(href);
         const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
         const rel = external ? ` rel="noopener noreferrer" target="_blank"` : "";
-        return `<a href="${escapeHtml(href)}"${titleAttr}${rel}>${inner}${external ? '<span class="sr-only"> (opens in a new tab)</span>' : ""}</a>`;
+        return `<a href="${escapeHtml(href)}"${titleAttr}${rel}>${inner}${external ? `<span class="sr-only">${escapeHtml(labels.opensInNewTab)}</span>` : ""}</a>`;
       },
       image({ href, title, text }: Tokens.Image): string {
         if (href.startsWith("media:")) return media((m) => m.figure(href.slice("media:".length), text, title ?? null), href);

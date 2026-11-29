@@ -99,6 +99,12 @@ export function registerContentRoutes(router: Router, { content }: AppDeps): voi
     return ok({ lesson: content.publicLesson(lesson), track: track ? content.summarise(track) : null });
   });
 
+  router.get("/api/lessons/:id/translations/:language", (ctx) => {
+    const translation = content.getLessonTranslation(ctx.params.id ?? "", ctx.params.language ?? "");
+    if (!translation) throw notFound("Translation");
+    return ok({ translation: content.publicLessonTranslation(translation) });
+  });
+
   router.get("/api/lessons/:id/cheat-sheet", (ctx) => {
     const lesson = content.getLesson(ctx.params.id ?? "");
     if (!lesson) throw notFound("Lesson");

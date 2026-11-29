@@ -38,6 +38,7 @@ import { loadMedia, mediaResolver } from "./media.ts";
 import { howItWorks } from "./sections.ts";
 import { cheatSheetCommands, cheatSheetSections } from "./cheat-sheet.ts";
 import { loadSimulations } from "./simulations.ts";
+import { loadLessonTranslations } from "./translations.ts";
 import { parseYaml } from "./yaml.ts";
 import { renderMarkdown, splitFrontMatter } from "./markdown.ts";
 
@@ -273,6 +274,12 @@ export function loadContent(root: string, now: Date = new Date()): LoadResult {
     }
   }
   checkGlossarySources(glossary, lessonBodies, errors);
+  // ---- Translated lessons (v1.1): checked against the English lessons above ----
+  const lessonTranslations = loadLessonTranslations(
+    { root, lessons, bodies: new Map([...lessonBodies].map(([id, l]) => [id, l.body])), media, simulations: simulationsById },
+    errors,
+    warnings,
+  );
   const lessonIds = new Set<string>();
   for (const lesson of lessons) {
     if (lessonIds.has(lesson.id)) errors.push(`duplicate lesson id "${lesson.id}"`);
@@ -692,7 +699,7 @@ export function loadContent(root: string, now: Date = new Date()): LoadResult {
   }
 
   return {
-    bundle: { schema_version: 1, generated_at: now.toISOString(), tracks, paths, lessons, simulations, case_studies: caseStudies, labs, quizzes, projects, capstones, integrations, architectures, glossary },
+    bundle: { schema_version: 1, generated_at: now.toISOString(), tracks, paths, lessons, lesson_translations: lessonTranslations, simulations, case_studies: caseStudies, labs, quizzes, projects, capstones, integrations, architectures, glossary },
     errors,
     warnings,
     overdueReviews,

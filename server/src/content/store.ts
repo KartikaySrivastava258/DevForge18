@@ -9,6 +9,8 @@ import {
   type CompiledLab,
   CATEGORIES,
   type CompiledLesson,
+  type CompiledLessonTranslation,
+  TRANSLATION_LANGUAGES,
   type CompiledProject,
   type CompiledCapstone,
   type Integration,
@@ -49,6 +51,8 @@ export interface LessonSummary {
   order: number;
   level: string;
   estimatedMinutes: number;
+  /** Present only when the lesson has been translated (v1.1). */
+  translations?: { language: string; title: string; stale: boolean }[];
 }
 
 export interface GradeResult {
@@ -66,6 +70,8 @@ export class ContentStore {
   private readonly paths = new Map<string, LearningPath>();
   private readonly lessons = new Map<string, CompiledLesson>();
   private readonly lessonsByTrack = new Map<string, CompiledLesson[]>();
+  /** Translated lessons by "<language>:<lesson id>" (v1.1). */
+  private readonly translations = new Map<string, CompiledLessonTranslation>();
   private readonly simulations = new Map<string, Simulation>();
   private readonly labs = new Map<string, CompiledLab>();
   private readonly quizzes = new Map<string, CompiledQuiz>();
@@ -88,6 +94,7 @@ export class ContentStore {
       this.lessonsByTrack.set(l.track, list);
     }
     for (const list of this.lessonsByTrack.values()) list.sort((a, b) => a.order - b.order);
+    for (const t of bundle.lesson_translations ?? []) this.translations.set(`${t.language}:${t.lesson}`, t);
     for (const s of bundle.simulations ?? []) this.simulations.set(s.id, s);
     for (const l of bundle.labs ?? []) this.labs.set(l.id, l);
     this.index = buildSearchIndex(buildSearchDocs(bundle));
@@ -110,6 +117,34 @@ export class ContentStore {
   listPaths(): LearningPath[] { return this.bundle.paths; }
   getPath(slug: string): LearningPath | undefined { return this.paths.get(slug); }
   getLesson(id: string): CompiledLesson | undefined { return this.lessons.get(id); }
+
+  getLessonTranslation(id: string, language: string): CompiledLessonTranslation | undefined { return this.translations.get(`${language}:${id}`); }
+
+  private translationsOf(lessonId: string): CompiledLessonTranslation[] {
+    return TRANSLATION_LANGUAGES.map((lang) => this.translations.get(`${lang}:${lessonId}`)).filter((t) => t !== undefined);
+  }
+
+  /** A translated lesson as sent to browsers: like publicLesson, without answers or explanations. */
+  publicLessonTranslation(t: CompiledLessonTranslation) {
+    return {
+      lessonId: t.lesson,
+      language: t.language,
+      title: t.title,
+      learningObjectives: t.learning_objectives,
+      html: t.html,
+      toc: t.toc,
+      wordCount: t.word_count,
+      selfCheck: t.self_check.map((q) => ({ id: q.id, prompt: q.prompt, options: q.options })),
+      status: t.status,
+      translatedBy: t.translated_by,
+      translatedOn: t.translated_on,
+      reviewedBy: t.reviewed_by ?? null,
+      reviewedOn: t.reviewed_on ?? null,
+      translatesVersion: t.translates_version,
+      stale: t.stale,
+      untranslatedFigures: t.untranslated_figures,
+    };
+  }
 
   /** The lesson's printable cheat sheet: everything on it comes from the lesson. */
   publicCheatSheet(l: CompiledLesson) {
@@ -238,7 +273,11 @@ export class ContentStore {
   }
 
   lessonSummary(l: CompiledLesson): LessonSummary {
-    return { id: l.id, title: l.title, track: l.track, order: l.order, level: l.level, estimatedMinutes: l.estimated_minutes };
+    const summary: LessonSummary = { id: l.id, title: l.title, track: l.track, order: l.order, level: l.level, estimatedMinutes: l.estimated_minutes };
+    const translated = this.translationsOf(l.id);
+    // Only lessons that have a translation carry the field, so English-only answers are unchanged.
+    if (translated.length) summary.translations = translated.map((t) => ({ language: t.language, title: t.title, stale: t.stale }));
+    return summary;
   }
 
   /** The lesson as sent to browsers: self-check answers and explanations removed. */
@@ -266,6 +305,8 @@ export class ContentStore {
       contentVersion: l.content_version,
       verification: l.verification,
       selfCheck: l.self_check.map((q) => ({ id: q.id, prompt: q.prompt, options: q.options })),
+      /** Languages this lesson can also be read in (GET /api/lessons/:id/translations/:language). */
+      translations: this.translationsOf(l.id).map((t) => ({ language: t.language, status: t.status, stale: t.stale })),
       previous: prev ? this.lessonSummary(prev) : null,
       next: next ? this.lessonSummary(next) : null,
     };
@@ -276,12 +317,15 @@ export class ContentStore {
    * so a wrong attempt does not simply reveal the answer — the learner
    * re-reads and tries again (productive struggle over answer-copying).
    */
-  grade(lessonId: string, answers: Record<string, string>): GradeResult | undefined {
+  grade(lessonId: string, answers: Record<string, string>, language?: string): GradeResult | undefined {
     const lesson = this.lessons.get(lessonId);
     if (!lesson) return undefined;
+    // Answers are the same option ids in every language; only the explanation is shown in the learner's language.
+    const translated = language ? this.getLessonTranslation(lessonId, language) : undefined;
     const results = lesson.self_check.map((q) => {
       const correct = answers[q.id] === q.answer;
-      return correct ? { id: q.id, correct, explanation: q.explanation } : { id: q.id, correct };
+      const explanation = translated?.self_check.find((t) => t.id === q.id)?.explanation ?? q.explanation;
+      return correct ? { id: q.id, correct, explanation } : { id: q.id, correct };
     });
     const correct = results.filter((r) => r.correct).length;
     const total = results.length;

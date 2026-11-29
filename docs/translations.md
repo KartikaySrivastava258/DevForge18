@@ -63,4 +63,37 @@ A reviewer who has checked the text records their name and the date. The build r
 
 ## Lessons
 
-The lesson rules are written up with the lesson translation layer (below) once it is built.
+- **Files:**
+  - `content/translations/<language>/lessons/<track>/<lesson>.md` holds the lesson in that language.
+  - `content/translations/<language>/media/<track>/<name>.yaml` holds a figure's alt text, caption and, for a step-through, its title and step captions.
+  - Text inside the SVGs stays English. These are mostly names and short labels, and the translated alt text and step captions are the text alternative.
+- **Front matter:**
+  - The translation record: `lesson`, `track`, `language`, `status` (`machine-draft` or `reviewed`), `translated_by`, `translated_on`, `reviewed_by` and `reviewed_on`. The reviewer fields are required for `reviewed` and forbidden otherwise.
+  - `translates_version`: the English `content_version` the translation was made from.
+  - The translated `title`, `learning_objectives` (as many as in English) and `self_check`, which keeps the English question ids and option ids in order. Answers are not repeated: grading uses the English answer key.
+- **The same rules as English, plus exact copies** (`scripts/lib/translations.ts`; the build fails otherwise). The translation must keep the following exactly as in English:
+  - every code block, including run blocks and expected output, so the commands are still the ones CI executes;
+  - every inline code span, in any order;
+  - every link target, in any order;
+  - every figure, step-through and simulation, in order;
+  - the heading levels and the tables' shapes.
+
+  Headings get the English ids, so `#how-it-works` works in both languages. Prompts, explanations, objectives, the title, figure alt text and captions must be in the target script.
+- **When the English lesson changes:**
+  - A translation that still matches its structure is shown marked out of date, with a link to the English lesson.
+  - One that no longer matches is left out with a warning, and learners see the English lesson.
+  - English edits are never blocked by a translation.
+  - A figure translation records a `source_hash` of the English words. When they change, the figure shows its English words again (marked `lang="en"`) until the translation is updated.
+- **In the build's HTML:** a translated lesson's copy buttons, "Expected output", figure and simulation chrome are in its language (`scripts/lib/render-labels.ts`). Code is marked `lang="en"`.
+- **Not translated yet** (the English versions are shown, marked `lang="en"`):
+  - glossary toggletips: definitions quote the English lessons word for word;
+  - cheat sheets: generated from the English lesson;
+  - search;
+  - labs, quizzes, projects and simulations.
+- **API:**
+  - `GET /api/lessons/:id` lists `translations` (language, status, out of date).
+  - `GET /api/lessons/:id/translations/:language` returns the translated lesson, without answers.
+  - `POST /api/lessons/:id/check` takes `language` and explains correct answers in it.
+- **Tools:**
+  - `npm run translations -- status` prints coverage per track.
+  - `npm run translations -- figure <track>/<name>` prints a figure's English words and the `source_hash` to record.

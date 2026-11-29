@@ -1,4 +1,5 @@
 import { z } from "zod/v4";
+import { TRANSLATION_LANGUAGES } from "../../../shared/content-schema.ts";
 import type { Db } from "../db/database.ts";
 import { ok, noContent, readJson } from "../http/context.ts";
 import { HttpError, notFound } from "../http/errors.ts";
@@ -9,6 +10,8 @@ const CheckBody = z.object({
   answers: z
     .record(z.string().max(64), z.string().regex(/^[a-z]$/, "Answers are option letters."))
     .refine((a) => Object.keys(a).length <= 30, "Too many answers."),
+  /** The language the lesson was read in; explanations come back in it (v1.1). */
+  language: z.enum(TRANSLATION_LANGUAGES).optional(),
 });
 
 const BOOKMARK_TYPES = ["track", "lesson", "path"] as const;
@@ -64,12 +67,12 @@ export function registerLearningRoutes(router: Router, { db, content }: AppDeps)
   router.post("/api/lessons/:id/check", async (ctx) => {
     const lesson = content.getLesson(ctx.params.id ?? "");
     if (!lesson) throw notFound("Lesson");
-    const { answers } = await readJson(ctx, CheckBody);
+    const { answers, language } = await readJson(ctx, CheckBody);
     const missing = lesson.self_check.filter((q) => !(q.id in answers)).map((q) => q.id);
     if (missing.length > 0) {
       throw new HttpError(400, "validation_failed", "Answer every question before checking.", missing.map((id) => ({ field: id, message: "Not answered." })));
     }
-    const grade = content.grade(lesson.id, answers);
+    const grade = content.grade(lesson.id, answers, language);
     if (!grade) throw notFound("Lesson");
     if (!ctx.user) return ok({ ...grade, saved: false, progress: null });
 
