@@ -84,7 +84,9 @@ export function scanSource(file: string, source: string): Finding[] {
   const findings: Finding[] = [];
   const ignored = (node: ts.Node) => {
     const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-    return /i18n-ignore/.test(lines[line] ?? "") || /i18n-ignore-next-line/.test(lines[line - 1] ?? "");
+    // On the same line, or on the line before when that line is only the comment.
+    const previous = (lines[line - 1] ?? "").trim();
+    return /i18n-ignore/.test(lines[line] ?? "") || (/i18n-ignore/.test(previous) && /^(\/\/|\{?\/\*)/.test(previous));
   };
   const report = (node: ts.Node, text: string, why: string) => {
     if (ALLOWED.has(text.trim()) || ignored(node)) return;

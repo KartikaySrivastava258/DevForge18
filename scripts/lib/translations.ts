@@ -237,7 +237,11 @@ export function loadLessonTranslations(input: TranslationInput, errors: string[]
       for (const q of meta.self_check) for (const text of [q.prompt, q.explanation]) if (!script.test(text)) problems.push(`self_check ${q.id}: "${text.slice(0, 40)}" is not in ${lang}`);
       for (const o of meta.learning_objectives) if (!script.test(o)) problems.push(`learning objective "${o.slice(0, 40)}" is not in ${lang}`);
       if (!script.test(meta.title)) problems.push(`title "${meta.title}" is not in ${lang}`);
-      for (const img of mediaImages(split.body)) if (!script.test(img.alt) || (img.caption && !script.test(img.caption))) problems.push(`figure ${img.href}: its alt text and caption must be in ${lang}`);
+      // A figure written ![](media:…) with no alt text takes its words from the figure's translation file; words
+      // written inline must be in the target script.
+      for (const img of mediaImages(split.body)) {
+        if ((img.alt && !script.test(img.alt)) || (img.caption && !script.test(img.caption))) problems.push(`figure ${img.href}: its alt text and caption must be in ${lang}`);
+      }
       const englishWords = englishBody.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length;
       const scriptChars = (split.body.replace(/```[\s\S]*?```/g, " ").match(new RegExp(script.source, "g")) ?? []).length;
       if (scriptChars < englishWords) problems.push(`the body is mostly not in ${lang}`);
@@ -267,7 +271,7 @@ export function loadLessonTranslations(input: TranslationInput, errors: string[]
       });
       for (const p of rendered.problems) errors.push(`${rel}: ${p}`);
       // Figures written with ![alt](media:…) carry their translated words in the Markdown itself.
-      for (const href of structureOf(split.body).images) untranslated.delete(href.replace(/^media:/, "").replace(/\.svg$/, ""));
+      for (const img of mediaImages(split.body)) if (img.alt) untranslated.delete(img.href.replace(/^media:/, "").replace(/\.svg$/, ""));
       if (stale) warnings.push(`${rel}: translated from content_version ${meta.translates_version}; the English lesson is now ${english.content_version} — shown marked out of date`);
       for (const key of untranslated) if (!staleFigures.has(key)) warnings.push(`${rel}: figure ${key} has no ${lang} translation (content/translations/${lang}/media/${key}.yaml); its English words are shown`);
       out.push({

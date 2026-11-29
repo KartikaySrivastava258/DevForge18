@@ -40,6 +40,8 @@ export interface LessonSummary {
   order: number;
   level: Level;
   estimatedMinutes: number;
+  /** Present only when the lesson has been translated. */
+  translations?: { language: string; title: string; stale: boolean }[];
 }
 
 export interface TracksResponse {
@@ -132,8 +134,30 @@ export interface PublicLesson {
   contentVersion: number;
   verification: { method: "executed" | "pending" | "docs-checked"; details: string };
   selfCheck: { id: string; prompt: string; options: { id: string; text: string }[] }[];
+  /** Languages the lesson can also be read in. */
+  translations: { language: string; status: "machine-draft" | "reviewed"; stale: boolean }[];
   previous: LessonSummary | null;
   next: LessonSummary | null;
+}
+
+/** GET /api/lessons/:id/translations/:language (docs/translations.md). */
+export interface LessonTranslation {
+  lessonId: string;
+  language: string;
+  title: string;
+  learningObjectives: string[];
+  html: string;
+  toc: { id: string; text: string }[];
+  wordCount: number;
+  selfCheck: { id: string; prompt: string; options: { id: string; text: string }[] }[];
+  status: "machine-draft" | "reviewed";
+  translatedBy: string;
+  translatedOn: string;
+  reviewedBy: string | null;
+  reviewedOn: string | null;
+  translatesVersion: number;
+  stale: boolean;
+  untranslatedFigures: string[];
 }
 
 export interface GlossaryTerm {
