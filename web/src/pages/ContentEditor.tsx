@@ -3,10 +3,11 @@
  * the repository's default branch, edit it, check it against its schema, and
  * submit it as a pull request. Review and CI still decide what is published.
  */
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { ErrorState, Loading, NotAllowedState } from "../components/States.tsx";
 import { api, ApiError } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
+import { formatDateTime, rich, translate, translateServerMessage, useI18n, type MessageKey } from "../lib/i18n.tsx";
 import { navigate } from "../lib/router.tsx";
 import { useApi, useTitle } from "../lib/useApi.ts";
 
@@ -42,15 +43,33 @@ interface Submission {
   author?: string | null;
 }
 
-const CROSS_FILE_NOTE =
-  "Only this file is checked here. Checks that need other files — links between lessons, tracks and paths, figures, prerequisites — run in CI on the pull request.";
+/**
+ * The server's labels for the kinds of content file (server/src/cms/content-files.ts), as message keys; a kind
+ * the interface does not know keeps the server's English label.
+ */
+const KIND_LABEL: Record<string, MessageKey> = {
+  lesson: "editor.kindLesson",
+  lab: "editor.kindLab",
+  quiz: "editor.kindQuiz",
+  project: "editor.kindProject",
+  simulation: "editor.kindSimulation",
+  "case-study": "editor.kindCaseStudy",
+  capstone: "editor.kindCapstone",
+  architecture: "editor.kindArchitecture",
+  integration: "editor.kindIntegration",
+  path: "editor.kindPath",
+  track: "editor.kindTrack",
+  alternatives: "editor.kindAlternatives",
+};
+const kindLabel = (kind: string, fallback: string) => (KIND_LABEL[kind] ? translate(KIND_LABEL[kind]) : fallback);
+const strong = (text: ReactNode) => <strong>{text}</strong>;
+const code = (text: ReactNode) => <code>{text}</code>;
 
 function Problems({ errors }: { errors: string[] }) {
+  const { rich } = useI18n();
   return (
     <div className="notice notice--danger" role="alert">
-      <p>
-        <strong>{errors.length === 1 ? "1 problem" : `${errors.length} problems`} found.</strong> Fix {errors.length === 1 ? "it" : "them"}, then check again.
-      </p>
+      <p>{rich("editor.problemsFound", { count: errors.length, b: strong })}</p>
       <ul className="cms-errors">
         {errors.map((e) => (
           <li key={e}>{e}</li>
@@ -61,6 +80,7 @@ function Problems({ errors }: { errors: string[] }) {
 }
 
 function FilePicker({ kinds, onOpen, busy }: { kinds: CmsStatus["kinds"]; onOpen: (path: string) => void; busy: boolean }) {
+  const { t } = useI18n();
   const { data, error, loading, reload } = useApi<{ files: CmsFile[]; defaultBranch: string; truncated: boolean }>("/api/cms/files");
   const [kind, setKind] = useState("");
   const [filter, setFilter] = useState("");
@@ -74,35 +94,35 @@ function FilePicker({ kinds, onOpen, busy }: { kinds: CmsStatus["kinds"]; onOpen
   }, [shown, path]);
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading || !data) return <Loading label="Loading the list of content files" />;
-  const label = (k: string) => kinds.find((x) => x.kind === k)?.label ?? k;
+  if (loading || !data) return <Loading label={t("editor.loadingFiles")} />;
+  const label = (k: string) => kindLabel(k, kinds.find((x) => x.kind === k)?.label ?? k);
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         if (path) onOpen(path);
       }}
-      aria-label="Choose a content file"
+      aria-label={t("editor.chooseFile")}
     >
       <div className="filters">
         <div className="field">
-          <label htmlFor="cms-kind">Type</label>
+          <label htmlFor="cms-kind">{t("editor.type")}</label>
           <select id="cms-kind" className="select" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="">All types</option>
+            <option value="">{t("editor.allTypes")}</option>
             {kinds.map((k) => (
               <option key={k.kind} value={k.kind}>
-                {k.label}
+                {kindLabel(k.kind, k.label)}
               </option>
             ))}
           </select>
         </div>
         <div className="field">
-          <label htmlFor="cms-filter">Filter by path</label>
-          <input id="cms-filter" className="input" type="search" value={filter} maxLength={200} onChange={(e) => setFilter(e.target.value)} placeholder="e.g. git-first" />
+          <label htmlFor="cms-filter">{t("editor.filterByPath")}</label>
+          <input id="cms-filter" className="input" type="search" value={filter} maxLength={200} onChange={(e) => setFilter(e.target.value)} placeholder={t("editor.filterPlaceholder")} />
         </div>
       </div>
       <div className="field">
-        <label htmlFor="cms-file">File ({shown.length} of {data.files.length} on {data.defaultBranch})</label>
+        <label htmlFor="cms-file">{t("editor.fileCount", { shown: shown.length, total: data.files.length, branch: data.defaultBranch })}</label>
         <select id="cms-file" className="select" value={path} onChange={(e) => setPath(e.target.value)} disabled={shown.length === 0}>
           {shown.map((f) => (
             <option key={f.path} value={f.path}>
@@ -112,13 +132,14 @@ function FilePicker({ kinds, onOpen, busy }: { kinds: CmsStatus["kinds"]; onOpen
         </select>
       </div>
       <button type="submit" className="btn" disabled={!path || busy}>
-        Open file
+        {t("editor.openFile")}
       </button>
     </form>
   );
 }
 
 function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: number; onSubmitted: (s: Submission) => void }) {
+  const { t } = useI18n();
   const [content, setContent] = useState(file.content);
   const [title, setTitle] = useState("");
   const [note, setNote] = useState("");
@@ -136,7 +157,7 @@ function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: num
       setErrors(r.errors);
     } catch (err) {
       setErrors(null);
-      setMessage({ kind: "danger", text: err instanceof ApiError ? err.message : "The check failed. Try again." });
+      setMessage({ kind: "danger", text: err instanceof ApiError ? err.message : t("editor.checkFailed") });
     } finally {
       setBusy(false);
     }
@@ -158,7 +179,14 @@ function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: num
         setErrors(err.details.map((d) => d.message));
       } else {
         const field = err instanceof ApiError ? err.details.find((d) => d.field === "title" || d.field === "note") : undefined;
-        setMessage({ kind: "danger", text: field ? `${field.field === "title" ? "Title" : "Note"}: ${field.message}` : err instanceof ApiError ? err.message : "Submitting failed. Try again." });
+        setMessage({
+          kind: "danger",
+          text: field
+            ? t(field.field === "title" ? "editor.titleError" : "editor.noteError", { message: field.message })
+            : err instanceof ApiError
+              ? err.message
+              : t("editor.submitFailed"),
+        });
       }
     } finally {
       setBusy(false);
@@ -166,15 +194,15 @@ function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: num
   };
 
   return (
-    <form onSubmit={submit} aria-label="Edit the file" noValidate>
+    <form onSubmit={submit} aria-label={t("editor.editFile")} noValidate>
       <h2 id="edit-h">
-        Editing <code>{file.path}</code>
+        {rich("editor.editing", { path: file.path, code })}
       </h2>
       <p className="muted small">
-        {file.label}. This copy comes from the <strong>{file.defaultBranch}</strong> branch of the repository, not from the version this site was built from.
+        {rich("editor.copyFrom", { label: kindLabel(file.kind, file.label), branch: file.defaultBranch, b: strong })}
       </p>
       <div className="field">
-        <label htmlFor="cms-content">File content</label>
+        <label htmlFor="cms-content">{t("editor.fileContent")}</label>
         <textarea
           id="cms-content"
           className="cms-editor"
@@ -188,12 +216,12 @@ function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: num
           }}
         />
         <p className="field__hint" id="cms-content-hint">
-          {(bytes / 1024).toFixed(1)} KB of {maxBytes / 1024} KB. {file.path.endsWith(".md") ? "YAML front matter between the --- lines, then Markdown." : "YAML."}
+          {t(file.path.endsWith(".md") ? "editor.sizeHintMarkdown" : "editor.sizeHintYaml", { size: (bytes / 1024).toFixed(1), max: maxBytes / 1024 })}
         </p>
       </div>
       <div className="adr__actions">
         <button type="button" className="btn" disabled={busy} onClick={() => void check()}>
-          Check for errors
+          {t("editor.checkErrors")}
         </button>
       </div>
       <div aria-live="polite">
@@ -201,19 +229,19 @@ function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: num
         {errors && errors.length === 0 ? (
           <div className="notice notice--ok" role="status">
             <p>
-              <strong>No problems found in this file.</strong> {CROSS_FILE_NOTE}
+              <strong>{t("editor.noProblems")}</strong> {t("editor.crossFileNote")}
             </p>
           </div>
         ) : null}
       </div>
 
-      <h2>Submit for review</h2>
+      <h2>{t("editor.submitForReview")}</h2>
       <div className="field">
-        <label htmlFor="cms-title">Title of the change</label>
-        <input id="cms-title" className="input" value={title} maxLength={120} required onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Clarify the staging-area explanation" />
+        <label htmlFor="cms-title">{t("editor.titleOfChange")}</label>
+        <input id="cms-title" className="input" value={title} maxLength={120} required onChange={(e) => setTitle(e.target.value)} placeholder={t("editor.titlePlaceholder")} />
       </div>
       <div className="field">
-        <label htmlFor="cms-note">Note for reviewers (optional)</label>
+        <label htmlFor="cms-note">{t("editor.noteForReviewers")}</label>
         <textarea id="cms-note" className="input cms-note" rows={3} maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       {message ? (
@@ -223,15 +251,16 @@ function Editor({ file, maxBytes, onSubmitted }: { file: OpenFile; maxBytes: num
       ) : null}
       <div className="adr__actions">
         <button type="submit" className="btn btn--primary" disabled={busy || !changed || title.trim().length < 5}>
-          {busy ? "Working…" : "Open pull request"}
+          {busy ? t("editor.working") : t("editor.openPullRequest")}
         </button>
-        {!changed ? <span className="muted small">Make a change to submit it.</span> : null}
+        {!changed ? <span className="muted small">{t("editor.makeAChange")}</span> : null}
       </div>
     </form>
   );
 }
 
 function Submissions({ version, admin }: { version: number; admin: boolean }) {
+  const { t } = useI18n();
   const { data, error, reload } = useApi<{ submissions: Submission[] }>("/api/cms/submissions");
   useEffect(() => {
     if (version > 0) reload();
@@ -240,15 +269,15 @@ function Submissions({ version, admin }: { version: number; admin: boolean }) {
   if (!data || data.submissions.length === 0) return null;
   return (
     <section aria-labelledby="subs-h">
-      <h2 id="subs-h">{admin ? "Recent pull requests from the editor" : "Your recent pull requests"}</h2>
+      <h2 id="subs-h">{admin ? t("editor.recentAll") : t("editor.recentMine")}</h2>
       <div className="table-wrap admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
-              <th scope="col">Pull request</th>
-              <th scope="col">File</th>
-              {admin ? <th scope="col">Author</th> : null}
-              <th scope="col">Opened</th>
+              <th scope="col">{t("editor.colPullRequest")}</th>
+              <th scope="col">{t("editor.colFile")}</th>
+              {admin ? <th scope="col">{t("editor.colAuthor")}</th> : null}
+              <th scope="col">{t("editor.colOpened")}</th>
             </tr>
           </thead>
           <tbody>
@@ -262,8 +291,8 @@ function Submissions({ version, admin }: { version: number; admin: boolean }) {
                 <td>
                   <code>{s.path}</code>
                 </td>
-                {admin ? <td>{s.author ?? "deleted account"}</td> : null}
-                <td>{new Date(s.createdAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</td>
+                {admin ? <td>{s.author ?? t("editor.deletedAccount")}</td> : null}
+                <td>{formatDateTime(s.createdAt)}</td>
               </tr>
             ))}
           </tbody>
@@ -274,7 +303,8 @@ function Submissions({ version, admin }: { version: number; admin: boolean }) {
 }
 
 export function ContentEditorPage() {
-  useTitle("Edit content");
+  const { t } = useI18n();
+  useTitle(t("editor.title"));
   const { user } = useAuth();
   const staff = user?.role === "faculty" || user?.role === "admin";
   const status = useApi<CmsStatus>(staff ? "/api/cms/status" : null);
@@ -288,9 +318,9 @@ export function ContentEditorPage() {
   }, [user]);
 
   if (!user) return <div className="page"><Loading /></div>;
-  if (!staff) return <div className="page"><NotAllowedState message="The content editor is for faculty and administrators." /></div>;
+  if (!staff) return <div className="page"><NotAllowedState message={t("editor.notAllowed")} /></div>;
   if (status.error) return <div className="page"><ErrorState error={status.error} onRetry={status.reload} /></div>;
-  if (!status.data) return <div className="page"><Loading label="Loading the content editor" /></div>;
+  if (!status.data) return <div className="page"><Loading label={t("editor.loadingEditor")} /></div>;
   const s = status.data;
 
   const open = async (path: string) => {
@@ -300,7 +330,7 @@ export function ContentEditorPage() {
     try {
       setFile(await api<OpenFile>(`/api/cms/file?path=${encodeURIComponent(path)}`));
     } catch (err) {
-      setOpenError(err instanceof ApiError ? err.message : "The file could not be opened.");
+      setOpenError(err instanceof ApiError ? err.message : t("editor.openFailed"));
     } finally {
       setOpening(false);
     }
@@ -308,21 +338,20 @@ export function ContentEditorPage() {
 
   return (
     <div className="page page--narrow">
-      <h1>Edit content</h1>
+      <h1>{t("editor.title")}</h1>
       <p className="lede">
-        Change a lesson, lab, quiz, project or case study without using Git. Your edit becomes a pull request: a maintainer reviews it and CI runs every check
-        before it is published. Nothing on this site changes until the pull request is merged and the site is rebuilt.
+        {t("editor.lede")}
       </p>
       {!s.enabled ? (
         <div className="notice notice--warn" role="status">
           <p>
-            <strong>The content editor is turned off on this server.</strong> {s.reason}
+            <strong>{t("editor.turnedOff")}</strong> {s.reason ? translateServerMessage(s.reason) : null}
           </p>
         </div>
       ) : (
         <>
           <p className="muted small">
-            Repository: <code>{s.repository}</code>. {CROSS_FILE_NOTE}
+            {rich("editor.repository", { repository: s.repository ?? "", code })} {t("editor.crossFileNote")}
           </p>
           <FilePicker kinds={s.kinds} onOpen={(p) => void open(p)} busy={opening} />
           {openError ? (
@@ -333,11 +362,17 @@ export function ContentEditorPage() {
           {done ? (
             <div className="notice notice--ok" role="status">
               <p>
-                <strong>Pull request #{done.prNumber} opened</strong> on branch <code>{done.branch}</code>.{" "}
-                <a href={done.prUrl} target="_blank" rel="noreferrer">
-                  View it on GitHub
-                </a>
-                . Reviewers and CI take it from here.
+                {rich("editor.pullRequestOpened", {
+                  number: String(done.prNumber),
+                  branch: done.branch,
+                  b: strong,
+                  code,
+                  link: (text) => (
+                    <a href={done.prUrl} target="_blank" rel="noreferrer">
+                      {text}
+                    </a>
+                  ),
+                })}
               </p>
             </div>
           ) : null}
