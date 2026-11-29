@@ -37,7 +37,9 @@ async function englishOutsideLangEn(page: Page): Promise<string[]> {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       const text = (n.textContent ?? "").replace(/\s+/g, " ").trim();
       const el = n.parentElement;
-      if (!text || !el || /[ऀ-ॿ]/.test(text)) continue;
+      // An English name or term inside a Hindi sentence is intended: judge the sentence, not the phrase.
+      const block = el?.closest("p, li, h1, h2, h3, h4, h5, h6, td, th, dt, dd, label, button, a, figcaption, legend, summary, caption, option") ?? el;
+      if (!text || !el || /[\u0900-\u097F]/.test(block?.textContent ?? "")) continue;
       if (el.closest('[lang="en"], code, pre, kbd, samp, svg, script, style, [aria-hidden="true"]')) continue;
       if (el.closest("[hidden]") || el.getClientRects().length === 0) continue;
       const words = text.match(/[A-Za-z][A-Za-z'’-]+/g) ?? [];
@@ -131,6 +133,47 @@ describe("Hindi interface", () => {
     await page.getByRole("link", { name: "ट्रैक" }).first().waitFor();
     assert.ok(await page.getByRole("navigation", { name: "मुख्य" }).getByRole("button", { name: "English" }).isVisible());
     await audit(page, "lesson at phone width with the menu open");
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  it("shows a translated lesson in Hindi, labelled as a draft, with English one click away", async () => {
+    const { page, context, problems } = await hindiPage(h);
+    await page.goto("/tracks/docker/lessons/docker-images-vs-containers");
+    await page.locator("main h1").waitFor();
+    assert.equal(await page.locator("main h1").textContent(), "इमेज और कंटेनर");
+    assert.equal(await page.locator("main h1").getAttribute("lang"), null, "Hindi text is in the page's language");
+    assert.match((await page.locator(".translation-notice").textContent()) ?? "", /मशीन से किया गया है/);
+    assert.equal(await page.locator("article pre").first().getAttribute("lang"), "en", "code is marked English");
+    assert.equal(await page.locator("#how-it-works").count(), 1, "headings keep the English ids");
+    assert.match((await page.locator(".step-diagram__all li").first().textContent()) ?? "", DEVANAGARI, "step captions are Hindi");
+    assert.deepEqual(await englishOutsideLangEn(page), []);
+    await audit(page, "Hindi lesson");
+
+    // The self-check: the same answers, explained in Hindi.
+    for (const [q, option] of [["shared-writes", "b"], ["stop-vs-remove", "a"], ["rebuild-running", "b"], ["latest-tag", "b"]] as const) {
+      await page.locator(`input[name="${q}"][value="${option}"]`).check();
+    }
+    await page.locator("form.check button[type=submit]").click();
+    await page.getByText(/इमेज की लेयर केवल पढ़ने के लिए/).waitFor();
+
+    await page.getByRole("button", { name: "मूल अंग्रेज़ी पाठ पढ़ें" }).click();
+    await page.locator("main h1", { hasText: "Images vs Containers" }).waitFor();
+    assert.equal(await page.locator("main h1").getAttribute("lang"), "en");
+    await page.getByRole("button", { name: "हिंदी में पढ़ें" }).click();
+    await page.locator("main h1", { hasText: "इमेज और कंटेनर" }).waitFor();
+    assert.deepEqual(problems, []);
+    await context.close();
+  });
+
+  it("shows an untranslated lesson in English, marked lang=\"en\", with a note in Hindi", async () => {
+    const { page, context, problems } = await hindiPage(h);
+    await page.goto("/tracks/airflow/lessons/airflow-dags-and-tasks");
+    await page.locator("main h1").waitFor();
+    assert.match((await page.locator(".translation-notice").textContent()) ?? "", /अभी हिंदी में उपलब्ध नहीं है/);
+    assert.equal(await page.locator("main h1").getAttribute("lang"), "en");
+    assert.deepEqual(await englishOutsideLangEn(page), []);
+    await audit(page, "English lesson in the Hindi interface");
     assert.deepEqual(problems, []);
     await context.close();
   });

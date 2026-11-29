@@ -13,18 +13,43 @@ import { LevelTag } from "../components/Tags.tsx";
 import { api } from "../lib/api.ts";
 import { useAuth } from "../lib/auth.tsx";
 import { formatDate } from "../lib/format.ts";
-import { useI18n } from "../lib/i18n.tsx";
+import { LOCALES, useI18n } from "../lib/i18n.tsx";
 import { ArticleBody, useArticleClick } from "../lib/article.tsx";
 import { Link } from "../lib/router.tsx";
-import type { LessonResponse } from "../lib/types.ts";
+import type { LessonResponse, LessonSummary, LessonTranslation } from "../lib/types.ts";
 import { useApi, useTitle } from "../lib/useApi.ts";
 import { useScrollSpy } from "../lib/useScrollSpy.ts";
 import { ResourceItem } from "./Track.tsx";
 
+/** A neighbouring lesson's title: in the interface's language when that lesson has been translated. */
+function SummaryTitle({ summary }: { summary: LessonSummary }) {
+  const { locale, contentLang } = useI18n();
+  const translated = summary.translations?.find((x) => x.language === locale);
+  return translated ? <span>{translated.title}</span> : <span lang={contentLang}>{summary.title}</span>;
+}
+
 export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonId: string }) {
-  const { t, contentLang } = useI18n();
+  const { t, locale, contentLang: interfaceContentLang } = useI18n();
   const { user } = useAuth();
-  const { data, error, loading, reload } = useApi<LessonResponse>(`/api/lessons/${encodeURIComponent(lessonId)}`, { cache: true });
+  const { data: english, error, loading, reload } = useApi<LessonResponse>(`/api/lessons/${encodeURIComponent(lessonId)}`, { cache: true });
+  // A translated lesson in the interface's language (docs/translations.md); the learner can switch to English.
+  const [readEnglish, setReadEnglish] = useState(false);
+  const available = locale !== "en" && Boolean(english?.lesson.translations.some((x) => x.language === locale));
+  const translated = useApi<{ translation: LessonTranslation }>(
+    available && !readEnglish ? `/api/lessons/${encodeURIComponent(lessonId)}/translations/${locale}` : null,
+    { cache: true },
+  );
+  const translation = available && !readEnglish ? translated.data?.translation : undefined;
+  const data: LessonResponse | undefined =
+    english && translation
+      ? {
+          ...english,
+          lesson: { ...english.lesson, title: translation.title, learningObjectives: translation.learningObjectives, html: translation.html, toc: translation.toc, selfCheck: translation.selfCheck },
+        }
+      : english;
+  /** The lesson text is in the interface's language when it is a translation, otherwise English. */
+  const contentLang = translation ? undefined : interfaceContentLang;
+  const languageName = LOCALES.find((l) => l.code === locale)?.name ?? locale;
   const [announce, setAnnounce] = useState("");
   const started = useRef<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -42,7 +67,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
   }, [user, data]);
 
   // Step-through diagrams arrive as static HTML; give each one its controls.
-  const loadedLessonId = data?.lesson.id;
+  const loadedLessonId = data ? `${data.lesson.id}:${translation ? locale : "en"}` : undefined;
   useEffect(() => {
     setDiagrams(Array.from(bodyRef.current?.querySelectorAll<HTMLElement>("[data-step-diagram]") ?? []));
     const sims = Array.from(bodyRef.current?.querySelectorAll<HTMLElement>("[data-simulation]") ?? []);
@@ -53,7 +78,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
   const onArticleClick = useArticleClick(setAnnounce);
 
   if (error) return <div className="page"><ErrorState error={error} onRetry={reload} /></div>;
-  if (loading || !data) return <div className="page"><Loading label={t("lesson.loading")} /></div>;
+  if (loading || !data || (available && !readEnglish && translated.loading)) return <div className="page"><Loading label={t("lesson.loading")} /></div>;
   const { lesson, track } = data;
   if (lesson.track !== trackSlug) return <div className="page"><NotFoundState /></div>;
 
@@ -97,6 +122,30 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
             </div>
           </header>
 
+          {locale !== "en" ? (
+            <aside className="translation-notice" aria-label={t("lesson.translationNote")}>
+              {translation ? (
+                <>
+                  <p>
+                    {translation.status === "reviewed" && translation.reviewedBy && translation.reviewedOn
+                      ? t("lesson.translationReviewed", { name: translation.reviewedBy, date: formatDate(translation.reviewedOn) })
+                      : t("lesson.translationDraft")}
+                  </p>
+                  {translation.stale ? <p>{t("lesson.translationStale")}</p> : null}
+                  <button type="button" className="btn btn--small" onClick={() => setReadEnglish(true)}>
+                    {t("lesson.readEnglish")}
+                  </button>
+                </>
+              ) : available ? (
+                <button type="button" className="btn btn--small" onClick={() => setReadEnglish(false)}>
+                  {t("lesson.readTranslation", { language: languageName })}
+                </button>
+              ) : (
+                <p>{t("lesson.notTranslated")}</p>
+              )}
+            </aside>
+          ) : null}
+
           <p className={`verified verified--${lesson.verification.method}`}>
             <strong>
               {lesson.verification.method === "executed"
@@ -105,7 +154,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
                   ? t("lesson.verifiedPending")
                   : t("lesson.verifiedDocs")}
             </strong>{" "}
-            <span lang={contentLang}>{lesson.verification.details}</span>
+            <span lang={interfaceContentLang}>{lesson.verification.details}</span>
           </p>
 
           <section className="objectives" aria-labelledby="objectives-h">
@@ -134,7 +183,7 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
 
           <LessonVideos videos={lesson.videos} />
 
-          <SelfCheck lesson={lesson} />
+          <SelfCheck key={translation ? locale : "en"} lesson={lesson} language={translation ? locale : undefined} />
 
           <LessonNotes lessonId={lesson.id} />
 
@@ -151,18 +200,18 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
             {lesson.previous ? (
               <Link to={`/tracks/${lesson.track}/lessons/${lesson.previous.id}`}>
                 <small>{t("lesson.previous")}</small>
-                <span lang={contentLang}>{lesson.previous.title}</span>
+                <SummaryTitle summary={lesson.previous} />
               </Link>
             ) : (
               <Link to={`/tracks/${lesson.track}`}>
                 <small>{t("lesson.backToTrack")}</small>
-                <span lang={contentLang}>{track?.shortTitle}</span>
+                <span lang={interfaceContentLang}>{track?.shortTitle}</span>
               </Link>
             )}
             {lesson.next ? (
               <Link to={`/tracks/${lesson.track}/lessons/${lesson.next.id}`}>
                 <small>{t("lesson.next")}</small>
-                <span lang={contentLang}>{lesson.next.title}</span>
+                <SummaryTitle summary={lesson.next} />
               </Link>
             ) : (
               <Link to={`/tracks/${lesson.track}#curriculum`}>

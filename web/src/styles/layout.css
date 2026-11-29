@@ -76,3 +76,12 @@ main:focus { outline: none; }
   .nav .btn.lang-switch--menu { display: inline-flex; align-self: flex-start; margin-top: var(--space-2); }
 }
 .site-footer .translation-note { flex-basis: 100%; color: var(--muted); }
+
+/* A translated lesson's notice (web/src/pages/Lesson.tsx). */
+.translation-notice { max-width: var(--measure); margin: 0 0 var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: var(--radius-s); background: var(--panel); }
+.translation-notice p { margin: 0 0 var(--space-2); }
+.translation-notice p:last-child { margin-bottom: 0; }
+/* Header buttons never wrap (a longer Hindi label would push the header wider than a phone). */
+.header-actions .btn { white-space: nowrap; }
+/* A fieldset grows to fit wide content by default (min-inline-size: min-content); quiz output then widened the page. */
+fieldset { min-inline-size: 0; }

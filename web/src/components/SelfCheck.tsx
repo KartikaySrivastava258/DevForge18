@@ -8,10 +8,15 @@ import type { CheckResponse, PublicLesson } from "../lib/types.ts";
 /** An error kept as data, so it is shown in the language chosen when it is shown. */
 type CheckError = { kind: "unanswered"; left: number } | { kind: "failed" } | { kind: "server"; message: string };
 
-export function SelfCheck({ lesson, onCompleted }: { lesson: PublicLesson; onCompleted?: () => void }) {
+/**
+ * `language`: the language the lesson is shown in when it is a translation. Its questions are then in the page's
+ * language (no lang="en"), and the server explains correct answers in it.
+ */
+export function SelfCheck({ lesson, onCompleted, language }: { lesson: PublicLesson; onCompleted?: () => void; language?: string | undefined }) {
   const { user } = useAuth();
   const { pathname } = useLocation();
-  const { t, rich, contentLang } = useI18n();
+  const { t, rich, contentLang: interfaceContentLang } = useI18n();
+  const contentLang = language ? undefined : interfaceContentLang;
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [result, setResult] = useState<CheckResponse | null>(null);
   const [error, setError] = useState<CheckError | null>(null);
@@ -27,7 +32,7 @@ export function SelfCheck({ lesson, onCompleted }: { lesson: PublicLesson; onCom
     setBusy(true);
     setError(null);
     try {
-      const r = await api<CheckResponse>(`/api/lessons/${lesson.id}/check`, { method: "POST", body: { answers } });
+      const r = await api<CheckResponse>(`/api/lessons/${lesson.id}/check`, { method: "POST", body: language ? { answers, language } : { answers } });
       setResult(r);
       if (r.passed && r.saved) onCompleted?.();
     } catch (err) {
