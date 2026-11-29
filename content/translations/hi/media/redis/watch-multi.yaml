@@ -1,0 +1,14 @@
+figure: redis/watch-multi
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'ee8471f44940'
+title: 'दो क्लाइंट और आख़िरी सीट'
+alt: 'क्लाइंट A, key seats:NW301 वाला Redis, और क्लाइंट B। क्लाइंट A WATCH seats:NW301 और GET चलाता है, जो 1 लौटाता है। फिर क्लाइंट B DECR seats:NW301 चलाता है, जो 0 लौटाता है, इसलिए A के WATCH के बाद से key बदल चुकी है। क्लाइंट A MULTI और DECR seats:NW301 चलाता है, जिसका जवाब QUEUED आता है। जब A EXEC चलाता है, तो जवाब nil होता है: कुछ नहीं चलता, और seats 0 पर ही रहती है।'
+caption: 'WATCH, EXEC को एक जाँच में बदल देता है: अगर किसी ने watch की गई key बदली हो, तो ट्रांज़ैक्शन में से कुछ भी नहीं चलता।'
+steps:
+  - 'क्लाइंट A आख़िरी सीट चाहता है। वह MULTI से पहले WATCH seats:NW301 चलाता है, फिर गिनती पढ़ता है: 1।'
+  - 'इस बीच क्लाइंट B DECR seats:NW301 से सीट ले लेता है, जो 0 लौटाता है। A के WATCH के बाद से watch की गई key बदल चुकी है।'
+  - 'क्लाइंट A MULTI चलाता है, जिससे कमांड कतार में रखी जाने लगती हैं: DECR seats:NW301 चलने के बजाय QUEUED जवाब देता है।'
+  - 'जब A EXEC चलाता है, तो Redis देखता है कि watch की गई key बदल चुकी है और एक null जवाब, (nil), लौटाता है: A का DECR कभी नहीं चलता, और गिनती -1 पर नहीं जाती। अब एक असली क्लाइंट दोबारा पढ़ता है, 0 देखता है, और अपने यूज़र को बताता है कि कोर्स भर चुका है।'

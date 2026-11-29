@@ -1,0 +1,8 @@
+figure: redis/fixed-window
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'f14dbfc85477'
+alt: 'एक अनुरोध INCR ratelimit:asha चलाता है, जो एक गिनती लौटाता है। अगर गिनती 1 है, तो EXPIRE ratelimit:asha 60 एक 60 सेकंड की विंडो शुरू करता है। अगर गिनती 3 या उससे कम है, तो अनुरोध की अनुमति मिलती है। अगर वह 3 से ज़्यादा है, तो अनुरोध 429 Too Many Requests के साथ अस्वीकार कर दिया जाता है।'
+caption: 'एक fixed-window rate limiter: हर यूज़र के लिए एक काउंटर, जो अपनी विंडो एक्सपायर होने पर गायब हो जाता है।'

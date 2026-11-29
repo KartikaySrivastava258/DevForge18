@@ -1,0 +1,8 @@
+figure: redis/data-types
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '38dec99a0675'
+alt: 'छह Redis keys की एक तालिका। greeting एक string है, जिसमें Hello, Redis है। page:views एक string है, जिसमें 12 है, और INCR इसे संख्या मानता है। student:1 एक hash है, जिसमें name, email और year फ़ील्ड हैं। jobs एक क्रमबद्ध list है, जिसमें एक जॉब है। course:CS101:students अद्वितीय सदस्यों asha और meera का एक set है। quiz:leaderboard स्कोर के क्रम में रखा गया एक sorted set है: ravi 92, asha 88, meera 85।'
+caption: 'हर वैल्यू एक key के अंतर्गत रहती है, और हर key एक ही type रखती है, जिसकी अपनी कमांड होती हैं।'

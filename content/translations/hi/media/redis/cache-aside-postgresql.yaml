@@ -1,0 +1,15 @@
+figure: redis/cache-aside-postgresql
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '79cc1d750555'
+title: 'PostgreSQL के साथ cache-aside: रीड, write, विफलता'
+alt: 'एप्लिकेशन पहले Redis से key course:CS101 पढ़ता है (चरण 1)। miss होने पर वह PostgreSQL की courses तालिका से, जो सत्य का स्रोत है, row select करता है (चरण 2), और उसकी एक प्रति 60 सेकंड के TTL के साथ Redis में सहेजता है (चरण 3)। एक अलग write path एक ट्रांज़ैक्शन में PostgreSQL को अपडेट करता है और फिर कैश की गई key मिटा देता है।'
+caption: 'Cache-aside: Redis प्रतियाँ रखता है; PostgreSQL सत्य रखता है; हर write उस प्रति को हटा देता है जिसे वह पुराना कर देता है।'
+steps:
+  - 'रीड Redis में GET course:<code> से शुरू होती है। hit होने पर एप्लिकेशन Redis से जवाब देता है; यहाँ key मौजूद नहीं है, इसलिए यह miss है।'
+  - 'miss होने पर एप्लिकेशन PostgreSQL से, जो सत्य का स्रोत है, कोर्स select करता है।'
+  - 'फिर वह SET course:<code> <json> EX 60 से, यानी 60 सेकंड के TTL के साथ, Redis में एक प्रति सहेजता है, और जवाब देता है।'
+  - 'एक write ट्रांज़ैक्शन में PostgreSQL को बदलता है; commit के बाद DEL course:<code> प्रति को हटा देता है, इसलिए अगली रीड miss होती है और नई वैल्यू लोड करती है। हर प्रति वैसे भी एक्सपायर होती है, जिससे यह सीमित रहता है कि अमान्य करना (invalidation) छूट जाने पर पुराना डेटा कितने समय तक दिया जा सकता है।'
+  - 'अगर Redis क्लाइंट के छोटे socket timeout के भीतर जवाब नहीं देता, तो रीड सीधे PostgreSQL पर जाती है।'

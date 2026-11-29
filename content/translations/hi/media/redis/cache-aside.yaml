@@ -1,0 +1,14 @@
+figure: redis/cache-aside
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '0d5b8535f63d'
+title: 'एक cache-aside रीड: hit और miss'
+alt: 'एक ऐप, Redis और एक डेटाबेस। ऐप Redis को GET key भेजता है। hit होने पर Redis कैश की गई वैल्यू लौटाता है। miss होने पर Redis nil लौटाता है, ऐप डेटाबेस से वैल्यू लोड करता है, और फिर उसे SET key value EX 60 से Redis में सहेजता है।'
+caption: 'Cache-aside: ऐप पहले कैश जाँचता है और miss होने पर उसे भरता है।'
+steps:
+  - 'हर रीड कैश से शुरू होती है: ऐप GET key से Redis से key माँगता है।'
+  - 'Hit: Redis के पास वैल्यू है, इसलिए ऐप डेटाबेस को छुए बिना उसे तुरंत इस्तेमाल करता है।'
+  - 'Miss: Redis (nil) जवाब देता है। ऐप वैल्यू डेटाबेस से लोड करता है, जो सत्य का स्रोत (source of truth) बना रहता है।'
+  - 'ऐप वैल्यू को एक्सपायरी के साथ Redis में सहेजता है, SET key value EX 60, ताकि अगले 60 सेकंड की रीड hit हों। एक्सपायरी यह सीमित करती है कि प्रति कितनी पुरानी (stale) हो सकती है।'

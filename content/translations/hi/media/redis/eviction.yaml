@@ -1,0 +1,14 @@
+figure: redis/eviction
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '9abfe6216c1f'
+title: 'मेमोरी की सीमा पर एक नई key'
+alt: 'तीन कॉलम, हर एक में एक Redis इंस्टेंस, जिसकी मेमोरी चार keys से भरी हुई है, जब SET page:5 आता है। noeviction के साथ write एक OOM त्रुटि के साथ अस्वीकार हो जाता है। allkeys-lru के साथ page:1, जो सबसे कम हाल में इस्तेमाल हुई key है, हटा दी जाती है और write सफल होता है। volatile-lru के साथ केवल temp:1, जो TTL वाली इकलौती key है, हटाई जा सकती है; बिना TTL वाली keys कभी नहीं चुनी जातीं।'
+caption: 'सीमा पर: noeviction writes अस्वीकार करता है, allkeys-lru सबसे कम हाल में इस्तेमाल हुई key हटाता है, और volatile policies केवल TTL वाली keys हटाती हैं।'
+steps:
+  - 'maxmemory सीमा तय करता है। जब SET page:5 आता है, तब इनमें से हर सर्वर चार keys से भरा हुआ है; आगे क्या होगा, यह eviction policy तय करती है।'
+  - 'noeviction हर key को रखता है और नया डेटा सहेजने वाली कमांड के लिए त्रुटि लौटाता है: SET page:5 एक OOM त्रुटि के साथ अस्वीकार हो जाता है। रीड अब भी काम करती हैं।'
+  - 'allkeys-lru सबसे कम हाल में इस्तेमाल हुई key, page:1, को हटाता है, और write सफल होता है। LRU अनुमानित है: Redis कुछ keys का नमूना लेता है (maxmemory-samples, डिफ़ॉल्ट 5) और उनमें से सबसे कम हाल में इस्तेमाल हुई key को हटाता है।'
+  - 'volatile-lru केवल TTL वाली keys पर विचार करता है, इसलिए temp:1 हटाई जाती है और बिना TTL वाली keys कभी नहीं चुनी जातीं। अगर किसी key पर TTL न होता, तो यह noeviction की तरह व्यवहार करता।'

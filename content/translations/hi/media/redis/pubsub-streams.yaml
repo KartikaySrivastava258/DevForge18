@@ -1,0 +1,15 @@
+figure: redis/pubsub-streams
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '7ae026c21c84'
+title: 'चैनल पर एक संदेश, stream में एक एंट्री'
+alt: 'दो पैनल। Pub/Sub: एक publisher चैनल news पर प्रकाशित करता है; पहले से subscribe किए हुए listeners A और B उसे पाते हैं; बाद में जुड़ने वाला listener उसे नहीं पाता; कुछ भी सहेजा नहीं जाता, इसलिए डिलीवरी at most once होती है। Stream: एंट्री 1-0, 2-0, 3-0, 4-0 stream orders के अंत में जोड़ी जाती हैं; consumer group shipping ने 3-0 तक पढ़ लिया है और एक एंट्री pending है; दूसरा group, analytics, स्वतंत्र रूप से शुरुआत से पढ़ता है। एंट्री बनी रहती हैं, हर group की अपनी स्थिति होती है, और बिना पुष्टि वाली एंट्री फिर से claim की जा सकती हैं।'
+caption: 'ऐसी लाइव सूचनाओं के लिए Pub/Sub इस्तेमाल करें जो छूट सकती हैं; जब हर संदेश को प्रोसेस करना ज़रूरी हो, क्रैश के बाद भी, तो stream इस्तेमाल करें।'
+steps:
+  - 'SUBSCRIBE news सुनना शुरू करता है। PUBLISH news संदेश को मौजूदा subscribers, listeners A और B, को भेजता है और लौटाता है कि कितनों ने उसे पाया।'
+  - 'जो listener बाद में subscribe करता है, उसे वह संदेश कभी नहीं मिलता: कुछ भी सहेजा नहीं जाता, इसलिए डिलीवरी at most once होती है।'
+  - 'Stream अपनी एंट्री सहेजता है। XADD orders अंत में एक एंट्री जोड़ता है; ID समय के साथ बढ़ती हैं (* से Redis घड़ी के आधार पर एक ID चुनता है)।'
+  - 'XGROUP CREATE एक consumer group बनाता है। XREADGROUP … > group shipping के हर consumer को नई एंट्री देता है, और group हर एंट्री को XACK तक अपनी pending entries list में दर्ज रखता है। Shipping ने 3-0 तक पढ़ लिया है, और एक एंट्री pending है।'
+  - 'एंट्री बनी रहती हैं, और हर group की अपनी स्थिति होती है: group analytics उसी stream को शुरुआत से पढ़ता है। XPENDING बिना पुष्टि वाली एंट्री की सूची देता है, और XAUTOCLAIM (या XCLAIM) बहुत देर से इंतज़ार कर रही एंट्री को किसी दूसरे consumer को सौंप देता है।'
