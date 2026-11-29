@@ -1,0 +1,14 @@
+figure: docker/mounts
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'cedd9a3a69ec'
+title: 'कंटेनर का डेटा कहाँ जाता है'
+alt: 'डेटा लिखने की तीन जगहों वाला एक कंटेनर। उसकी writable layer की फ़ाइलें, जैसे /notes.txt, docker rm से मिट जाती हैं। /data पर माउंट किया गया वॉल्यूम Docker द्वारा संभाले जाने वाले वॉल्यूम notes-data में रखा जाता है। /usr/share/nginx/html पर एक bind mount आपके कंप्यूटर का ./site फ़ोल्डर read-only रूप में दिखाता है।'
+caption: 'कंटेनर के साथ केवल writable layer गायब होती है। वॉल्यूम और bind mount डेटा को उसके बाहर रखते हैं।'
+steps:
+  - 'एक कंटेनर /notes.txt को अपनी writable layer में लिखता है।'
+  - 'docker rm कंटेनर को और उसके साथ उसकी writable layer को मिटा देता है। नया कंटेनर साफ़ इमेज से शुरू होता है, इसलिए फ़ाइल गायब है।'
+  - '-v notes-data:/data named volume notes-data को /data पर माउंट करता है। कंटेनर वहाँ जो लिखता है, वह Docker द्वारा संभाले जाने वाले वॉल्यूम में रहता है, और कंटेनर हटाने से उसके named volume कभी नहीं हटते।'
+  - '-v "$PWD/site":/usr/share/nginx/html:ro आपके कंप्यूटर का site फ़ोल्डर read-only माउंट करता है। आप अपने कंप्यूटर पर जो बदलाव करते हैं, वे बिना दोबारा बिल्ड किए कंटेनर में दिखते हैं, और कंटेनर आपकी फ़ाइलें नहीं बदल सकता।'
