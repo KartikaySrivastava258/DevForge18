@@ -1,0 +1,14 @@
+figure: kubernetes/rolling-update
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '55b07186e435'
+title: 'Rolling update, चरण-दर-चरण (सरल रूप में)'
+alt: 'web नाम की एक Service, जिसके नीचे Pod की दो पंक्तियाँ हैं: पुराना ReplicaSet और नया ReplicaSet। चरणों के दौरान नए Pod शुरू होते हैं, ready होते हैं और पुराने Pod की जगह लेते हैं, जब तक पाँचों Pod नया वर्ज़न नहीं चलाने लगते।'
+caption: 'Rolling update, Pod को धीरे-धीरे बदलता है, ताकि Service के पास ट्रैफ़िक भेजने के लिए हमेशा ready Pod रहें।'
+steps:
+  - 'Service web केवल app=web लेबल वाले ready Pod को ट्रैफ़िक भेजती है। पुराने वर्ज़न के पाँच Pod अनुरोधों का जवाब दे रहे हैं।'
+  - 'kubectl set image एक rolling update शुरू करता है। एक नया ReplicaSet नई इमेज वाले Pod बनाता है। वे अभी ready नहीं हैं, इसलिए उन्हें कोई ट्रैफ़िक नहीं मिलता।'
+  - 'जैसे-जैसे नए Pod ready होते हैं, Kubernetes पुराने Pod हटाता है। डिफ़ॉल्ट रूप से अधिकतम 25% Pod — यहाँ 5 में से 1 — अनुपलब्ध हो सकते हैं, इसलिए उपयोगकर्ताओं को सेवा मिलती रहती है।'
+  - 'जब पाँचों Pod नया वर्ज़न चलाने लगते हैं, तो rollout पूरा हो जाता है। पुराने ReplicaSet को शून्य तक घटा दिया जाता है, पर रखा जाता है, ताकि kubectl rollout undo उस पर लौट सके।'

@@ -1,0 +1,14 @@
+figure: kubernetes/probes
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '3ff9737a2680'
+title: 'Probes, requests और limits'
+alt: 'web नाम की एक Service और दो Pod। पहले दोनों Pod के readiness probe को 404 मिलता है, वे ready नहीं हैं और Service उन्हें कोई ट्रैफ़िक नहीं भेजती। probe ठीक करने के बाद वे 200 का उत्तर देते हैं, ready हो जाते हैं और ट्रैफ़िक पाते हैं। एक तीसरे Pod का liveness probe तीन बार विफल होता है और kubelet उसके कंटेनर को kill करके फिर से शुरू करता है, इसलिए उसकी restart count 1 हो जाती है। 100 CPU का अनुरोध करने वाला एक Pod Pending रहता है, और अपनी 64Mi memory limit से ज़्यादा इस्तेमाल करने वाला Pod OOMKilled होता है।'
+caption: 'Readiness तय करता है ट्रैफ़िक, liveness तय करता है restart, requests तय करते हैं Pod कहाँ रखा जाए और limits तय करती हैं कि क्या अनुमत है।'
+steps:
+  - 'Readiness probe हर Pod से /ready माँगते हैं और 404 पाते हैं: Pod चल रहे हैं, पर ready नहीं हैं, इसलिए Service के पास कोई ready endpoint नहीं है और वह उन्हें कोई ट्रैफ़िक नहीं भेजती।'
+  - 'जब probe / माँगता है, तो दोनों Pod 200 का उत्तर देते हैं और ready हो जाते हैं; अब Service उन्हें ट्रैफ़िक भेजती है।'
+  - 'एक liveness probe ऐसी फ़ाइल जाँचता है जो अब नहीं है: लगातार तीन विफलताओं के बाद kubelet कंटेनर को kill कर देता है…'
+  - '…और उसे फिर से शुरू करता है: restarts 1। इस बीच 100 CPU का अनुरोध करने वाला एक Pod Pending रहता है, और अपनी memory limit से ज़्यादा इस्तेमाल करने वाला एक Pod OOMKilled होता है।'
