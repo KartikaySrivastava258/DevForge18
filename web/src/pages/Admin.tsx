@@ -3,6 +3,7 @@
  * and the audit log. Admins only — the server enforces this on every route;
  * the page shows a clear "not allowed" state to everyone else.
  */
+import { TableScroll } from "../components/TableScroll.tsx";
 import { useEffect, useState } from "react";
 import { ErrorState, Loading, NotAllowedState } from "../components/States.tsx";
 import { api, ApiError } from "../lib/api.ts";
@@ -134,6 +135,7 @@ function UsersSection({ me, onChanged }: { me: User; onChanged: () => void }) {
       {loading && !data ? <Loading label={t("admin.loadingUsers")} /> : null}
       {data ? (
         <div className="table-wrap admin-table-wrap">
+          <TableScroll>
           <table className="admin-table">
             <thead>
               <tr>
@@ -190,7 +192,7 @@ function UsersSection({ me, onChanged }: { me: User; onChanged: () => void }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></TableScroll>
         </div>
       ) : null}
       <div className="adr__actions admin-pager">
@@ -223,6 +225,7 @@ function AuditSection({ version }: { version: number }) {
           <p className="muted">{t("admin.noEvents")}</p>
         ) : (
           <div className="table-wrap admin-table-wrap">
+            <TableScroll>
             <table className="admin-table" aria-label={t("admin.auditLog")}>
               <thead>
                 <tr>
@@ -246,7 +249,7 @@ function AuditSection({ version }: { version: number }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></TableScroll>
           </div>
         )
       ) : null}

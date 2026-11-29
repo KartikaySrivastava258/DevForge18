@@ -60,13 +60,13 @@ self_check:
       - { id: b, text: "experiment has commits that no other branch contains; deleting the pointer would make them hard to find, so Git asks you to merge first or use -D on purpose" }
       - { id: c, text: "You are on the experiment branch" }
     answer: b
-    explanation: -d only deletes branches whose commits are reachable from your current branch. -D forces it — the commits then survive only in the reflog for a while.
+    explanation: -d deletes a branch only if it is fully merged into its upstream branch, or into HEAD (your current branch) when it has no upstream. -D forces it — the commits then survive only in the reflog for a while.
 verification:
   method: executed
   details: Every command is run by the test suite with Git, after the earlier lessons, and its output is compared with this lesson.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence

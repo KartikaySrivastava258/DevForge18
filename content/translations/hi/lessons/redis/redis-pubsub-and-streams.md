@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 2
+translates_version: 3
 title: Pub/Sub बनाम Streams
 learning_objectives:
   - किसी चैनल पर संदेश प्रकाशित करें और दिखाएँ कि जो subscriber उस समय सुन नहीं रहा था, उससे संदेश छूट जाता है।
@@ -181,7 +181,7 @@ XPENDING orders shipping
 ```
 
 - `XAUTOCLAIM … 0 0-0` ने कम-से-कम 0 ms से निष्क्रिय (idle) हर pending एंट्री को `worker-2` के पास पहुँचा दिया (असली सिस्टम में 60000 जैसा कुछ इस्तेमाल करें)। `worker-1` के गायब होने पर पेन वाला ऑर्डर खोया नहीं।
-- इसके बाद `worker-2` ने बची हुई नई एंट्री पढ़ी और दोनों की पुष्टि की। कुछ भी pending नहीं है: हर ऑर्डर को किसी न किसी ने ठीक-ठीक प्रोसेस किया।
+- इसके बाद `worker-2` ने बची हुई नई एंट्री पढ़ी और दोनों की पुष्टि की। कुछ भी pending नहीं है: ग्रुप के किसी न किसी consumer ने हर ऑर्डर की पुष्टि कर दी है।
 
 ### 5. दूसरा group सब कुछ फिर से देखता है
 

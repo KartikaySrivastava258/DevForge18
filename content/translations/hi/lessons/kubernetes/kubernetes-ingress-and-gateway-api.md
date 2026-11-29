@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 2
+translates_version: 3
 title: ट्रैफ़िक क्लस्टर में कैसे आता है — LoadBalancer, Ingress और Gateway API
 learning_objectives:
   - समझाएँ कि ClusterIP Service तक बाहर से क्यों नहीं पहुँचा जा सकता, और LoadBalancer Service इसमें क्या जोड़ती है।
@@ -62,7 +62,7 @@ Service, Pod को क्लस्टर के *अंदर* एक स्थ
 
 ## ख़ुद करके देखें
 
-> **लोकल लैब** — *Deployment और self-healing* वाले पाठ के kind क्लस्टर पर आगे बढ़ती है (`kind get clusters` में `devforge` दिखना चाहिए)। cloud-provider-kind, `kind` Docker नेटवर्क पर एक कंटेनर के रूप में चलता है और load balancers और gateways के लिए Envoy proxy कंटेनर शुरू करता है; ऐसा करने के लिए वह Docker socket माउंट करता है, जो सीखने वाली मशीन पर स्वीकार्य है, लेकिन इससे उसे Docker का पूरा नियंत्रण मिल जाता है — किसी ऐसी इमेज के साथ ऐसा कभी न करें जिस पर आपको भरोसा न हो। यहाँ की हर कमांड DevForge के टेस्ट में अपने-आप चलाई जाती है; आख़िरी चरण सब कुछ हटा देता है।
+> **लोकल लैब** — *Deployment, Pod और self-healing* पाठ के kind क्लस्टर `devforge` और उसके `web` Deployment पर चलती है। उसके बाद के पाठ अपने अंत में यह क्लस्टर हटा देते हैं, इसलिए अगर `kind get clusters` में `devforge` न दिखे, तो पहले उस पाठ के चरण दोहराएँ (क्लस्टर बनाएँ, फिर `web` बनाएँ और स्केल करें); DevForge के टेस्ट भी यह पाठ चलाने से पहले यही करते हैं। cloud-provider-kind, `kind` Docker नेटवर्क पर एक कंटेनर के रूप में चलता है और load balancers और gateways के लिए Envoy proxy कंटेनर शुरू करता है; ऐसा करने के लिए वह Docker socket माउंट करता है, जो सीखने वाली मशीन पर स्वीकार्य है, लेकिन इससे उसे Docker का पूरा नियंत्रण मिल जाता है — किसी ऐसी इमेज के साथ ऐसा कभी न करें जिस पर आपको भरोसा न हो। यहाँ की हर कमांड DevForge के टेस्ट में अपने-आप चलाई जाती है; आख़िरी चरण सब कुछ हटा देता है।
 
 ### 1. cloud-provider-kind शुरू करें
 

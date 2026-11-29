@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest), after the first Kubernetes lesson, and its output is compared with this lesson. The delay before a mounted file changes varies; the lab waits for it and shows only that it changed. Behaviour was checked against the Kubernetes documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -95,7 +95,7 @@ Settings baked into an image force a rebuild for every change and a different im
 
 ## Try it yourself
 
-> **Local lab** — continues on the kind cluster from *Deployments and self-healing* (`kind get clusters` should list `devforge`). The password is for this lesson only. Every command is run automatically in DevForge's tests; the last step deletes the cluster.
+> **Local lab** — runs on the kind cluster `devforge` with the `web` Deployment from *Deployments, Pods and self-healing*. The lessons since then delete that cluster at their end, so if `kind get clusters` does not list `devforge`, first repeat that lesson's steps (create the cluster, then create and scale `web`); DevForge's tests do the same before they run this lesson. The password is for this lesson only. Every command is run automatically in DevForge's tests; the last step deletes the cluster.
 
 ### 1. A ConfigMap and a Secret
 

@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 2
+translates_version: 3
 title: बैकअप, रीस्टोर और माइग्रेशन
 learning_objectives:
   - pg_dump से डेटाबेस का बैकअप लें और pg_restore से उसे रीस्टोर करें — और साबित करें कि रीस्टोर काम कर गया।

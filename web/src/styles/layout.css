@@ -85,3 +85,16 @@ main:focus { outline: none; }
 .header-actions .btn { white-space: nowrap; }
 /* A fieldset grows to fit wide content by default (min-inline-size: min-content); quiz output then widened the page. */
 fieldset { min-inline-size: 0; }
+
+/* Phone width (e2e/layout.test.ts): nothing may widen the page. */
+/* position: relative keeps absolutely positioned descendants (.sr-only labels) inside the scroll box. */
+.table-scroll, .admin-table-wrap { position: relative; max-width: 100%; overflow-x: auto; }
+/* A grid track sized to a select's longest option (long content titles) widened the form; let it shrink. */
+.field { grid-template-columns: minmax(0, 1fr); }
+.table-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.quiz__output { max-width: 100%; overflow-x: auto; }
+select, .input { max-width: 100%; }
+.cheat-sheet a, .article a { overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .header-actions .account-name { display: none; }
+}

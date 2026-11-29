@@ -459,7 +459,11 @@ For facts: every new external claim has a source URL and a `checked_on` date; ru
 - ✅ Translations: the Hindi interface, then lessons with the same validation rules (docs/translations.md). **Partly done:** 47 lessons in 6 tracks (Docker, Git and GitHub, Kubernetes, PostgreSQL, Redis, Nginx). The owner asked on 2026-11-29 to wrap up, so the other 87 lessons (12 tracks) remain; the build, checks and `npm run translations -- status` are ready for them. All Hindi is a machine draft until a Hindi-speaking reviewer records a review.
 - ✅ Monthly maintenance workflow (full CI and link check) and the pinned-version review issue.
 
-### Still open after v1.1
+### Fixed in v1.1.1 (2026-11-29)
+
+- ✅ The known defects at the end of v1.1: the PostgreSQL and Redis figures' file names, the Kubernetes lessons' cluster wording and wrong title, pages wider than a phone, the Airflow execution-API arrow (checked against Airflow 3.4.0's documentation), and two wording fixes. Tests: `figure-names`, `lesson-continuity`, `e2e/layout`.
+
+### Still open after v1.1 (NOT done)
 
 - Hindi lessons for airflow, github-actions, jenkins, jira, kafka, langchain-llamaindex, mlflow, n8n, opentelemetry, postman, prometheus-grafana, terraform; then Hindi labs, quizzes, projects, simulation content, glossary and cheat sheets.
 - A Hindi-speaking reviewer for the interface and the 47 lessons (status `reviewed` needs their name and date).

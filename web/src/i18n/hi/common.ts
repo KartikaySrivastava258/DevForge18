@@ -68,4 +68,5 @@ export const common: Translation<typeof en> = {
   bookmarkFailed: "बुकमार्क अपडेट नहीं हो सका। फिर से कोशिश करें।",
   lastChangeFailed: " (पिछला बदलाव विफल रहा)",
   opensInNewTab: " (नए टैब में खुलता है)",
+  tableScroll: "तालिका; अगर यह कटी हुई दिखे तो बगल में स्क्रॉल करें",
 };

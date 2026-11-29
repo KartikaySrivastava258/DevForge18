@@ -1,4 +1,5 @@
 import { SubmissionPanel } from "./Coursework.tsx";
+import { TableScroll } from "../components/TableScroll.tsx";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { useI18n } from "../lib/i18n.tsx";
@@ -123,6 +124,7 @@ export function CapstonePage({ id }: { id: string }) {
 
       <h2 id="rubric">{t("project.rubric")}</h2>
       <div className="table-wrap">
+        <TableScroll>
         <table>
           <thead>
             <tr>
@@ -142,7 +144,7 @@ export function CapstonePage({ id }: { id: string }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       </div>
 
       <h2 id="stretch">{t("project.stretchGoals")}</h2>

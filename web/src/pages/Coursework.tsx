@@ -2,6 +2,7 @@
  * Institutional pages (REMAINING_WORK.md §6.3): cohorts and assignments, faculty review against rubrics,
  * submissions, opt-in public portfolios and verifiable certificates — plus the panels other pages embed.
  */
+import { TableScroll } from "../components/TableScroll.tsx";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
@@ -315,6 +316,7 @@ function AssignmentTable({ assignments, showCohort = false }: { assignments: Ass
   if (assignments.length === 0) return <p className="muted">{t("coursework.noAssignments")}</p>;
   return (
     <div className="table-wrap">
+      <TableScroll>
       <table>
         <thead>
           <tr>
@@ -338,7 +340,7 @@ function AssignmentTable({ assignments, showCohort = false }: { assignments: Ass
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></TableScroll>
     </div>
   );
 }
@@ -376,6 +378,7 @@ function FacultyCohort({ data, reload }: { data: CohortDetail; reload: () => voi
       <h2>{t("coursework.learnersCount", { count: learners.length })}</h2>
       {learners.length === 0 ? <p className="muted">{t("coursework.nobodyJoined")}</p> : (
         <div className="table-wrap">
+          <TableScroll>
           <table>
             <thead>
               <tr>
@@ -407,13 +410,14 @@ function FacultyCohort({ data, reload }: { data: CohortDetail; reload: () => voi
                 );
               })}
             </tbody>
-          </table>
+          </table></TableScroll>
         </div>
       )}
 
       <h2>{t("coursework.assignments")}</h2>
       {data.assignments.length === 0 ? <p className="muted">{t("coursework.noAssignments")}</p> : (
         <div className="table-wrap">
+          <TableScroll>
           <table>
             <thead>
               <tr>
@@ -440,7 +444,7 @@ function FacultyCohort({ data, reload }: { data: CohortDetail; reload: () => voi
                 );
               })}
             </tbody>
-          </table>
+          </table></TableScroll>
         </div>
       )}
       <AddAssignmentForm cohortId={c.id} onAdded={reload} />
@@ -473,6 +477,7 @@ function ReviewsContent() {
   const done = data.items.filter((i) => i.reviewed);
   const table = (items: QueueItem[]) => (
     <div className="table-wrap">
+      <TableScroll>
       <table>
         <thead>
           <tr>
@@ -495,7 +500,7 @@ function ReviewsContent() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></TableScroll>
     </div>
   );
   return (

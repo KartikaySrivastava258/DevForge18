@@ -50,7 +50,7 @@ verification:
   details: Every command is run by the test suite on a disposable Docker engine with PostgreSQL 16.15, Redis 7.4.11 and Python 3.12 (psycopg 3.3.7, redis-py 8.1.0), all pinned by digest or version, and its output is compared with this lesson. First recorded on 2026-11-27.
 owner: content-team
 last_reviewed: 2026-11-27
-content_version: 3
+content_version: 4
 ---
 
 ## The idea in one sentence

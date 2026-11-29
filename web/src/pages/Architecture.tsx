@@ -1,4 +1,5 @@
 import { DecisionReviewPanel } from "./Coursework.tsx";
+import { TableScroll } from "../components/TableScroll.tsx";
 import { useEffect, useState, type FormEvent } from "react";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
@@ -158,6 +159,7 @@ export function ArchitecturePage({ id }: { id: string }) {
       </ol>
       <h2 id="trade-offs">{t("architecture.tradeOffs")}</h2>
       <div className="table-wrap">
+        <TableScroll>
         <table>
           <thead>
             <tr>
@@ -175,10 +177,11 @@ export function ArchitecturePage({ id }: { id: string }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       </div>
       <h2 id="failures">{t("architecture.failures")}</h2>
       <div className="table-wrap">
+        <TableScroll>
         <table>
           <thead>
             <tr>
@@ -196,7 +199,7 @@ export function ArchitecturePage({ id }: { id: string }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       </div>
       <h2 id="alternatives">{t("architecture.alternatives")}</h2>
       <ul>

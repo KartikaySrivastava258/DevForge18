@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 2
+translates_version: 3
 title: Namespace, लेबल और selector
 learning_objectives:
   - namespace की मदद से टीमों को नामों के लिए अपनी अलग जगह दें, और किसी दूसरे namespace की Service तक उसके DNS नाम से पहुँचें।
@@ -63,7 +63,7 @@ self_check:
 
 ## ख़ुद करके देखें
 
-> **लोकल लैब** — *Deployment और self-healing* वाले पाठ के kind क्लस्टर पर आगे बढ़ती है (`kind get clusters` में `devforge` दिखना चाहिए)। यहाँ की हर कमांड DevForge के टेस्ट में अपने-आप चलाई जाती है; आख़िरी चरण क्लस्टर हटा देता है।
+> **लोकल लैब** — *Deployment, Pod और self-healing* पाठ के kind क्लस्टर `devforge` और उसके `web` Deployment पर चलती है। उसके बाद के पाठ अपने अंत में यह क्लस्टर हटा देते हैं, इसलिए अगर `kind get clusters` में `devforge` न दिखे, तो पहले उस पाठ के चरण दोहराएँ (क्लस्टर बनाएँ, फिर `web` बनाएँ और स्केल करें); DevForge के टेस्ट भी यह पाठ चलाने से पहले यही करते हैं। यहाँ की हर कमांड DevForge के टेस्ट में अपने-आप चलाई जाती है; आख़िरी चरण क्लस्टर हटा देता है।
 
 ### 1. दो टीमें, एक जैसे नाम
 
@@ -87,7 +87,7 @@ team-a      web    2
 team-b      web    2
 ```
 
-`web` नाम के तीन Deployment — जिनमें पहले पाठ वाला, `default` namespace में बना Deployment भी शामिल है — और कोई टकराव नहीं। `-l app=web` के साथ `-A` ने हर namespace में लेबल से खोजा।
+`web` नाम के तीन Deployment — जिनमें *Deployment, Pod और self-healing* पाठ वाला, `default` namespace में बना Deployment भी शामिल है — और कोई टकराव नहीं। `-l app=web` के साथ `-A` ने हर namespace में लेबल से खोजा।
 
 ### 2. DNS से दूसरे namespace तक पहुँचना
 

@@ -76,14 +76,14 @@ verification:
   details: Every command on this page is run by DevForge's test suite on a real kind cluster (Kubernetes 1.36.1), and its output is compared with this page. Names, ages and timings that change on every run are shown as …. You read and interpret the output; running the commands yourself is optional.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 3
+content_version: 4
 ---
 
 ## Goal
 
 Three Deployments are broken in three different ways. Your job is the one engineers do every week: read what the cluster says, find each **cause**, and pick the fix that addresses it. The output below comes from a real cluster; answer the questions at the end to complete the lab.
 
-To try it yourself, use the kind cluster from *Deployments and self-healing* and run each command in order.
+To try it yourself, use the kind cluster `devforge` from *Deployments, Pods and self-healing*; if `kind get clusters` does not list it (later lessons delete it), create it again with that lesson's first step. Then run each command in order.
 
 ## The broken deployments
 

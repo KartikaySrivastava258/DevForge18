@@ -30,14 +30,14 @@ verification:
   details: The simulation is a labelled teaching model. Its rolling-update rules follow the Kubernetes Deployment documentation (checked 2026-11-26), and a stalled broken-image rollout matches what the Kubernetes lessons show on a real kind cluster. Challenges are verified on the server by replaying your actions through the same model.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 1
+content_version: 2
 ---
 
 ## Goal
 
 Use the reconciliation simulation like a scientist: **predict** what the controllers will do, **run** the experiment, and **compare** with the event log. You finish when the server has verified all three challenges.
 
-This lab runs in your browser. It is a model of Kubernetes, not a cluster; the lessons *Deployments and self-healing* and *Services and rolling updates* show the same behaviour on a real kind cluster.
+This lab runs in your browser. It is a model of Kubernetes, not a cluster; the lessons *Deployments, Pods and self-healing* and *Services, rolling updates and rollback* show the same behaviour on a real kind cluster.
 
 ## Steps
 

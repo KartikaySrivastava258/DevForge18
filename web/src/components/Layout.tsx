@@ -105,7 +105,8 @@ function AccountArea() {
   }
   return (
     <>
-      <Link to="/dashboard" className="btn btn--ghost btn--small" title={user.email}>
+      {/* On phones the menu's "My progress" link goes to the same page, so the name is hidden there (CSS). */}
+      <Link to="/dashboard" className="btn btn--ghost btn--small account-name" title={user.email}>
         {user.displayName}
       </Link>
       <button

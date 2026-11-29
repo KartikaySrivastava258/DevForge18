@@ -66,7 +66,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest; kind enforces NetworkPolicy through kube-network-policies), after the first Kubernetes lesson, and its output is compared with this lesson. Behaviour was checked against the Kubernetes RBAC and NetworkPolicy documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -94,7 +94,7 @@ Workloads talk to the Kubernetes API (to read configuration, watch Pods, scale t
 
 ## Try it yourself
 
-> **Local lab** — continues on the kind cluster from *Deployments and self-healing* (`kind get clusters` should list `devforge`). Every command is run automatically in DevForge's tests; the last step deletes the cluster.
+> **Local lab** — runs on the kind cluster `devforge` with the `web` Deployment from *Deployments, Pods and self-healing*. The lessons since then delete that cluster at their end, so if `kind get clusters` does not list `devforge`, first repeat that lesson's steps (create the cluster, then create and scale `web`); DevForge's tests do the same before they run this lesson. Every command is run automatically in DevForge's tests; the last step deletes the cluster.
 
 ### 1. An identity with exactly one permission
 

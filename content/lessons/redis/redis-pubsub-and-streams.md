@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite against Redis 7 with redis-cli, after the previous lessons, and its output is compared with this lesson. Delivery semantics were checked against the Redis documentation on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -206,7 +206,7 @@ XPENDING orders shipping
 ```
 
 - `XAUTOCLAIM … 0 0-0` moved every pending entry idle for at least 0 ms (in real systems, use something like 60000) to `worker-2`. The pen order was not lost when `worker-1` disappeared.
-- `worker-2` then read the remaining new entry and acknowledged both. Nothing is pending: every order was processed exactly by someone.
+- `worker-2` then read the remaining new entry and acknowledged both. Nothing is pending: a consumer in the group has acknowledged every order.
 
 ### 5. A second group sees everything again
 

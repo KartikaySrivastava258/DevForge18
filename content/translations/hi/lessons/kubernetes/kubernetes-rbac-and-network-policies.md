@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 2
+translates_version: 3
 title: RBAC और network policies
 learning_objectives:
   - Role और RoleBinding की मदद से किसी workload के ServiceAccount को ठीक उतनी ही API अनुमतियाँ दें जितनी उसे चाहिए।
@@ -61,7 +61,7 @@ workloads, Kubernetes API से (कॉन्फ़िगरेशन पढ़
 
 ## ख़ुद करके देखें
 
-> **लोकल लैब** — *Deployment और self-healing* वाले पाठ के kind क्लस्टर पर आगे बढ़ती है (`kind get clusters` में `devforge` दिखना चाहिए)। यहाँ की हर कमांड DevForge के टेस्ट में अपने-आप चलाई जाती है; आख़िरी चरण क्लस्टर हटा देता है।
+> **लोकल लैब** — *Deployment, Pod और self-healing* पाठ के kind क्लस्टर `devforge` और उसके `web` Deployment पर चलती है। उसके बाद के पाठ अपने अंत में यह क्लस्टर हटा देते हैं, इसलिए अगर `kind get clusters` में `devforge` न दिखे, तो पहले उस पाठ के चरण दोहराएँ (क्लस्टर बनाएँ, फिर `web` बनाएँ और स्केल करें); DevForge के टेस्ट भी यह पाठ चलाने से पहले यही करते हैं। यहाँ की हर कमांड DevForge के टेस्ट में अपने-आप चलाई जाती है; आख़िरी चरण क्लस्टर हटा देता है।
 
 ### 1. ठीक एक अनुमति वाली पहचान
 

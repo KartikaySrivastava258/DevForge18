@@ -35,7 +35,7 @@ function QuestionInput({ q, value, onChange }: { q: PublicQuizQuestion; value: Q
       return (
         <>
           {q.type === "output" ? (
-            <pre className="quiz__output" aria-label={t("quiz.commandOutput")}>
+            <pre className="quiz__output" tabIndex={0} aria-label={t("quiz.commandOutput")}>
               <code>{/* i18n-ignore: a terminal prompt, the command and its output */}{`$ ${q.command}\n${q.output}`}</code>
             </pre>
           ) : null}

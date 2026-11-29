@@ -82,7 +82,7 @@ verification:
   details: Every command is run by the test suite on a kind cluster (Kubernetes 1.36.1, node image pinned by digest) with cloud-provider-kind v0.12.0 (image pinned by digest), after the first Kubernetes lesson, and its output is compared with this lesson. External addresses vary and are not printed. Behaviour was checked against the Kubernetes Ingress and Gateway pages, the Gateway API documentation and the HTTPRoute source on 2026-11-26.
 owner: content-team
 last_reviewed: 2026-11-26
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence
@@ -111,7 +111,7 @@ Giving every Service its own public load balancer is expensive and hard to manag
 
 ## Try it yourself
 
-> **Local lab** — continues on the kind cluster from *Deployments and self-healing* (`kind get clusters` should list `devforge`). cloud-provider-kind runs as a container on the `kind` Docker network and starts Envoy proxy containers for load balancers and gateways; it mounts the Docker socket to do that, which is acceptable on a learning machine but gives it full control of Docker — never do it with an image you do not trust. Every command is run automatically in DevForge's tests; the last step removes everything.
+> **Local lab** — runs on the kind cluster `devforge` with the `web` Deployment from *Deployments, Pods and self-healing*. The lessons since then delete that cluster at their end, so if `kind get clusters` does not list `devforge`, first repeat that lesson's steps (create the cluster, then create and scale `web`); DevForge's tests do the same before they run this lesson. cloud-provider-kind runs as a container on the `kind` Docker network and starts Envoy proxy containers for load balancers and gateways; it mounts the Docker socket to do that, which is acceptable on a learning machine but gives it full control of Docker — never do it with an image you do not trust. Every command is run automatically in DevForge's tests; the last step removes everything.
 
 ### 1. Start cloud-provider-kind
 

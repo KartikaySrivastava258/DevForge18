@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 240">
   <!-- Backups and migrations side by side, from Backups, restores and migrations. -->
   <rect class="f-box-faint" x="10" y="14" width="335" height="214" rx="8"/>
   <text class="f-small f-strong" x="177" y="40" text-anchor="middle">backup and restore</text>
-  <rect class="f-box-faint" x="355" y="14" width="335" height="214" rx="8"/>
-  <text class="f-small f-strong" x="522" y="40" text-anchor="middle">migrations</text>
+  <rect class="f-box-faint" x="355" y="14" width="425" height="214" rx="8"/>
+  <text class="f-small f-strong" x="567" y="40" text-anchor="middle">migrations</text>
   <g data-step="1">
     <rect class="f-box" x="36" y="58" width="283" height="38" rx="8"/>
     <text class="f-small f-mono" x="177" y="82" text-anchor="middle">database</text>
@@ -32,26 +32,26 @@
     <circle class="f-dot-accent" cx="296" cy="181" r="6"/>
   </g>
   <g data-step="3">
-    <rect class="f-box" x="371" y="58" width="222" height="34" rx="8"/>
-    <text class="f-small f-mono" x="482" y="80" text-anchor="middle">001_create_categories.sql</text>
-    <rect class="f-box" x="371" y="102" width="222" height="34" rx="8"/>
-    <text class="f-small f-mono" x="482" y="124" text-anchor="middle">002_add_category_column.sql</text>
-    <rect class="f-box" x="371" y="146" width="222" height="34" rx="8"/>
-    <text class="f-small f-mono" x="482" y="168" text-anchor="middle">003_…</text>
-    <rect class="f-box-ok" x="599" y="58" width="86" height="122" rx="8"/>
-    <text class="f-small f-strong" x="644" y="80" text-anchor="middle">schema_</text>
-    <text class="f-small f-strong" x="644" y="98" text-anchor="middle">migrations</text>
-    <text class="f-small f-mono" x="644" y="140" text-anchor="middle">001</text>
+    <rect class="f-box" x="371" y="58" width="300" height="34" rx="8"/>
+    <text class="f-small f-mono" x="521" y="80" text-anchor="middle">001_create_categories.sql</text>
+    <rect class="f-box" x="371" y="102" width="300" height="34" rx="8"/>
+    <text class="f-small f-mono" x="521" y="124" text-anchor="middle">002_add_category_to_products.sql</text>
+    <rect class="f-box" x="371" y="146" width="300" height="34" rx="8"/>
+    <text class="f-small f-mono" x="521" y="168" text-anchor="middle">003_…</text>
+    <rect class="f-box-ok" x="681" y="58" width="86" height="122" rx="8"/>
+    <text class="f-small f-strong" x="724" y="80" text-anchor="middle">schema_</text>
+    <text class="f-small f-strong" x="724" y="98" text-anchor="middle">migrations</text>
+    <text class="f-small f-mono" x="724" y="140" text-anchor="middle">001</text>
   </g>
   <!-- A migration file is applied in a transaction and recorded in schema_migrations. -->
-  <g data-step="3" data-until="3" data-move="-123,0">
-    <circle class="f-dot-accent" cx="609" cy="75" r="6"/>
+  <g data-step="3" data-until="3" data-move="-125,0">
+    <circle class="f-dot-accent" cx="691" cy="75" r="6"/>
   </g>
   <g data-step="4">
-    <text class="f-small f-mono" x="644" y="160" text-anchor="middle">002</text>
-    <text class="f-small f-muted" x="522" y="220" text-anchor="middle">each file once, in order, in a transaction</text>
+    <text class="f-small f-mono" x="724" y="160" text-anchor="middle">002</text>
+    <text class="f-small f-muted" x="567" y="220" text-anchor="middle">each file once, in order, in a transaction</text>
   </g>
-  <g data-step="4" data-move="-123,0">
-    <circle class="f-dot-accent" cx="609" cy="119" r="6"/>
+  <g data-step="4" data-move="-125,0">
+    <circle class="f-dot-accent" cx="691" cy="119" r="6"/>
   </g>
 </svg>

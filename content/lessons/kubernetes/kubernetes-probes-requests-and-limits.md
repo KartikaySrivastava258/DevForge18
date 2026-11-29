@@ -57,7 +57,7 @@ verification:
   details: Every command is run by the test suite in CI on a kind cluster (kindest/node v1.36.1, pinned by digest) with kubectl v1.36.1; the output shown was recorded from that run. Facts about probes, requests and limits were checked against the Kubernetes documentation on 2026-11-25.
 owner: content-team
 last_reviewed: 2026-11-28
-content_version: 2
+content_version: 3
 ---
 
 ## The idea in one sentence

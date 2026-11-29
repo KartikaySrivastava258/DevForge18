@@ -3,6 +3,7 @@
  * the repository's default branch, edit it, check it against its schema, and
  * submit it as a pull request. Review and CI still decide what is published.
  */
+import { TableScroll } from "../components/TableScroll.tsx";
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { ErrorState, Loading, NotAllowedState } from "../components/States.tsx";
 import { api, ApiError } from "../lib/api.ts";
@@ -271,6 +272,7 @@ function Submissions({ version, admin }: { version: number; admin: boolean }) {
     <section aria-labelledby="subs-h">
       <h2 id="subs-h">{admin ? t("editor.recentAll") : t("editor.recentMine")}</h2>
       <div className="table-wrap admin-table-wrap">
+        <TableScroll>
         <table className="admin-table">
           <thead>
             <tr>
@@ -296,7 +298,7 @@ function Submissions({ version, admin }: { version: number; admin: boolean }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       </div>
     </section>
   );

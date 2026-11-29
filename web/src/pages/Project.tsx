@@ -1,4 +1,5 @@
 import { SubmissionPanel } from "./Coursework.tsx";
+import { TableScroll } from "../components/TableScroll.tsx";
 import { useState } from "react";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
@@ -94,6 +95,7 @@ export function ProjectPage({ trackSlug, projectId }: { trackSlug: string; proje
 
       <h2 id="rubric">{t("project.rubric")}</h2>
       <div className="table-wrap">
+        <TableScroll>
         <table>
           <thead>
             <tr>
@@ -113,7 +115,7 @@ export function ProjectPage({ trackSlug, projectId }: { trackSlug: string; proje
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       </div>
 
       <h2 id="starter">{t("project.starter")}</h2>

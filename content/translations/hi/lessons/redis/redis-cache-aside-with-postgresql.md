@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 3
+translates_version: 4
 title: PostgreSQL के आगे Redis — शुरू से अंत तक cache-aside
 learning_objectives:
   - एक असली PostgreSQL तालिका से Redis के ज़रिए cache-aside रीड बनाएँ, और गिनें कि वे कितनी डेटाबेस क्वेरी बचाती हैं।

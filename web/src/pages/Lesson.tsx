@@ -78,7 +78,10 @@ export function LessonPage({ trackSlug, lessonId }: { trackSlug: string; lessonI
   const onArticleClick = useArticleClick(setAnnounce);
 
   if (error) return <div className="page"><ErrorState error={error} onRetry={reload} /></div>;
-  if (loading || !data || (available && !readEnglish && translated.loading)) return <div className="page"><Loading label={t("lesson.loading")} /></div>;
+  // Until the translation has arrived (or failed), show the loading state: on the render before its request starts,
+  // `loading` is still false, and the English lesson would flash first.
+  const waitingForTranslation = available && !readEnglish && !translated.data && !translated.error;
+  if (loading || !data || waitingForTranslation) return <div className="page"><Loading label={t("lesson.loading")} /></div>;
   const { lesson, track } = data;
   if (lesson.track !== trackSlug) return <div className="page"><NotFoundState /></div>;
 

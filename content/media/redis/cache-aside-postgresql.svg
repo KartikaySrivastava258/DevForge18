@@ -2,7 +2,7 @@
   <!-- Reads go to Redis first; writes go to PostgreSQL and then remove the cached copy. -->
   <rect class="f-box" x="20" y="110" width="130" height="70" rx="8"/>
   <text class="f-small f-strong" x="85" y="140" text-anchor="middle">application</text>
-  <text class="f-small f-mono" x="85" y="160" text-anchor="middle">(app.py)</text>
+  <text class="f-small f-mono" x="85" y="160" text-anchor="middle">(courses.py)</text>
   <rect class="f-box-ok" x="300" y="20" width="160" height="80" rx="8"/>
   <text class="f-small f-strong" x="380" y="50" text-anchor="middle">Redis</text>
   <rect class="f-box-ok" x="300" y="190" width="160" height="80" rx="8"/>

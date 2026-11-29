@@ -50,7 +50,7 @@
     <text class="f-small f-muted" x="505" y="106" text-anchor="middle">kubelet kills and restarts</text>
   </g>
   <g data-step="4">
-    <rect class="f-box-faint" x="430" y="150" width="150" height="50" rx="6"/>
+    <rect class="f-box-faint" x="415" y="150" width="180" height="50" rx="6"/>
     <text class="f-small f-strong f-mono" x="505" y="171" text-anchor="middle">greedy</text>
     <text class="f-small" x="505" y="189" text-anchor="middle">requests 100 CPU → Pending</text>
   </g>

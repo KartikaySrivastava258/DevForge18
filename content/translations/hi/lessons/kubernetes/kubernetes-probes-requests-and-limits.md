@@ -5,7 +5,7 @@ language: hi
 status: machine-draft
 translated_by: Claude Opus 5.5 (machine draft)
 translated_on: 2026-11-29
-translates_version: 2
+translates_version: 3
 title: Probes, requests और limits
 learning_objectives:
   - जो Pod ready नहीं है, उससे ट्रैफ़िक दूर रखने के लिए readiness probe, और जो अटक गया है, उसे रीस्टार्ट करने के लिए liveness probe इस्तेमाल करें।

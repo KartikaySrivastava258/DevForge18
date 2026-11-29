@@ -68,4 +68,5 @@ export const common = {
   bookmarkFailed: "Could not update the bookmark. Try again.",
   lastChangeFailed: " (last change failed)",
   opensInNewTab: " (opens in a new tab)",
+  tableScroll: "Table; scroll sideways if it is cut off",
 } as const satisfies Messages;

@@ -2,6 +2,34 @@
 
 All notable changes to DevForge 18. Dates are UTC. The project follows [Semantic Versioning](https://semver.org/); the content (`content/`) is versioned per item with `content_version`.
 
+## [1.1.1] — 2026-11-29
+
+Fixes for the known problems at the end of v1.1. Each fix comes with a test that fails on the old content or code. Details and evidence are in [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md), under "Found during v1.1, fixed in v1.1.1".
+
+### Fixed
+
+- **PostgreSQL migrations figure:** it now names the file the lesson creates, `002_add_category_to_products.sql`, and the panel is wide enough for it. A new check that every file name a lesson's figures show appears in that lesson also found and fixed the Redis cache-aside figure (`app.py` → `courses.py`).
+- **Kubernetes lessons 4–8:** they said they continue on the first lesson's cluster, which later lessons delete, and they cited that lesson by a wrong title. They now say how to get the cluster back, which is what the tests do. The same title fix is made in two labs.
+- **Phone width (390 px):** no page scrolls sideways any more, in English or Hindi. Wide tables scroll in their own focusable box, and form fields, quiz output and long links fit. Signed-in pages fit too.
+- **Airflow components figure:** now shows the execution API connection between workers and the API server, as in Apache Airflow 3.4.0's architecture documentation.
+- **Wording in two lessons:**
+  - Git's `branch -d` rule now matches the Git documentation.
+  - The Redis streams lesson no longer suggests exactly-once delivery.
+
+### Tests added
+
+- `scripts/lib/figure-names.test.ts`
+- `scripts/lib/lesson-continuity.test.ts`
+- `e2e/layout.test.ts`: 23 page types at phone width in two languages; figure text inside its boxes at every step of every lesson.
+
+### Known limitations (unchanged)
+
+These are **not done**:
+
+- Hindi for the remaining 12 tracks (87 lessons) and for labs, quizzes, projects, simulation content, the glossary and cheat sheets.
+- A native-speaker review of all Hindi text, which is a machine draft.
+- Verified videos.
+
 ## [1.1.0] — 2026-11-29
 
 Learning-experience release (REMAINING_WORK.md section 10, owner's order of 2026-11-28). Evidence is in [`IMPLEMENTATION_STATUS.md`](IMPLEMENTATION_STATUS.md), section "v1.1".

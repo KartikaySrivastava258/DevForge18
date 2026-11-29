@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { TableScroll } from "../components/TableScroll.tsx";
 import { Crumbs } from "../components/Crumbs.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { useI18n } from "../lib/i18n.tsx";
@@ -93,6 +94,7 @@ export function GraphPage() {
       </svg>
       <h2 id="connections">{t("graph.allConnections")}</h2>
       <div className="table-wrap">
+        <TableScroll>
         <table>
           <thead>
             <tr>
@@ -115,7 +117,7 @@ export function GraphPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></TableScroll>
       </div>
     </div>
   );
