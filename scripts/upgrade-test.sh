@@ -18,7 +18,7 @@
 #   5. roll back as documented: restore the pre-upgrade backup and start the old version on it.
 #
 #   npm run test:upgrade                            # npm run build is run first (Upgrades step 2)
-#   UPGRADE_FROM=eeac236 npm run test:upgrade       # one old version only (space-separated list of commits)
+#   UPGRADE_FROM=1ef57bd npm run test:upgrade       # one old version only (space-separated list of commits)
 #   KEEP=1 npm run test:upgrade                     # keep the temporary directory (databases, logs)
 #
 # Needs the old commits in the local history (CI: actions/checkout with fetch-depth: 0), node_modules installed
@@ -26,9 +26,9 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-# eeac236: Milestone 8 (migrations 0001-0004: quizzes, labs, simulations). 21ad03b: Phase 0, the first commit
+# 1ef57bd: Milestone 8 (migrations 0001-0004: quizzes, labs, simulations). 21ad03b: Phase 0, the first commit
 # (migration 0001 only: users, sessions, lesson progress, bookmarks, audit log).
-OLD_VERSIONS=${UPGRADE_FROM:-"eeac236 21ad03b"}
+OLD_VERSIONS=${UPGRADE_FROM:-"1ef57bd 21ad03b"}
 for tool in git curl jq node npm; do
   command -v "$tool" > /dev/null || { echo "$tool not found" >&2; exit 1; }
 done
