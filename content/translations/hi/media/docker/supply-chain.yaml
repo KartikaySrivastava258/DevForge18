@@ -1,0 +1,14 @@
+figure: docker/supply-chain
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '4bb03086e58f'
+title: 'बेस इमेज से सूचीबद्ध इमेज तक'
+alt: 'बेस इमेज को नाम देने के दो तरीके docker build तक जाते हैं: alpine:3.20 जैसा टैग, एक ऐसा नाम जो अलग सामग्री पर खिसक सकता है, और digest, यानी sha256 के बाद एक hash, जिसका मतलब हमेशा वही सामग्री है। docker build कैश की गई लेयर दोबारा इस्तेमाल करता है, जो पुरानी हो सकती हैं; --pull और --no-cache उन्हें ताज़ा करते हैं। बनी हुई इमेज का वर्णन एक SBOM करता है, जो हर पैकेज और वर्ज़न की सूची देता है, और एक vulnerability scanner उस SBOM को ज्ञात CVEs से मिलाता है।'
+caption: 'जिससे आप बिल्ड करते हैं उसे तय करें, जो कैश करते हैं उसे ताज़ा करें, और जो भेजते हैं उसकी सूची रखें।'
+steps:
+  - 'बेस इमेज को alpine:3.20 जैसे टैग से, यानी एक खिसकने वाले नाम से, या digest से, यानी इमेज के manifest के hash से, नाम दिया जा सकता है। FROM alpine:3.20@sha256:… का मतलब हमेशा वही इमेज है।'
+  - 'जब निर्देश और उसके इनपुट नहीं बदले हों, तो docker build कैश की गई लेयर दोबारा इस्तेमाल करता है, भले ही पैकेज रिपॉज़िटरी में नए वर्ज़न हों। --pull किसी टैग के लिए सबसे नई बेस इमेज लाता है; --no-cache हर चरण फिर से चलाता है।'
+  - 'SBOM बनी हुई इमेज के घटकों की सूची देता है: नाम, सटीक वर्ज़न और package URLs, CycloneDX या SPDX जैसे किसी मानक फ़ॉर्मेट में।'
+  - 'Grype, Trivy या Docker Scout जैसा कोई vulnerability scanner, SBOM या इमेज को vulnerability databases से मिलाता है।'

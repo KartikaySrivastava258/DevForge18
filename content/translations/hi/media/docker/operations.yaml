@@ -1,0 +1,16 @@
+figure: docker/operations
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'cd8291be2f41'
+title: 'चलते हुए कंटेनर को संभालना'
+alt: 'एक चलता हुआ कंटेनर, devforge-web, जिसका मुख्य प्रोसेस node app.js PID 1 है, 64 MB की मेमोरी सीमा और restart policy on-failure:3 के साथ। उसके अंदर एक health check चलता है, जो उसकी स्थिति को starting से healthy और फिर unhealthy में बदलता है। उसका आउटपुट docker logs में जाता है, जो 1 MB की तीन फ़ाइलों के रूप में rotate होता है। docker stop, SIGTERM भेजता है, फिर एक grace period के बाद SIGKILL। 64 MB से आगे जाने पर वह ख़त्म कर दिया जाता है: OOMKilled, exit code 137। non-zero exit होने पर Docker उसे रीस्टार्ट करता है, अधिकतम तीन बार।'
+caption: 'Health, लॉग, सीमाएँ, रीस्टार्ट और सिग्नल: वे सेटिंग जो एक शुरू हुए कंटेनर को संभाले जा सकने वाले कंटेनर में बदलती हैं।'
+steps:
+  - 'कंटेनर devforge-web, node app.js को PID 1 के रूप में चलाता है, 64 MB की मेमोरी सीमा और restart policy on-failure:3 के साथ।'
+  - 'health check हर --health-interval पर कंटेनर के अंदर एक कमांड चलाता है। स्थिति starting से शुरू होती है, कोई जाँच सफल होने पर healthy बनती है, और लगातार --health-retries विफलताओं के बाद unhealthy हो जाती है।'
+  - 'मुख्य प्रोसेस stdout और stderr पर जो लिखता है, वही docker logs दिखाता है। json-file ड्राइवर के साथ, max-size और max-file लॉग फ़ाइलों को rotate करते हैं।'
+  - 'अगर कंटेनर अपनी 64 MB सीमा से आगे जाता है, तो kernel उसके अंदर का एक प्रोसेस ख़त्म कर देता है। तब docker inspect में OOMKilled=true दिखता है, और exit code 137 होता है।'
+  - 'जब कंटेनर non-zero code के साथ बंद होता है, तो --restart on-failure:3 उसे अधिकतम तीन बार रीस्टार्ट करता है।'
+  - 'docker stop, SIGTERM भेजता है, एक grace period तक इंतज़ार करता है, फिर SIGKILL भेजता है। PID 1 होने के नाते node app.js को SIGTERM ख़ुद संभालना होगा, या एक छोटे init process के पीछे चलना होगा, जिसे --init जोड़ता है।'

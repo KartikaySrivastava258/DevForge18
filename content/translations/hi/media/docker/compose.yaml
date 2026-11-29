@@ -1,0 +1,15 @@
+figure: docker/compose
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: '324523112e98'
+title: 'Compose प्रोजेक्ट को शुरू और बंद करना'
+alt: 'एक Compose प्रोजेक्ट। होस्ट पर curl, 127.0.0.1 के पोर्ट 8096 पर पब्लिश की गई api सर्विस तक पहुँचता है। api और cache सर्विसें प्रोजेक्ट नेटवर्क devforge-lab_default साझा करती हैं; api, REDIS_HOST में दिए गए सर्विस नाम cache से Redis तक पहुँचती है। cache सर्विस redis:7.4-alpine चलाती है, जिसका health check redis-cli ping है, और api केवल cache के healthy होने के बाद शुरू होती है। Redis अपना डेटा कंटेनरों के बाहर, named volume cache-data में रखता है।'
+caption: 'Compose सर्विसों को एक ऐसा नेटवर्क देता है जहाँ नाम resolve होते हैं, health के आधार पर शुरू होने का क्रम तय करता है, और डेटा को named volumes में रखता है।'
+steps:
+  - 'docker compose -p devforge-lab up प्रोजेक्ट नेटवर्क devforge-lab_default और named volume cache-data बनाता है, दोनों के नाम के आगे प्रोजेक्ट का नाम लगा होता है।'
+  - 'Compose cache सर्विस, यानी Redis, शुरू करता है, जो अपना डेटा वॉल्यूम cache-data में रखती है। उसका health check redis-cli ping है।'
+  - 'api, condition: service_healthy के साथ cache पर निर्भर है, इसलिए Compose उसे केवल तब शुरू करता है जब कैश का health check सफल हो जाए।'
+  - 'curl, 127.0.0.1:8096 पर api तक पहुँचता है। api, REDIS_HOST में दिए गए सर्विस नाम cache से Redis को ढूँढ़ती है, क्योंकि प्रोजेक्ट नेटवर्क पर हर सर्विस अपने सर्विस नाम पर पहुँच में होती है।'
+  - 'docker compose down दोनों कंटेनर और नेटवर्क हटा देता है, लेकिन named volume नहीं, इसलिए अगला up पुराना डेटा पाता है। down -v वॉल्यूम भी मिटा देता है।'

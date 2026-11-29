@@ -1,0 +1,16 @@
+figure: docker/security
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'd1006a866e9f'
+title: 'इमेज की लेयर और चलते समय की मज़बूती'
+alt: 'बाईं ओर: इमेज devforge-leaky:1 की लेयर। FROM alpine:3.20; ENV DB_PASSWORD, जो इमेज के कॉन्फ़िगरेशन में रखा जाता है; COPY . ., जो app/.env को एक लेयर में रखता है; और RUN rm .env, जो फ़ाइल को केवल बाद की एक लेयर में छिपाता है। docker save और docker inspect दोनों सीक्रेट उजागर कर देते हैं। दाईं ओर, ज़्यादा सुरक्षित तरीके से चलाना: uid 1000 के साथ USER node, /tmp पर एक tmpfs के साथ read-only root फ़ाइल सिस्टम, सभी capabilities हटाई गईं, no-new-privileges, चलते समय read-only माउंट किया गया सीक्रेट, और .dockerignore, जो उसे हर लेयर से बाहर रखता है।'
+caption: 'लेयर उनमें कभी भी कॉपी की गई हर चीज़ रखती हैं; न्यूनतम अधिकार (least privilege) सीमित करता है कि सेंध लगा हुआ कंटेनर क्या कर सकता है।'
+steps:
+  - 'इमेज devforge-leaky:1, FROM alpine:3.20 से शुरू होती है। इसके बाद आने वाला हर COPY, ADD और RUN एक लेयर जोड़ता है।'
+  - 'ENV DB_PASSWORD=… पासवर्ड को इमेज के कॉन्फ़िगरेशन में रख देता है।'
+  - 'COPY . . प्रोजेक्ट फ़ोल्डर की हर चीज़, .env समेत, एक नई लेयर में app/.env के रूप में कॉपी कर देता है।'
+  - 'RUN rm .env एक लेयर जोड़ता है जो फ़ाइल को छिपाती है, लेकिन उसे पहले की लेयर से हटाती नहीं। docker image inspect अब भी ENV पासवर्ड प्रिंट करता है, और docker save अब भी .env उजागर करता है।'
+  - 'चलते समय, न्यूनतम अधिकार: एक non-root यूज़र (USER node, uid 1000), एक छोटे लिखने योग्य --tmpfs /tmp के साथ read-only root फ़ाइल सिस्टम, Linux capabilities हटाने के लिए --cap-drop ALL, और no-new-privileges, ताकि कोई प्रोसेस बाद में विशेषाधिकार न पा सके।'
+  - 'सीक्रेट चलते समय कंटेनर तक एक read-only फ़ाइल के रूप में पहुँचता है, और .dockerignore उसे build context से बाहर रखता है, इसलिए कोई भी लेयर उसे नहीं रख सकती।'

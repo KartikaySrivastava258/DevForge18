@@ -1,0 +1,14 @@
+figure: docker/multi-stage
+language: hi
+status: machine-draft
+translated_by: Claude Opus 5.5 (machine draft)
+translated_on: 2026-11-29
+source_hash: 'caf4a2d5244a'
+title: 'build stages के बीच क्या पार होता है'
+alt: 'एक ही Dockerfile के तीन stages। ऊपर बाईं ओर build stage, FROM golang AS build: Go toolchain और सोर्स कोड, RUN go build, जो /out/hello लिखता है। उसके नीचे एक डैश वाली रेखा से बना test stage, FROM build AS test, जो go test चलाता है और केवल तब बिल्ड होता है जब आप --target test से उसे माँगते हैं। "एक फ़ाइल पार होती है" लिखा एक तीर build stage से दाईं ओर के final stage तक जाता है, FROM distroless/static के साथ COPY --from=build: केवल प्रोग्राम, न कंपाइलर, न सोर्स, न shell — यही वह इमेज है जिसे आप भेजते हैं। final stage के नीचे, तुलना के लिए, एक single-stage इमेज, जो toolchain, सोर्स और प्रोग्राम एक साथ भेजती है।'
+caption: 'हर FROM एक stage शुरू करता है। केवल आख़िरी stage (या वह जिसे आप --target से चुनते हैं) इमेज बनता है, और COPY --from उसमें केवल वही फ़ाइलें ले जाता है जिनका आप नाम देते हैं।'
+steps:
+  - 'हर FROM अपनी बेस इमेज के साथ एक नया stage शुरू करता है। build stage, FROM golang:… AS build, में Go toolchain और आपका सोर्स है, और RUN go build प्रोग्राम को /out/hello में लिखता है।'
+  - 'final stage distroless/static से शुरू होता है। COPY --from=build /out/hello /hello build stage से वह एक फ़ाइल कॉपी करता है; toolchain और सोर्स पीछे रह जाते हैं। डिफ़ॉल्ट रूप से आख़िरी stage इमेज बनता है।'
+  - 'test stage, FROM build AS test, build stage की बनाई हर चीज़ के साथ शुरू होता है और टेस्ट चलाता है। उससे कुछ भी कॉपी नहीं होता, इसलिए सामान्य बिल्ड में BuildKit उसे छोड़ देता है; उसे docker build --target test से चलाएँ।'
+  - 'तुलना के लिए, single-stage इमेज toolchain, सोर्स और प्रोग्राम एक साथ भेजती है।'
