@@ -1,3 +1,36 @@
 import type { Messages } from "../types.ts";
 
-export const project = {} as const satisfies Messages;
+/** A track's mini-project page; its headings and rubric labels are also used by the capstone pages. */
+export const project = {
+  loading: "Loading project",
+  crumb: "Project",
+  meta: "Mini-project · {level} · about {hours} hours · reviewed {date}",
+  levelBeginner: "beginner",
+  levelIntermediate: "intermediate",
+  levelAdvanced: "advanced",
+  beforeYouStart: "Before you start: {lessons}",
+  userStories: "User stories",
+  acceptance: "Acceptance criteria",
+  acceptanceIntro: "Each one is a statement you can check. Your project is done when all of them are true.",
+  rubric: "Rubric",
+  colCriterion: "Criterion",
+  colExcellent: "Excellent",
+  colGood: "Good",
+  colNeedsWork: "Needs work",
+  starter: "Starter files",
+  starterIntro: "Copy these into a new folder (or repository) and work from there. They are in the DevForge repository under {path}.",
+  checkHeading: "Check your work",
+  checkIntro:
+    "This script tests the acceptance criteria. Save it as {file} next to your project folder and run {command}; it prints PASS or FAIL for each criterion. DevForge's own tests run it against the reference solution (all PASS) and the starter (FAIL).",
+  checkScript: "Check script",
+  hints: "Hints",
+  hintsIntro: "Stuck? Reveal one hint at a time — try on your own after each.",
+  showHint: "Show hint {n} of {total}",
+  lastHint: "That was the last hint.",
+  stretchGoals: "Stretch goals",
+  solutionHeading: "Reference solution (faculty)",
+  solutionIntro: "Visible to faculty and admins only, for marking and feedback.",
+  solution: "Reference solution",
+  showSolution: "Show the reference solution",
+  solutionFailed: "Could not load the reference solution.",
+} as const satisfies Messages;

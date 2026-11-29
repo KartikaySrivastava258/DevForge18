@@ -6,17 +6,18 @@
  * a plain grouped list instead of the diagram.
  */
 import { useMemo, useState } from "react";
+import { useI18n, type MessageKey } from "../lib/i18n.tsx";
 import { Link, navigate } from "../lib/router.tsx";
 import type { TrackSummary } from "../lib/types.ts";
 
-const COLUMNS: { id: string; label: string }[] = [
-  { id: "source-planning", label: "Plan & code" },
-  { id: "ci-cd", label: "Build & deliver" },
-  { id: "containers-infra", label: "Run & route" },
-  { id: "data-messaging", label: "Data & events" },
-  { id: "apis-automation", label: "APIs & automation" },
-  { id: "ai-ml", label: "AI & ML" },
-  { id: "observability", label: "Observe" },
+const COLUMNS: { id: string; label: MessageKey }[] = [
+  { id: "source-planning", label: "components.mapColPlan" },
+  { id: "ci-cd", label: "components.mapColBuild" },
+  { id: "containers-infra", label: "components.mapColRun" },
+  { id: "data-messaging", label: "components.mapColData" },
+  { id: "apis-automation", label: "components.mapColApis" },
+  { id: "ai-ml", label: "components.mapColAi" },
+  { id: "observability", label: "components.mapColObserve" },
 ];
 
 const COL_W = 138;
@@ -38,6 +39,7 @@ interface Edge {
 }
 
 export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
+  const { t, contentLang } = useI18n();
   const [active, setActive] = useState<string | null>(null);
   const [pinned, setPinned] = useState<string | null>(null);
   const focus = active ?? pinned;
@@ -114,14 +116,11 @@ export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
   return (
     <div className="map" data-active={focus ?? undefined}>
       <div className="map__canvas">
-        <p className="sr-only">
-          Diagram of the 18 tracks grouped by role. Each technology is a link; focusing one lists how it connects to the others in
-          the panel beside the diagram.
-        </p>
-        <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label="How the 18 tracks connect">
+        <p className="sr-only">{t("components.mapDescription")}</p>
+        <svg viewBox={`0 0 ${width} ${height}`} role="group" aria-label={t("components.mapLabel")}>
           {COLUMNS.map((col, ci) => (
             <text key={col.id} className="map-col-label" x={LEFT + ci * COL_W} y={18}>
-              {col.label}
+              {t(col.label)}
             </text>
           ))}
           <g>
@@ -142,7 +141,7 @@ export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
                 key={track.slug}
                 className="map-node"
                 href={`/tracks/${track.slug}`}
-                aria-label={`Track ${track.number}: ${track.shortTitle}`}
+                aria-label={t("components.mapNodeLabel", { number: track.number, title: track.shortTitle })}
                 data-on={on ? "true" : undefined}
                 data-dim={focus && !on && !linked ? "true" : undefined}
                 onMouseEnter={() => setActive(track.slug)}
@@ -158,18 +157,18 @@ export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
                 {/* The trailing spaces keep the visible words apart ("1 Git + GitHub"), so the link's name,
                     "Track 1: Git + GitHub", contains its visible label in order (WCAG 2.5.3 Label in Name). */}
                 <text className="map-node__num" x={x + 9} y={y + 26}>
-                  {`${track.number} `}
+                  {`${track.number} `}{/* i18n-ignore: a number */}
                 </text>
                 {track.shortTitle.includes(" + ") ? (
                   // Paired tracks name both products (e.g. "Prometheus + Grafana") on two lines rather than truncating.
-                  <text className="map-node__two" x={x + 26} y={y + 18}>
-                    <tspan x={x + 26}>{`${track.shortTitle.split(" + ")[0]} + `}</tspan>
+                  <text className="map-node__two" x={x + 26} y={y + 18} lang={contentLang}>
+                    <tspan x={x + 26}>{`${track.shortTitle.split(" + ")[0]} + `}</tspan>{/* i18n-ignore: product names (content) */}
                     <tspan x={x + 26} dy={14}>
                       {track.shortTitle.split(" + ")[1]}
                     </tspan>
                   </text>
                 ) : (
-                  <text x={x + 26} y={y + 26}>
+                  <text x={x + 26} y={y + 26} lang={contentLang}>
                     {track.shortTitle}
                   </text>
                 )}
@@ -182,13 +181,13 @@ export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
       <div className="map-list">
         {COLUMNS.map((col) => (
           <div key={col.id}>
-            <h3>{col.label}</h3>
+            <h3>{t(col.label)}</h3>
             <ul>
               {tracks
                 .filter((t) => t.category === col.id)
                 .map((t) => (
                   <li key={t.slug}>
-                    <Link to={`/tracks/${t.slug}`}>{t.shortTitle}</Link>
+                    <Link to={`/tracks/${t.slug}`} lang={contentLang}>{t.shortTitle}</Link>
                   </li>
                 ))}
             </ul>
@@ -200,22 +199,22 @@ export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
         {focusTrack ? (
           <>
             <p className="small faint" style={{ margin: 0 }}>
-              Track {focusTrack.number}
+              {t("components.mapTrack", { number: focusTrack.number })}
             </p>
-            <h3>
+            <h3 lang={contentLang}>
               <Link to={`/tracks/${focusTrack.slug}`}>{focusTrack.shortTitle}</Link>
             </h3>
-            <p className="muted">{focusTrack.mentalModel}</p>
+            <p className="muted" lang={contentLang}>{focusTrack.mentalModel}</p>
             {connections.length ? (
               <>
                 <p className="small faint" style={{ marginBottom: "var(--space-1)" }}>
-                  Connects to
+                  {t("components.mapConnectsTo")}
                 </p>
                 <ul>
                   {connections.map((c) => (
                     <li key={c.track.slug}>
-                      <Link to={`/tracks/${c.track.slug}`}>{c.track.shortTitle}</Link>
-                      <div className="small muted">{c.why}</div>
+                      <Link to={`/tracks/${c.track.slug}`} lang={contentLang}>{c.track.shortTitle}</Link>
+                      <div className="small muted" lang={contentLang}>{c.why}</div>
                     </li>
                   ))}
                 </ul>
@@ -224,12 +223,9 @@ export function SystemMap({ tracks }: { tracks: TrackSummary[] }) {
           </>
         ) : (
           <>
-            <h3>Nothing here works alone</h3>
-            <p className="muted">
-              Point at a technology, or tab to it, to see what it connects to and why. Every line on the map has an explanation
-              behind it.
-            </p>
-            <p className="muted small">Select a technology to open its track.</p>
+            <h3>{t("components.mapIdleTitle")}</h3>
+            <p className="muted">{t("components.mapIdleText")}</p>
+            <p className="muted small">{t("components.mapIdleHint")}</p>
           </>
         )}
       </aside>
