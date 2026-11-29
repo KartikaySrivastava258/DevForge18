@@ -10,6 +10,7 @@ import {
   type K8sState,
   type Pod,
 } from "../../../shared/simulations/kubernetes/reconciliation.ts";
+import { useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
@@ -19,19 +20,19 @@ type StrategyValue = (typeof STRATEGY)[number];
 /** Short, readable phase labels; the phase is always written, never shown by colour alone. */
 function PodChip({ pod, current, onDelete }: { pod: Pod; current: boolean; onDelete: () => void }) {
   const short = pod.name.split("-").slice(-1)[0];
+  const { t } = useI18n();
   return (
     <li className="k8s-pod" data-phase={pod.phase} data-ready={pod.ready ? "true" : "false"} data-current={current ? "true" : "false"}>
       <span className="k8s-pod__name" title={pod.name}>
         …{short}
       </span>
       <span className="k8s-pod__phase">
-        {pod.phase}
-        {pod.ready ? ", ready" : ""}
+        {pod.ready ? t("sims.k8sPodPhaseReady", { phase: pod.phase }) : pod.phase}
       </span>
       <span className="k8s-pod__image">{pod.image.replace("nginx:", "")}</span>
       {pod.phase === "Terminating" ? null : (
-        <button type="button" className="k8s-pod__delete" onClick={onDelete} aria-label={`Delete Pod ${pod.name}`}>
-          Delete
+        <button type="button" className="k8s-pod__delete" onClick={onDelete} aria-label={t("sims.k8sDeletePod", { name: pod.name })}>
+          {t("sims.k8sDelete")}
         </button>
       )}
     </li>
@@ -41,16 +42,17 @@ function PodChip({ pod, current, onDelete }: { pod: Pod; current: boolean; onDel
 function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
   const d = state.deployment;
   const { surge, unavailable } = resolveStrategy(d);
+  const { t } = useI18n();
   const [replicas, setReplicas] = useState(d.replicas);
   const [image, setImage] = useState<(typeof IMAGES)[number]>(IMAGES[1]);
   const [maxSurge, setMaxSurge] = useState<StrategyValue>(d.maxSurge as StrategyValue);
   const [maxUnavailable, setMaxUnavailable] = useState<StrategyValue>(d.maxUnavailable as StrategyValue);
   const unscheduled = state.pods.filter((p) => !p.node);
   const status = rolloutComplete(state)
-    ? "steady: every Pod is up to date and ready"
+    ? t("sims.k8sStatusSteady")
     : state.pods.some((p) => p.phase === "ErrImagePull" || p.phase === "ImagePullBackOff")
-      ? "stalled: new Pods cannot pull their image"
-      : "changing: the controllers are still working";
+      ? t("sims.k8sStatusStalled")
+      : t("sims.k8sStatusChanging");
 
   const run = (action: K8sAction) => dispatch(action);
 
@@ -58,25 +60,25 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
     <div className="k8s-sim">
       <dl className="k8s-sim__summary">
         <div>
-          <dt>Deployment web wants</dt>
+          <dt>{t("sims.k8sWants")}</dt>
           <dd>
             {d.replicas} × <code>{d.image}</code>
           </dd>
         </div>
         <div>
-          <dt>Available now</dt>
+          <dt>{t("sims.k8sAvailableNow")}</dt>
           <dd>
-            {available(state)} of {d.replicas}
+            {t("sims.k8sAvailableOf", { available: available(state), replicas: d.replicas })}
           </dd>
         </div>
         <div>
-          <dt>During updates</dt>
+          <dt>{t("sims.k8sDuringUpdates")}</dt>
           <dd>
-            up to {surge} extra, {unavailable} unavailable
+            {t("sims.k8sSurge", { surge, unavailable })}
           </dd>
         </div>
         <div>
-          <dt>Status</dt>
+          <dt>{t("sims.k8sStatus")}</dt>
           <dd>{status}</dd>
         </div>
       </dl>
@@ -85,12 +87,13 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
         {state.nodes.map((n) => {
           const pods = state.pods.filter((p) => p.node === n.name);
           return (
-            <section key={n.name} className="k8s-node" data-cordoned={n.schedulable ? "false" : "true"} aria-label={`Node ${n.name}`}>
+            <section key={n.name} className="k8s-node" data-cordoned={n.schedulable ? "false" : "true"} aria-label={t("sims.k8sNode", { name: n.name })}>
               <header className="k8s-node__head">
                 <strong>{n.name}</strong>
+                {/* i18n-ignore-next-line: "cordoned" is how kubectl reports the node */}
                 {n.schedulable ? null : <span className="tag">cordoned</span>}
                 <button type="button" className="btn btn--small btn--ghost" onClick={() => run(n.schedulable ? { type: "drainNode", node: n.name } : { type: "uncordonNode", node: n.name })}>
-                  {n.schedulable ? "Drain" : "Uncordon"}
+                  {n.schedulable ? t("sims.k8sDrain") : t("sims.k8sUncordon")}
                 </button>
               </header>
               {pods.length ? (
@@ -100,7 +103,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
                   ))}
                 </ul>
               ) : (
-                <p className="small muted">No Pods</p>
+                <p className="small muted">{t("sims.k8sNoPods")}</p>
               )}
             </section>
           );
@@ -108,7 +111,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
       </div>
       {unscheduled.length ? (
         <div className="k8s-sim__pending">
-          <strong>Pending, not on any node yet:</strong>
+          <strong>{t("sims.k8sPending")}</strong>
           <ul className="k8s-node__pods">
             {unscheduled.map((p) => (
               <PodChip key={p.name} pod={p} current={p.image === d.image} onDelete={() => run({ type: "deletePod", pod: p.name })} />
@@ -118,14 +121,15 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
       ) : null}
 
       <details className="k8s-sim__rs">
+        {/* i18n-ignore-next-line: ReplicaSet is the Kubernetes object kind, followed by a count */}
         <summary>ReplicaSets ({state.replicaSets.length})</summary>
         <table>
           <thead>
             <tr>
-              <th scope="col">Name</th>
-              <th scope="col">Revision</th>
-              <th scope="col">Image</th>
-              <th scope="col">Wants</th>
+              <th scope="col">{t("sims.k8sColName")}</th>
+              <th scope="col">{t("sims.k8sColRevision")}</th>
+              <th scope="col">{t("sims.k8sColImage")}</th>
+              <th scope="col">{t("sims.k8sColWants")}</th>
             </tr>
           </thead>
           <tbody>
@@ -152,7 +156,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
             run({ type: "scale", replicas });
           }}
         >
-          <Field label="Replicas">
+          <Field label={t("sims.k8sReplicas")}>
             {(id) => (
               <select id={id} value={replicas} onChange={(e) => setReplicas(Number(e.target.value))}>
                 {Array.from({ length: 11 }, (_, i) => (
@@ -164,7 +168,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
             )}
           </Field>
           <button type="submit" className="btn btn--small">
-            Scale
+            {t("sims.k8sScale")}
           </button>
           <code className="k8s-sim__cmd">{kubectlCommand({ type: "scale", replicas })}</code>
         </form>
@@ -174,7 +178,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
             run({ type: "setImage", image });
           }}
         >
-          <Field label="Image">
+          <Field label={t("sims.k8sImage")}>
             {(id) => (
               <select id={id} value={image} onChange={(e) => setImage(e.target.value as (typeof IMAGES)[number])}>
                 {IMAGES.map((i) => (
@@ -186,7 +190,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
             )}
           </Field>
           <button type="submit" className="btn btn--small">
-            Set image
+            {t("sims.k8sSetImage")}
           </button>
           <code className="k8s-sim__cmd">{kubectlCommand({ type: "setImage", image })}</code>
         </form>
@@ -196,6 +200,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
             run({ type: "setStrategy", maxSurge, maxUnavailable });
           }}
         >
+          {/* i18n-ignore-next-line: Deployment strategy field name */}
           <Field label="maxSurge">
             {(id) => (
               <select id={id} value={maxSurge} onChange={(e) => setMaxSurge(e.target.value as StrategyValue)}>
@@ -207,6 +212,7 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
               </select>
             )}
           </Field>
+          {/* i18n-ignore-next-line: Deployment strategy field name */}
           <Field label="maxUnavailable">
             {(id) => (
               <select id={id} value={maxUnavailable} onChange={(e) => setMaxUnavailable(e.target.value as StrategyValue)}>
@@ -219,12 +225,12 @@ function K8sClusterView({ state, dispatch }: ViewProps<K8sState, K8sAction>) {
             )}
           </Field>
           <button type="submit" className="btn btn--small">
-            Set strategy
+            {t("sims.k8sSetStrategy")}
           </button>
         </form>
         <div>
           <button type="button" className="btn btn--small" onClick={() => run({ type: "undo" })}>
-            Roll back
+            {t("sims.k8sRollBack")}
           </button>
           <code className="k8s-sim__cmd">{kubectlCommand({ type: "undo" })}</code>
         </div>

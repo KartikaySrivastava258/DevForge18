@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { dayLabel, expectedRows, schedulerTimeline, type AirflowAction, type AirflowState, type Reprocess, type WriteMode } from "../../../shared/simulations/airflow/scheduler-timeline.ts";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
@@ -8,19 +9,20 @@ const date = (day: number) => `2026-${String(day < 31 ? 1 : day < 59 ? 2 : 3).pa
 function command(a: AirflowAction): string {
   switch (a.type) {
     case "tick":
-      return `(${a.count ?? 1} day${(a.count ?? 1) === 1 ? "" : "s"} pass)`;
+      return translate("sims.airflowCmdDaysPass", { count: a.count ?? 1 });
     case "setRetries":
       return `@task(retries=${a.retries})`;
     case "setWrite":
-      return a.mode === "append" ? "INSERT the day's orders" : "DELETE the day's rows, then INSERT (one transaction)";
+      return a.mode === "append" ? translate("sims.airflowCmdWriteAppend") : translate("sims.airflowCmdWriteReplace");
     case "clear":
-      return `clear the run for ${dayLabel(a.day)}`;
+      return translate("sims.airflowCmdClear", { day: dayLabel(a.day) });
     case "backfill":
       return `airflow backfill create --from-date ${date(a.from)} --to-date ${date(a.to)} --reprocess-behavior ${a.reprocess}`;
   }
 }
 
 function AirflowTimelineView({ state, dispatch }: ViewProps<AirflowState, AirflowAction>) {
+  const { t, rich, contentLang } = useI18n();
   // The range follows the scenario (the first week, up to today) until the learner picks dates that exist in it.
   const [picked, setPicked] = useState<{ from?: number; to?: number }>({});
   const inRange = (d: number | undefined): d is number => d !== undefined && d >= state.start && d <= state.now;
@@ -29,7 +31,7 @@ function AirflowTimelineView({ state, dispatch }: ViewProps<AirflowState, Airflo
   const [reprocess, setReprocess] = useState<Reprocess>("none");
   const days = Array.from({ length: state.now - state.start + 1 }, (_, i) => state.start + i);
   const dayOptions = days.map((d) => (
-    <option key={d} value={d}>
+    <option key={d} value={d} lang={contentLang}>
       {dayLabel(d)}
     </option>
   ));
@@ -38,32 +40,32 @@ function AirflowTimelineView({ state, dispatch }: ViewProps<AirflowState, Airflo
     <div className="airflow-sim">
       <dl className="k8s-sim__summary">
         <div>
-          <dt>Today</dt>
-          <dd>{dayLabel(state.now)}</dd>
+          <dt>{t("sims.airflowToday")}</dt>
+          <dd lang={contentLang}>{dayLabel(state.now)}</dd>
         </div>
         <div>
-          <dt>Schedule</dt>
+          <dt>{t("sims.airflowSchedule")}</dt>
           <dd>
-            @daily from {dayLabel(state.start)}, catchup={state.catchup ? "True" : "False"}
+            {t("sims.airflowScheduleValue", { start: dayLabel(state.start), catchup: state.catchup ? "True" : "False" })}
           </dd>
         </div>
         <div>
-          <dt>Load task</dt>
+          <dt>{t("sims.airflowLoadTask")}</dt>
           <dd>
-            {state.write === "append" ? "appends rows" : "replaces the day"}, retries={state.retries}
+            {t(state.write === "append" ? "sims.airflowLoadAppends" : "sims.airflowLoadReplaces", { retries: String(state.retries) })}
           </dd>
         </div>
       </dl>
 
       <table className="airflow-sim__runs">
-        <caption className="sr-only">DAG runs by logical date, and rows in the orders table</caption>
+        <caption className="sr-only">{t("sims.airflowCaption")}</caption>
         <thead>
           <tr>
-            <th scope="col">Logical date</th>
-            <th scope="col">Run</th>
-            <th scope="col">Rows</th>
+            <th scope="col">{t("sims.airflowColDate")}</th>
+            <th scope="col">{t("sims.airflowColRun")}</th>
+            <th scope="col">{t("sims.airflowColRows")}</th>
             <th scope="col">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("sims.airflowColActions")}</span>
             </th>
           </tr>
         </thead>
@@ -74,29 +76,28 @@ function AirflowTimelineView({ state, dispatch }: ViewProps<AirflowState, Airflo
             const wrong = rows !== 0 && rows !== expectedRows(d);
             return (
               <tr key={d}>
-                <th scope="row">{dayLabel(d)}</th>
+                <th scope="row" lang={contentLang}>{dayLabel(d)}</th>
                 <td>
                   {run ? (
                     <>
-                      <span className="airflow-sim__state" data-state={run.state}>
+                      <span className="airflow-sim__state" data-state={run.state} lang={contentLang}>
                         {run.state}
                       </span>{" "}
                       <span className="airflow-sim__detail">
-                        {run.kind} · {run.tries} tr{run.tries === 1 ? "y" : "ies"}
+                        {t("sims.airflowRunDetail", { kind: run.kind, count: run.tries })}
                       </span>
                     </>
                   ) : (
-                    <span className="muted">no run</span>
+                    <span className="muted">{t("sims.airflowNoRun")}</span>
                   )}
                 </td>
                 <td className={wrong ? "airflow-sim__rows airflow-sim__rows--wrong" : "airflow-sim__rows"}>
-                  {rows} / {expectedRows(d)}
-                  {wrong ? " — wrong" : ""}
+                  {t(wrong ? "sims.airflowRowsWrong" : "sims.airflowRowsValue", { rows, expected: expectedRows(d) })}
                 </td>
                 <td>
                   {run ? (
                     <button type="button" className="btn btn--small btn--ghost" onClick={() => dispatch({ type: "clear", day: d })}>
-                      Clear<span className="sr-only"> the run for {dayLabel(d)}</span>
+                      {rich("sims.airflowClear", { hidden: (text) => <span className="sr-only">{text}</span>, day: dayLabel(d) })}
                     </button>
                   ) : null}
                 </td>
@@ -105,10 +106,10 @@ function AirflowTimelineView({ state, dispatch }: ViewProps<AirflowState, Airflo
           })}
         </tbody>
       </table>
-      <p className="small muted">Rows shows what the table holds for that date against the number of orders the source has.</p>
+      <p className="small muted">{t("sims.airflowRowsNote")}</p>
 
       <div className="prom-sim__query">
-        <Field label="Retries">
+        <Field label={t("sims.airflowRetries")}>
           {(id) => (
             <select id={id} value={state.retries} onChange={(e) => dispatch({ type: "setRetries", retries: Number(e.target.value) })}>
               {[0, 1, 2, 3].map((n) => (
@@ -119,44 +120,44 @@ function AirflowTimelineView({ state, dispatch }: ViewProps<AirflowState, Airflo
             </select>
           )}
         </Field>
-        <Field label="Load task writes by">
+        <Field label={t("sims.airflowWritesBy")}>
           {(id) => (
             <select id={id} value={state.write} onChange={(e) => dispatch({ type: "setWrite", mode: e.target.value as WriteMode })}>
-              <option value="append">appending rows</option>
-              <option value="replace">replacing the day</option>
+              <option value="append">{t("sims.airflowWriteAppend")}</option>
+              <option value="replace">{t("sims.airflowWriteReplace")}</option>
             </select>
           )}
         </Field>
       </div>
 
       <fieldset className="airflow-sim__backfill">
-        <legend>Backfill</legend>
+        <legend>{t("sims.airflowBackfill")}</legend>
         <div className="prom-sim__query">
-          <Field label="From">
+          <Field label={t("sims.airflowFrom")}>
             {(id) => (
               <select id={id} value={from} onChange={(e) => setPicked({ ...picked, from: Number(e.target.value) })}>
                 {dayOptions}
               </select>
             )}
           </Field>
-          <Field label="To">
+          <Field label={t("sims.airflowTo")}>
             {(id) => (
               <select id={id} value={to} onChange={(e) => setPicked({ ...picked, to: Number(e.target.value) })}>
                 {dayOptions}
               </select>
             )}
           </Field>
-          <Field label="Reprocess">
+          <Field label={t("sims.airflowReprocess")}>
             {(id) => (
               <select id={id} value={reprocess} onChange={(e) => setReprocess(e.target.value as Reprocess)}>
-                <option value="none">missing runs (none)</option>
-                <option value="failed">missing and failed (failed)</option>
-                <option value="completed">all runs (completed)</option>
+                <option value="none">{t("sims.airflowReprocessNone")}</option>
+                <option value="failed">{t("sims.airflowReprocessFailed")}</option>
+                <option value="completed">{t("sims.airflowReprocessCompleted")}</option>
               </select>
             )}
           </Field>
           <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "backfill", from, to, reprocess })}>
-            Create backfill
+            {t("sims.airflowCreateBackfill")}
           </button>
         </div>
       </fieldset>

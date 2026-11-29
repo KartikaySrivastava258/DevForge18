@@ -1,4 +1,5 @@
 import { championRun, experimentExplorer, KINDS, RUNS, runById, visibleRuns, type ExplorerAction, type ExplorerState, type Kind, type SortKey } from "../../../shared/simulations/mlflow/experiment-explorer.ts";
+import { useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
@@ -26,8 +27,9 @@ const py = (rmse: number) => T + ((maxR - rmse) / (maxR - minR)) * (H - T - B);
 function Plot({ state }: { state: ExplorerState }) {
   const shown = new Set(visibleRuns(state).map((r) => r.id));
   const champ = championRun(state);
+  const { t } = useI18n();
   return (
-    <svg className="mlflow-sim__plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`RMSE against latency for ${RUNS.length} runs${champ ? `; the champion is ${champ.name}` : ""}`}>
+    <svg className="mlflow-sim__plot" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={champ ? t("sims.mlflowPlotLabelChampion", { count: RUNS.length, name: champ.name }) : t("sims.mlflowPlotLabel", { count: RUNS.length })}>
       <line className="mlflow-sim__axis" x1={L} y1={H - B} x2={W - R} y2={H - B} />
       <line className="mlflow-sim__axis" x1={L} y1={T} x2={L} y2={H - B} />
       {[0, 4, 8, 12].map((ms) => (
@@ -41,14 +43,15 @@ function Plot({ state }: { state: ExplorerState }) {
         </text>
       ))}
       <text className="mlflow-sim__tick" x={(L + W - R) / 2} y={H - 2} textAnchor="middle">
-        latency (ms) →
+        {t("sims.mlflowAxisLatency")}
       </text>
       <text className="mlflow-sim__tick" x={4} y={12}>
-        RMSE (lower is better)
+        {t("sims.mlflowAxisRmse")}
       </text>
       {state.limitMs !== null ? <line className="mlflow-sim__limit" x1={px(state.limitMs)} y1={T} x2={px(state.limitMs)} y2={H - B} /> : null}
       {RUNS.map((r) => (
         <circle key={r.id} className="mlflow-sim__dot" data-kind={r.kind} data-dim={shown.has(r.id) ? "false" : "true"} cx={px(r.latencyMs)} cy={py(r.rmse)} r={5}>
+          {/* i18n-ignore-next-line: run name and metric values, with the metric name and unit */}
           <title>{`${r.name}: RMSE ${r.rmse.toFixed(1)}, ${r.latencyMs} ms`}</title>
         </circle>
       ))}
@@ -60,37 +63,40 @@ function Plot({ state }: { state: ExplorerState }) {
 function MlflowExplorerView({ state, dispatch }: ViewProps<ExplorerState, ExplorerAction>) {
   const rows = visibleRuns(state);
   const champ = championRun(state);
+  const { t, rich, contentLang } = useI18n();
   return (
     <div className="mlflow-sim">
       <dl className="k8s-sim__summary">
         <div>
+          {/* i18n-ignore-next-line: the MLflow alias name */}
           <dt>@champion</dt>
-          <dd>{champ ? `version ${state.champion}: ${champ.name}` : "not set"}</dd>
+          <dd>{champ ? t("sims.mlflowVersion", { version: String(state.champion), name: champ.name }) : t("sims.mlflowNotSet")}</dd>
         </div>
         <div>
-          <dt>Latency budget</dt>
-          <dd>{state.limitMs === null ? "none" : `${state.limitMs} ms`}</dd>
+          <dt>{t("sims.mlflowLatencyBudget")}</dt>
+          {/* i18n-ignore-next-line: unit symbol */}
+          <dd>{state.limitMs === null ? t("sims.mlflowNone") : `${state.limitMs} ms`}</dd>
         </div>
         <div>
-          <dt>Registered versions</dt>
+          <dt>{t("sims.mlflowRegisteredVersions")}</dt>
           <dd>{state.versions.length}</dd>
         </div>
       </dl>
 
       <div className="prom-sim__query">
-        <Field label="Sort by">
+        <Field label={t("sims.mlflowSortBy")}>
           {(id) => (
             <select id={id} value={`${state.sort.by} ${state.sort.dir}`} onChange={(e) => { const [by, dir] = e.target.value.split(" "); dispatch({ type: "sort", by: by as SortKey, dir: dir as "asc" | "desc" }); }}>
-              <option value="name asc">name</option>
-              <option value="rmse asc">RMSE, lowest first</option>
-              <option value="latencyMs asc">latency, fastest first</option>
+              <option value="name asc">{t("sims.mlflowSortName")}</option>
+              <option value="rmse asc">{t("sims.mlflowSortRmse")}</option>
+              <option value="latencyMs asc">{t("sims.mlflowSortLatency")}</option>
             </select>
           )}
         </Field>
-        <Field label="Kind">
+        <Field label={t("sims.mlflowKind")}>
           {(id) => (
             <select id={id} value={state.filter.kind} onChange={(e) => dispatch({ type: "filter", kind: e.target.value as Kind | "all", maxLatencyMs: state.filter.maxLatencyMs })}>
-              <option value="all">all kinds</option>
+              <option value="all">{t("sims.mlflowAllKinds")}</option>
               {KINDS.map((k) => (
                 <option key={k} value={k}>
                   {k}
@@ -99,13 +105,13 @@ function MlflowExplorerView({ state, dispatch }: ViewProps<ExplorerState, Explor
             </select>
           )}
         </Field>
-        <Field label="Max latency">
+        <Field label={t("sims.mlflowMaxLatency")}>
           {(id) => (
             <select id={id} value={state.filter.maxLatencyMs ?? ""} onChange={(e) => dispatch({ type: "filter", kind: state.filter.kind, maxLatencyMs: e.target.value === "" ? null : Number(e.target.value) })}>
-              <option value="">any</option>
+              <option value="">{t("sims.mlflowAny")}</option>
               {[1, 2, 5, 10].map((ms) => (
                 <option key={ms} value={ms}>
-                  {ms} ms
+                  {ms} ms{/* i18n-ignore: unit symbol */}
                 </option>
               ))}
             </select>
@@ -115,14 +121,15 @@ function MlflowExplorerView({ state, dispatch }: ViewProps<ExplorerState, Explor
 
       <div className="mlflow-sim__layout">
         <table className="airflow-sim__runs mlflow-sim__runs">
-          <caption className="sr-only">Runs of the experiment, in the current order and filter</caption>
+          <caption className="sr-only">{t("sims.mlflowCaption")}</caption>
           <thead>
             <tr>
-              <th scope="col">Run</th>
+              <th scope="col">{t("sims.mlflowColRun")}</th>
+              {/* i18n-ignore-next-line: metric name */}
               <th scope="col">RMSE</th>
-              <th scope="col">Latency</th>
+              <th scope="col">{t("sims.mlflowColLatency")}</th>
               <th scope="col">
-                <span className="sr-only">Actions</span>
+                <span className="sr-only">{t("sims.mlflowColActions")}</span>
               </th>
             </tr>
           </thead>
@@ -134,10 +141,10 @@ function MlflowExplorerView({ state, dispatch }: ViewProps<ExplorerState, Explor
                   <span className="airflow-sim__detail">{Object.entries(r.params).map(([k, v]) => `${k}=${v}`).join(", ")}</span>
                 </th>
                 <td>{r.rmse.toFixed(1)}</td>
-                <td className={state.limitMs !== null && r.latencyMs > state.limitMs ? "airflow-sim__rows--wrong" : undefined}>{r.latencyMs} ms</td>
+                <td className={state.limitMs !== null && r.latencyMs > state.limitMs ? "airflow-sim__rows--wrong" : undefined}>{r.latencyMs} ms{/* i18n-ignore: unit symbol */}</td>
                 <td>
                   <button type="button" className="btn btn--small btn--ghost" onClick={() => dispatch({ type: "register", runId: r.id })}>
-                    Register<span className="sr-only"> {r.name}</span>
+                    {rich("sims.mlflowRegister", { hidden: (text) => <span className="sr-only">{text}</span>, name: r.name })}
                   </button>
                 </td>
               </tr>
@@ -152,32 +159,31 @@ function MlflowExplorerView({ state, dispatch }: ViewProps<ExplorerState, Explor
                 {k}
               </span>
             ))}
-            {state.limitMs !== null ? <span>dashed line: {state.limitMs} ms budget</span> : null} · ring: champion
+            {state.limitMs !== null ? <span>{t("sims.mlflowLegendBudget", { ms: state.limitMs })}</span> : null} {t("sims.mlflowLegendChampion")}
           </figcaption>
         </figure>
       </div>
-      {rows.length === 0 ? <p className="small muted">No run matches the filter.</p> : null}
+      {rows.length === 0 ? <p className="small muted">{t("sims.mlflowNoMatch")}</p> : null}
 
       <div className="kafka-sim__members">
-        <strong>Registered model diabetes-model</strong>
+        <strong>{t("sims.mlflowRegisteredModel", { name: "diabetes-model" })}</strong>
         {state.versions.length ? (
           <ul>
             {state.versions.map((v) => (
               <li key={v.version}>
                 <span>
-                  version {v.version}: {runById(v.runId)?.name}
-                  {state.champion === v.version ? " — @champion" : ""}
+                  {t(state.champion === v.version ? "sims.mlflowVersionChampion" : "sims.mlflowVersion", { version: String(v.version), name: runById(v.runId)?.name ?? "" })}
                 </span>
                 {state.champion === v.version ? null : (
-                  <button type="button" className="btn btn--small btn--ghost" aria-label={`Make version ${v.version} champion`} onClick={() => dispatch({ type: "setChampion", version: v.version })}>
-                    Make champion
+                  <button type="button" className="btn btn--small btn--ghost" aria-label={t("sims.mlflowMakeVersionChampion", { version: String(v.version) })} onClick={() => dispatch({ type: "setChampion", version: v.version })}>
+                    {t("sims.mlflowMakeChampion")}
                   </button>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="small muted">No versions yet: register a run.</p>
+          <p className="small muted">{t("sims.mlflowNoVersions")}</p>
         )}
       </div>
     </div>

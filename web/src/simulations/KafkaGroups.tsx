@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { assignment, consumerGroups, KEYS, lagOf, totalLag, type KafkaAction, type KafkaState, type Key } from "../../../shared/simulations/kafka/consumer-groups.ts";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
@@ -8,13 +9,13 @@ const SHOWN = 12; // most recent events drawn per partition
 function command(a: KafkaAction): string {
   switch (a.type) {
     case "tick":
-      return `(${a.count ?? 1} tick${(a.count ?? 1) === 1 ? "" : "s"} pass)`;
+      return translate("sims.kafkaTickCommand", { count: a.count ?? 1 });
     case "addConsumer":
-      return "start a consumer in the group";
+      return translate("sims.kafkaAddConsumerCommand");
     case "crashConsumer":
-      return `${a.name} crashes`;
+      return translate("sims.kafkaCrashCommand", { name: a.name });
     case "burst":
-      return `produce ${a.count} × key ${a.key}`;
+      return translate("sims.kafkaBurstCommand", { n: a.count, key: a.key });
     case "addPartitions":
       return `kafka-topics.sh --alter --partitions (+${a.count})`;
     case "resetOffsets":
@@ -27,45 +28,47 @@ function KafkaGroupsView({ state, dispatch }: ViewProps<KafkaState, KafkaAction>
   const owners = new Map<number, string>();
   const groups = assignment(state);
   for (const [name, parts] of groups) for (const p of parts) owners.set(p, name);
+  const { t } = useI18n();
 
   return (
     <div className="kafka-sim">
       <dl className="k8s-sim__summary">
         <div>
-          <dt>Tick</dt>
+          <dt>{t("sims.kafkaTick")}</dt>
           <dd>{state.tick}</dd>
         </div>
         <div>
-          <dt>Arriving each tick</dt>
-          <dd>{state.incoming.length} events</dd>
+          <dt>{t("sims.kafkaArriving")}</dt>
+          <dd>{t("sims.kafkaEvents", { n: state.incoming.length })}</dd>
         </div>
         <div>
-          <dt>Each member processes</dt>
-          <dd>up to {state.capacity} per tick</dd>
+          <dt>{t("sims.kafkaEachMember")}</dt>
+          <dd>{t("sims.kafkaCapacity", { n: state.capacity })}</dd>
         </div>
         <div>
-          <dt>Total lag</dt>
+          <dt>{t("sims.kafkaTotalLag")}</dt>
           <dd>{totalLag(state)}</dd>
         </div>
       </dl>
 
-      <ol className="kafka-sim__partitions" aria-label="Partitions of the topic orders">
+      <ol className="kafka-sim__partitions" aria-label={t("sims.kafkaPartitions")}>
         {state.partitions.map((log, p) => {
           const start = Math.max(0, log.length - SHOWN);
           return (
             <li key={p} className="kafka-sim__partition">
               <div className="kafka-sim__meta">
+                {/* i18n-ignore-next-line: partition name */}
                 <strong>P{p}</strong>
-                <span>{owners.get(p) ?? "no reader"}</span>
-                <span className={lagOf(state, p) > 0 ? "kafka-sim__lag kafka-sim__lag--behind" : "kafka-sim__lag"}>lag {lagOf(state, p)}</span>
+                <span>{owners.get(p) ?? t("sims.kafkaNoReader")}</span>
+                <span className={lagOf(state, p) > 0 ? "kafka-sim__lag kafka-sim__lag--behind" : "kafka-sim__lag"}>{t("sims.kafkaLag", { n: String(lagOf(state, p)) })}</span>
               </div>
-              <ol className="kafka-sim__log" aria-label={`Partition ${p}: ${log.length} events, offset ${state.committed[p]}, lag ${lagOf(state, p)}`}>
-                {start > 0 ? <li className="kafka-sim__more">…{start} earlier</li> : null}
+              <ol className="kafka-sim__log" aria-label={t("sims.kafkaPartition", { p: String(p), n: String(log.length), offset: String(state.committed[p]), lag: String(lagOf(state, p)) })}>
+                {start > 0 ? <li className="kafka-sim__more">{t("sims.kafkaEarlier", { n: String(start) })}</li> : null}
                 {log.slice(start).map((e, i) => {
                   const offset = start + i;
                   const read = offset < (state.committed[p] ?? 0);
                   return (
-                    <li key={e.seq} className="kafka-sim__event" data-read={read ? "true" : "false"} title={`offset ${offset}, key ${e.key}${read ? ", read" : ", not read yet"}`}>
+                    <li key={e.seq} className="kafka-sim__event" data-read={read ? "true" : "false"} title={t(read ? "sims.kafkaEventRead" : "sims.kafkaEventUnread", { offset: String(offset), key: e.key })}>
                       {e.key}
                     </li>
                   );
@@ -75,33 +78,33 @@ function KafkaGroupsView({ state, dispatch }: ViewProps<KafkaState, KafkaAction>
           );
         })}
       </ol>
-      <p className="small muted">Solid cells have been read by the group; dashed cells are waiting (they count as lag).</p>
+      <p className="small muted">{t("sims.kafkaLegend")}</p>
 
       <div className="kafka-sim__members">
-        <strong>Group members</strong>
+        <strong>{t("sims.kafkaMembers")}</strong>
         {state.members.length ? (
           <ul>
             {[...groups].map(([name, parts]) => (
               <li key={name}>
                 <span>
-                  {name}: {parts.length ? parts.map((p) => `P${p}`).join(", ") : "idle — no partition"}
+                  {name}: {parts.length ? parts.map((p) => `P${p}`).join(", ") : t("sims.kafkaIdle")}
                 </span>
                 <button type="button" className="btn btn--small btn--ghost" onClick={() => dispatch({ type: "crashConsumer", name })}>
-                  Crash {name}
+                  {t("sims.kafkaCrash", { name })}
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="small muted">No members: nothing is being read.</p>
+          <p className="small muted">{t("sims.kafkaNoMembers")}</p>
         )}
       </div>
 
       <div className="prom-sim__query">
         <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "addConsumer" })}>
-          Add a consumer
+          {t("sims.kafkaAddConsumer")}
         </button>
-        <Field label="Burst key">
+        <Field label={t("sims.kafkaBurstKey")}>
           {(id) => (
             <select id={id} value={key} onChange={(e) => setKey(e.target.value as Key)}>
               {KEYS.map((k) => (
@@ -113,13 +116,13 @@ function KafkaGroupsView({ state, dispatch }: ViewProps<KafkaState, KafkaAction>
           )}
         </Field>
         <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "burst", key, count: 10 })}>
-          Send 10 events
+          {t("sims.kafkaSendEvents")}
         </button>
         <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "addPartitions", count: 1 })}>
-          Add a partition
+          {t("sims.kafkaAddPartition")}
         </button>
         <button type="button" className="btn btn--small btn--ghost" onClick={() => dispatch({ type: "resetOffsets" })}>
-          Reset offsets to earliest
+          {t("sims.kafkaResetOffsets")}
         </button>
       </div>
     </div>

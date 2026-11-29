@@ -1,30 +1,32 @@
 import { useState } from "react";
 import { plan, planDiff, SIZES, summary, SYMBOL, type PlanAction, type PlanState, type Size } from "../../../shared/simulations/terraform/plan-diff.ts";
+import { translate, useI18n } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
 function command(a: PlanAction): string {
   switch (a.type) {
     case "rename":
-      return `edit main.tf: resource "server" "${a.from.split(".")[1]}" → "${a.to.split(".")[1]}"`;
+      return translate("sims.tfCmdEdit", { change: `resource "server" "${a.from.split(".")[1]}" → "${a.to.split(".")[1]}"` });
     case "setSize":
-      return `edit main.tf: ${a.address} size = "${a.size}"`;
+      return translate("sims.tfCmdEdit", { change: `${a.address} size = "${a.size}"` });
     case "setName":
-      return `edit main.tf: ${a.address} name = "${a.name}"`;
+      return translate("sims.tfCmdEdit", { change: `${a.address} name = "${a.name}"` });
     case "addMoved":
       return `moved { from = ${a.from}  to = ${a.to} }`;
     case "removeMoved":
-      return `delete the moved block from ${a.from}`;
+      return translate("sims.tfCmdRemoveMoved", { from: a.from });
     case "outsideResize":
-      return `(someone resizes ${a.address} in the console)`;
+      return translate("sims.tfCmdOutsideResize", { address: a.address });
     case "outsideDelete":
-      return `(someone deletes ${a.address} in the console)`;
+      return translate("sims.tfCmdOutsideDelete", { address: a.address });
     case "apply":
       return "terraform apply";
   }
 }
 
 function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
+  const { t, contentLang } = useI18n();
   const changes = plan(state);
   const n = summary(changes);
   const [renameFrom, setRenameFrom] = useState("");
@@ -36,13 +38,13 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
   return (
     <div className="tfplan-sim">
       <div className="tfplan-sim__panels">
-        <section className="tfplan-sim__panel" aria-label="Configuration">
-          <h4>Configuration (main.tf)</h4>
+        <section className="tfplan-sim__panel" aria-label={t("sims.tfConfiguration")}>
+          <h4>{t("sims.tfConfigurationFile")}</h4>
           <ul>
             {state.config.map((c) => (
               <li key={c.address}>
                 <code>{c.address}</code>
-                <Field label={`Name of ${c.address} (changing it forces replacement)`}>
+                <Field label={t("sims.tfNameOf", { address: c.address })}>
                   {(id) => (
                     <input
                       id={id}
@@ -59,7 +61,7 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
                     />
                   )}
                 </Field>
-                <Field label={`Size of ${c.address}`}>
+                <Field label={t("sims.tfSizeOf", { address: c.address })}>
                   {(id) => (
                     <select id={id} value={c.size} onChange={(e) => dispatch({ type: "setSize", address: c.address, size: e.target.value as Size })}>
                       {SIZES.map((s) => (
@@ -76,16 +78,17 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
           {state.moved.map((m) => (
             <p key={m.from} className="small">
               <code>
+                {/* i18n-ignore-next-line: Terraform HCL block keyword */}
                 moved {"{"} {m.from} → {m.to} {"}"}
               </code>{" "}
-              <button type="button" className="btn btn--small btn--ghost" aria-label={`Remove the moved block from ${m.from}`} onClick={() => dispatch({ type: "removeMoved", from: m.from })}>
-                Remove
+              <button type="button" className="btn btn--small btn--ghost" aria-label={t("sims.tfRemoveMovedFrom", { from: m.from })} onClick={() => dispatch({ type: "removeMoved", from: m.from })}>
+                {t("sims.tfRemove")}
               </button>
             </p>
           ))}
         </section>
-        <section className="tfplan-sim__panel" aria-label="State">
-          <h4>State</h4>
+        <section className="tfplan-sim__panel" aria-label={t("sims.tfState")}>
+          <h4>{t("sims.tfState")}</h4>
           <ul>
             {state.state.map((x) => (
               <li key={x.address}>
@@ -97,22 +100,22 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
             ))}
           </ul>
         </section>
-        <section className="tfplan-sim__panel" aria-label="Real world">
-          <h4>Real world</h4>
+        <section className="tfplan-sim__panel" aria-label={t("sims.tfRealWorld")}>
+          <h4>{t("sims.tfRealWorld")}</h4>
           <ul>
             {state.state.map((x) => {
               const r = state.real[x.id];
               return (
                 <li key={x.id}>
                   <code>{x.id}</code>
-                  <span className="airflow-sim__detail">{r ? `${r.name} · ${r.size}` : "gone"}</span>
+                  <span className="airflow-sim__detail">{/* i18n-ignore: resource name and size values */ r ? `${r.name} · ${r.size}` : t("sims.tfGone")}</span>
                   {r ? (
                     <span className="layer-sim__buttons">
-                      <button type="button" className="btn btn--small btn--ghost" aria-label={`Resize ${x.id} by hand`} onClick={() => dispatch({ type: "outsideResize", address: x.address, size: r.size === "large" ? "small" : "large" })}>
-                        Resize by hand
+                      <button type="button" className="btn btn--small btn--ghost" aria-label={t("sims.tfResizeIdByHand", { id: x.id })} onClick={() => dispatch({ type: "outsideResize", address: x.address, size: r.size === "large" ? "small" : "large" })}>
+                        {t("sims.tfResizeByHand")}
                       </button>
-                      <button type="button" className="btn btn--small btn--ghost" aria-label={`Delete ${x.id} by hand`} onClick={() => dispatch({ type: "outsideDelete", address: x.address })}>
-                        Delete by hand
+                      <button type="button" className="btn btn--small btn--ghost" aria-label={t("sims.tfDeleteIdByHand", { id: x.id })} onClick={() => dispatch({ type: "outsideDelete", address: x.address })}>
+                        {t("sims.tfDeleteByHand")}
                       </button>
                     </span>
                   ) : null}
@@ -124,7 +127,7 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
       </div>
 
       <div className="prom-sim__query">
-        <Field label="Rename address">
+        <Field label={t("sims.tfRenameAddress")}>
           {(id) => (
             <select id={id} value={from} onChange={(e) => setRenameFrom(e.target.value)}>
               {state.config.map((c) => (
@@ -135,7 +138,7 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
             </select>
           )}
         </Field>
-        <Field label="New address">
+        <Field label={t("sims.tfNewAddress")}>
           {(id) => <input id={id} value={renameTo} onChange={(e) => setRenameTo(e.target.value.trim())} />}
         </Field>
         <button
@@ -146,29 +149,32 @@ function PlanDiffView({ state, dispatch }: ViewProps<PlanState, PlanAction>) {
             dispatch({ type: "rename", from, to: renameTo });
           }}
         >
-          Rename
+          {t("sims.tfRename")}
         </button>
         <button type="button" className="btn btn--small btn--ghost" disabled={!pending} onClick={() => pending && dispatch({ type: "addMoved", from: pending.from, to: pending.to })}>
-          {pending ? `Add moved block (${pending.from} → ${pending.to})` : "Add moved block (rename first)"}
+          {pending ? t("sims.tfAddMoved", { from: pending.from, to: pending.to }) : t("sims.tfAddMovedRenameFirst")}
         </button>
       </div>
 
       <div className="tfplan-sim__plan">
-        <strong>
+        <strong lang={contentLang}>
+          {/* i18n-ignore-next-line: Terraform's own plan summary, as the tool prints it */}
           terraform plan — Plan: {n.add} to add, {n.change} to change, {n.destroy} to destroy.
         </strong>
         {changes.length ? (
           <ul>
             {changes.map((c, i) => (
               <li key={i} data-action={c.action}>
-                <code>{SYMBOL[c.action]}</code> {c.address} <span className="muted">{c.detail}</span>
+                <code>{SYMBOL[c.action]}</code> {c.address} <span className="muted" lang={contentLang}>{c.detail}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="small muted">No changes. Your infrastructure matches the configuration.</p>
+          // i18n-ignore-next-line: Terraform's own output for an empty plan, as the tool prints it
+          <p className="small muted" lang={contentLang}>No changes. Your infrastructure matches the configuration.</p>
         )}
         <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "apply" })}>
+          {/* i18n-ignore-next-line: command */}
           terraform apply
         </button>
       </div>

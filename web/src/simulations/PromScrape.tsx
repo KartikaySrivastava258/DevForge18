@@ -11,6 +11,7 @@ import {
   type QueryKind,
   type Window,
 } from "../../../shared/simulations/prometheus/scrape-and-rate.ts";
+import { translate, useI18n, type MessageKey } from "../lib/i18n.tsx";
 import { Field } from "./Field.tsx";
 import type { SimulationEntry, ViewProps } from "./registry.ts";
 
@@ -20,21 +21,22 @@ const H = 200;
 const PAD = { left: 56, right: 12, top: 12, bottom: 28 };
 const TRAFFIC = [0, 5, 10, 20, 30] as const;
 
-const QUERY_LABEL: Record<QueryKind, string> = {
-  raw: "raw counter",
-  rate: "rate() per instance",
-  "sum-rate": "sum(rate()) — total",
-  "rate-sum": "rate(sum()) — wrong order",
-  p95: "95th percentile latency",
+const QUERY_LABEL: Record<QueryKind, MessageKey> = {
+  raw: "sims.promQueryRaw",
+  rate: "sims.promQueryRate",
+  "sum-rate": "sims.promQuerySumRate",
+  "rate-sum": "sims.promQueryRateSum",
+  p95: "sims.promQueryP95",
 };
-const P95_LABEL: Record<P95By, string> = { le: "sum by (le)", "instance-le": "sum by (instance, le)", none: "sum() — drops le" };
+/** PromQL written as-is; null is the one option that needs an explanation. */
+const P95_LABEL: Record<P95By, string | null> = { le: "sum by (le)", "instance-le": "sum by (instance, le)", none: null };
 
 function command(a: PromAction): string {
   switch (a.type) {
     case "tick":
-      return `(${a.count ?? 1} s pass)`;
+      return translate("sims.promTickCommand", { count: a.count ?? 1 });
     case "setTraffic":
-      return `traffic to devforge-${a.instance + 1}: ${a.rps}/s`;
+      return translate("sims.promTrafficCommand", { instance: `devforge-${a.instance + 1}`, rps: a.rps });
     case "restart":
       return `restart devforge-${a.instance + 1}`;
     case "setInterval":
@@ -42,7 +44,7 @@ function command(a: PromAction): string {
     case "setWindow":
       return `range [${a.seconds === 300 ? "5m" : a.seconds === 60 ? "1m" : "30s"}]`;
     case "setQuery":
-      return "query changed";
+      return translate("sims.promQueryChanged");
   }
 }
 
@@ -53,8 +55,9 @@ function Chart({ state }: { state: PromState }) {
   const x = (t: number) => PAD.left + ((t - from) / SHOWN) * (W - PAD.left - PAD.right);
   const y = (v: number) => PAD.top + (1 - v / max) * (H - PAD.top - PAD.bottom);
   const windowStart = x(Math.max(from, state.t - state.window));
+  const { t } = useI18n();
   return (
-    <svg className="prom-sim__chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scraped counter samples for both instances over the last five minutes; the shaded area is the query's range. The text below and text mode list the same samples.">
+    <svg className="prom-sim__chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("sims.promChartLabel")}>
       <rect className="prom-sim__range" x={windowStart} y={PAD.top} width={x(state.t) - windowStart} height={H - PAD.top - PAD.bottom} />
       <line className="prom-sim__axis" x1={PAD.left} y1={H - PAD.bottom} x2={W - PAD.right} y2={H - PAD.bottom} />
       <line className="prom-sim__axis" x1={PAD.left} y1={PAD.top} x2={PAD.left} y2={H - PAD.bottom} />
@@ -65,10 +68,10 @@ function Chart({ state }: { state: PromState }) {
         0
       </text>
       <text className="prom-sim__tick" x={PAD.left} y={H - 8}>
-        5 min ago
+        {t("sims.promFiveMinAgo")}
       </text>
       <text className="prom-sim__tick" x={W - PAD.right} y={H - 8} textAnchor="end">
-        now ({state.t}s)
+        {t("sims.promNow", { t: String(state.t) })}
       </text>
       {points.map((pts, k) => (
         <g key={k} className={`prom-sim__series prom-sim__series--${k + 1}`}>
@@ -85,31 +88,31 @@ function Chart({ state }: { state: PromState }) {
 function PromScrapeView({ state, dispatch }: ViewProps<PromState, PromAction>) {
   const result = evaluate(state);
   const truth = state.instances.reduce((n, i) => n + i.rps, 0);
+  const { t, contentLang } = useI18n();
   return (
     <div className="prom-sim">
       <dl className="k8s-sim__summary">
         <div>
-          <dt>Time</dt>
-          <dd>{state.t} s</dd>
+          <dt>{t("sims.promTime")}</dt>
+          <dd>{t("sims.promSeconds", { n: String(state.t) })}</dd>
         </div>
         <div>
-          <dt>True total traffic</dt>
-          <dd>{truth} requests/s</dd>
+          <dt>{t("sims.promTrueTraffic")}</dt>
+          <dd>{t("sims.promRequestsPerSecond", { n: truth })}</dd>
         </div>
         <div>
-          <dt>Scrape interval</dt>
-          <dd>every {state.interval} s</dd>
+          <dt>{t("sims.promScrapeInterval")}</dt>
+          <dd>{t("sims.promEvery", { n: state.interval })}</dd>
         </div>
       </dl>
 
-      <div className="git-sim__scroll prom-sim__chart-frame" tabIndex={0} role="group" aria-label="Chart of scraped samples; scroll sideways if it is cut off">
+      <div className="git-sim__scroll prom-sim__chart-frame" tabIndex={0} role="group" aria-label={t("sims.promChartFrame")}>
         <Chart state={state} />
       </div>
       <ul className="prom-sim__legend">
         {state.instances.map((inst, k) => (
           <li key={inst.name} className={`prom-sim__legend-item prom-sim__legend-item--${k + 1}`}>
-            <span aria-hidden="true">{k === 0 ? "●" : "■"}</span> {inst.name}: counter {inst.total}
-            {inst.restarts ? `, restarted ${inst.restarts}×` : ""}
+            <span aria-hidden="true">{k === 0 ? "●" : "■"}</span> {inst.restarts ? t("sims.promLegendRestarted", { name: inst.name, total: String(inst.total), restarts: inst.restarts }) : t("sims.promLegend", { name: inst.name, total: String(inst.total) })}
           </li>
         ))}
       </ul>
@@ -118,7 +121,7 @@ function PromScrapeView({ state, dispatch }: ViewProps<PromState, PromAction>) {
         {state.instances.map((inst, k) => (
           <div key={inst.name} className="prom-sim__instance">
             <strong>{inst.name}</strong>
-            <Field label="Traffic (requests/s)">
+            <Field label={t("sims.promTraffic")}>
               {(id) => (
                 <select id={id} value={inst.rps} onChange={(e) => dispatch({ type: "setTraffic", instance: k, rps: Number(e.target.value) })}>
                   {TRAFFIC.map((n) => (
@@ -130,16 +133,16 @@ function PromScrapeView({ state, dispatch }: ViewProps<PromState, PromAction>) {
               )}
             </Field>
             <button type="button" className="btn btn--small" onClick={() => dispatch({ type: "restart", instance: k })}>
-              Restart {inst.name}
+              {t("sims.promRestart", { name: inst.name })}
             </button>
           </div>
         ))}
-        <Field label="Scrape interval">
+        <Field label={t("sims.promScrapeInterval")}>
           {(id) => (
             <select id={id} value={state.interval} onChange={(e) => dispatch({ type: "setInterval", seconds: Number(e.target.value) as Interval })}>
               {INTERVALS.map((n) => (
                 <option key={n} value={n}>
-                  {n} s
+                  {t("sims.promSeconds", { n })}
                 </option>
               ))}
             </select>
@@ -148,36 +151,36 @@ function PromScrapeView({ state, dispatch }: ViewProps<PromState, PromAction>) {
       </div>
 
       <div className="prom-sim__query">
-        <Field label="Query">
+        <Field label={t("sims.promQuery")}>
           {(id) => (
             <select id={id} value={state.query} onChange={(e) => dispatch({ type: "setQuery", query: e.target.value as QueryKind })}>
               {(Object.keys(QUERY_LABEL) as QueryKind[]).map((q) => (
                 <option key={q} value={q}>
-                  {QUERY_LABEL[q]}
+                  {t(QUERY_LABEL[q])}
                 </option>
               ))}
             </select>
           )}
         </Field>
         {state.query === "p95" ? (
-          <Field label="Aggregation">
+          <Field label={t("sims.promAggregation")}>
             {(id) => (
               <select id={id} value={state.p95By} onChange={(e) => dispatch({ type: "setQuery", query: "p95", p95By: e.target.value as P95By })}>
                 {(Object.keys(P95_LABEL) as P95By[]).map((b) => (
                   <option key={b} value={b}>
-                    {P95_LABEL[b]}
+                    {P95_LABEL[b] ?? t("sims.promP95DropsLe")}
                   </option>
                 ))}
               </select>
             )}
           </Field>
         ) : null}
-        <Field label="Range">
+        <Field label={t("sims.promRange")}>
           {(id) => (
             <select id={id} value={state.window} onChange={(e) => dispatch({ type: "setWindow", seconds: Number(e.target.value) as Window })}>
               {WINDOWS.map((w) => (
                 <option key={w} value={w}>
-                  {w === 300 ? "5m" : w === 60 ? "1m" : "30s"}
+                  {w === 300 ? "5m" : w === 60 ? "1m" : "30s" /* i18n-ignore: PromQL range durations */}
                 </option>
               ))}
             </select>
@@ -186,19 +189,18 @@ function PromScrapeView({ state, dispatch }: ViewProps<PromState, PromAction>) {
       </div>
       <code className="git-sim__preview prom-sim__promql">{promql(state)}</code>
       <div className="prom-sim__result" aria-live="polite">
-        <strong>Result</strong>
+        <strong>{t("sims.promResult")}</strong>
         {result.kind === "series" ? (
           <ul>
             {result.series.map((s) => (
               <li key={s.labels}>
-                <code>{s.labels}</code> {s.value}
-                {state.query === "p95" ? " seconds" : state.query === "raw" ? "" : " per second"}
+                <code>{s.labels}</code> {state.query === "p95" ? t("sims.promValueSeconds", { value: String(s.value) }) : state.query === "raw" ? s.value : t("sims.promValuePerSecond", { value: String(s.value) })}
               </li>
             ))}
           </ul>
         ) : (
           <p>
-            No data. {result.kind === "empty" ? result.reason : result.message}
+            {t("sims.promNoData")} <span lang={contentLang}>{result.kind === "empty" ? result.reason : result.message}</span>
           </p>
         )}
       </div>
